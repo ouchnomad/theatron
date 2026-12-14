@@ -1,0 +1,237 @@
+.workspace {
+  position: relative;
+  min-height: 100vh;
+  box-sizing: border-box;
+  background: radial-gradient(
+    ellipse 80% 60% at 50% 40%,
+    #2a2a32 0%,
+    #1a1a1e 70%
+  );
+}
+
+.workspace__sidebar {
+  position: fixed;
+  top: 28px;
+  left: 28px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 300px;
+  max-height: calc(100vh - 56px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 24px 22px;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(20, 20, 24, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.35),
+    0 1px 0 rgba(255, 255, 255, 0.06) inset;
+  scrollbar-width: thin;
+}
+
+.workspace__title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.workspace__controls {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.workspace__controls-label {
+  margin: 0 0 10px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #9a9aa6;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.workspace__handle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #e8e8ed;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.workspace__handle:focus-visible {
+  outline: 2px solid #5b8def;
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+.workspace__handle-track {
+  position: relative;
+  flex-shrink: 0;
+  width: 44px;
+  height: 26px;
+  border-radius: 999px;
+  background: #3a3a42;
+  transition: background 0.2s ease;
+}
+
+.workspace__handle-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  transition: transform 0.2s ease;
+}
+
+.workspace__handle-thumb[data-on] {
+  transform: translateX(18px);
+}
+
+.workspace__handle[aria-checked="true"] .workspace__handle-track {
+  background: #3d7a3d;
+}
+
+.workspace__handle-text {
+  font-size: 0.9rem;
+}
+
+.workspace__handle-gap {
+  height: 10px;
+}
+
+.workspace__handle:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.workspace__concept {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.workspace__concept--disabled {
+  opacity: 0.45;
+}
+
+.workspace__concept-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+}
+
+.workspace__concept-head--section {
+  margin: 0 0 10px;
+}
+
+.workspace__concept-head--section .workspace__controls-label {
+  margin: 0;
+}
+
+.workspace__concept-title {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #e8e8ed;
+}
+
+.workspace__concept-badge {
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid rgba(232, 168, 72, 0.45);
+  background: rgba(232, 168, 72, 0.12);
+  color: #e8a848;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.workspace__concept-desc {
+  margin: 0 0 10px;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: #9a9aa6;
+}
+
+.workspace__variants {
+  margin: 14px 0 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+
+.workspace__variants:disabled {
+  opacity: 0.45;
+}
+
+.workspace__variants-legend {
+  margin: 0 0 8px;
+  padding: 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #9a9aa6;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.workspace__variant {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: #d0d0d8;
+  cursor: pointer;
+}
+
+.workspace__variant:last-child {
+  margin-bottom: 0;
+}
+
+.workspace__variant input {
+  margin: 2px 0 0;
+  flex-shrink: 0;
+  accent-color: #5b8def;
+}
+
+.workspace__preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 40px 24px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 900px) {
+  .workspace__sidebar {
+    position: static;
+    width: auto;
+    margin: 20px 20px 0;
+  }
+
+  .workspace__preview {
+    min-height: auto;
+    padding: 24px 16px 40px;
+  }
+}

@@ -1,0 +1,110 @@
+.superapp-tabbar {
+  --tabbar-collapse: 0;
+  /*
+   * Один прогресс на весь морф: высота, ширина, FAB, лейблы, отступы иконок.
+   * Compact: tab 62×36, FAB 44, root pb 8.
+   */
+  --tabbar-tab-h: calc(54px - 18px * var(--tabbar-collapse));
+  --tabbar-tab-w: calc(96px - 34px * var(--tabbar-collapse));
+  --tabbar-tab-min-w: calc(54px + 8px * var(--tabbar-collapse));
+  --tabbar-tab-grow: calc(1 - var(--tabbar-collapse));
+  --tabbar-fab-size: calc(62px - 18px * var(--tabbar-collapse));
+  --tabbar-root-pb: calc(20px - 12px * var(--tabbar-collapse));
+  --tabbar-label-opacity: calc(1 - var(--tabbar-collapse));
+  --tabbar-label-h: calc(12px * (1 - var(--tabbar-collapse)));
+  --tabbar-label-mb: calc(8px * (1 - var(--tabbar-collapse)));
+  --tabbar-label-mx: calc(12px * (1 - var(--tabbar-collapse)));
+  /* Иконка центрируется по мере исчезновения лейбла — без отдельного «рывка вверх» */
+  --tabbar-icon-mt: calc(8px - 2px * var(--tabbar-collapse));
+  --tabbar-icon-mb: calc(2px + 4px * var(--tabbar-collapse));
+  --tabbar-icon-mx: calc(12px + 4px * var(--tabbar-collapse));
+
+  width: 100%;
+  pointer-events: none;
+}
+
+.superapp-tabbar > * {
+  pointer-events: auto;
+}
+
+/* Боковые отступы до края экрана: 12px вместо встроенных 20px */
+.superapp-tabbar__root {
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+}
+
+.superapp-tabbar--concept-shrink .superapp-tabbar__root {
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: var(--tabbar-root-pb) !important;
+}
+
+.superapp-tabbar--concept-shrink [role="tablist"] {
+  flex-grow: var(--tabbar-tab-grow);
+  flex-shrink: 1;
+  flex-basis: auto;
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+  /* visible: иначе box-shadow underlay обрезается при сжатии */
+  overflow: visible;
+}
+
+.superapp-tabbar--concept-shrink [role="tab"] {
+  box-sizing: border-box;
+  flex-grow: var(--tabbar-tab-grow);
+  flex-shrink: 1;
+  flex-basis: var(--tabbar-tab-w);
+  width: var(--tabbar-tab-w);
+  max-width: var(--tabbar-tab-w);
+  min-width: var(--tabbar-tab-min-w);
+  height: var(--tabbar-tab-h);
+  min-height: var(--tabbar-tab-h);
+  justify-content: center;
+  overflow: hidden;
+}
+
+.superapp-tabbar--concept-shrink [class*="tab-bar-island__frame"] {
+  min-width: var(--tabbar-tab-min-w);
+}
+
+.superapp-tabbar--concept-shrink [class*="tab-bar-island__icon"] {
+  margin-top: var(--tabbar-icon-mt) !important;
+  margin-bottom: var(--tabbar-icon-mb) !important;
+  margin-left: var(--tabbar-icon-mx) !important;
+  margin-right: var(--tabbar-icon-mx) !important;
+}
+
+.superapp-tabbar--concept-shrink [class*="tab-bar-island__label"] {
+  opacity: var(--tabbar-label-opacity);
+  max-height: var(--tabbar-label-h);
+  margin-top: 0 !important;
+  margin-bottom: var(--tabbar-label-mb) !important;
+  margin-left: var(--tabbar-label-mx) !important;
+  margin-right: var(--tabbar-label-mx) !important;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.superapp-tabbar__fab {
+  width: var(--tabbar-fab-size, 62px);
+  height: var(--tabbar-fab-size, 62px);
+  overflow: hidden;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.superapp-tabbar--concept-shrink .superapp-tabbar__fab {
+  width: var(--tabbar-fab-size);
+  height: var(--tabbar-fab-size);
+  min-width: var(--tabbar-fab-size);
+  min-height: var(--tabbar-fab-size);
+}
+
+.superapp-tabbar__fab-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}

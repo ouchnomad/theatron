@@ -1,0 +1,130 @@
+@import "../styles/figma-fonts.css";
+
+.mobile-screen--figma {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.mobile-screen__viewport {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Фиксированная шапка + скролл только у Body внутри Sheet */
+.mobile-screen__viewport [data-name="📱 SuperApp"] {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.mobile-screen__viewport [data-name="Sheet"] {
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.mobile-screen--figma .mobile-screen__scroll-target {
+  flex: 1 1 0 !important;
+  flex-shrink: 1 !important;
+  min-height: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.mobile-screen--figma .mobile-screen__scroll-target::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.mobile-screen--figma .mobile-screen__scroll-target.is-drag-scrolling {
+  cursor: grabbing !important;
+  user-select: none;
+}
+
+/* Соответствие классам из Figma / Tailwind */
+.mobile-screen--figma [class*="Alfa_Interface_Sans:Bold"],
+.mobile-screen--figma [class*="Alfa_Interface_Sans\\:Bold"] {
+  font-family: "Alfa Interface Sans", sans-serif !important;
+  font-weight: 700;
+}
+
+.mobile-screen--figma [class*="Alfa_Interface_Sans:Medium"],
+.mobile-screen--figma [class*="Alfa_Interface_Sans\\:Medium"] {
+  font-family: "Alfa Interface Sans", sans-serif !important;
+  font-weight: 500;
+}
+
+.mobile-screen--figma [class*="Alfa_Interface_Sans:Regular"],
+.mobile-screen--figma [class*="Alfa_Interface_Sans\\:Regular"],
+.mobile-screen--figma [class*="Alfa_Interface_Sans"] {
+  font-family: "Alfa Interface Sans", sans-serif !important;
+}
+
+.mobile-screen--figma [class*="SF_Pro_Text"] {
+  font-family:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif !important;
+}
+
+.mobile-screen--figma [class*="Styrene"] {
+  font-family: "Alfa Interface Sans", sans-serif !important;
+  font-weight: 500;
+}
+
+/* Safari из Figma-дампа внутри SuperApp — скрыт; обвес включается оверлеем Theatron */
+.mobile-screen--figma [data-node-id="35284:175939"]:not(.browser-chrome) {
+  display: none !important;
+}
+
+/* Картиночный TabbarIsland из Figma — заменён на @alfalab/core-components-tab-bar-island */
+.mobile-screen--figma [data-name="TabbarIsland"],
+.mobile-screen--figma [data-name="🚧 TabbarIsland"] {
+  display: none !important;
+}
+
+/* Sticky-стек: футер + TabBarIsland, между ними 8px (без figma pb 8px у футера).
+   --browser-chrome-h выставляет MobileScreen по реальной высоте Safari/Chrome-обвеса */
+.mobile-screen__chrome {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--browser-chrome-h, 0px);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.mobile-screen__chrome--no-tabbar {
+  padding-bottom: 12px;
+}
+
+.mobile-screen__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

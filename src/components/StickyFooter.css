@@ -1,0 +1,159 @@
+/* Нижний pb 8px из Figma не учитываем — отступ до TabBarIsland задаёт chrome */
+.sticky-footer {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 16px 12px 0;
+  pointer-events: none;
+}
+
+.sticky-footer__island {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 4px;
+  border-radius: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  box-shadow: 0 4px 16px rgba(3, 3, 6, 0.08);
+  pointer-events: auto;
+}
+
+.sticky-footer__navbar {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0 8px 4px;
+  box-sizing: border-box;
+}
+
+.sticky-footer__nav-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  width: 100%;
+  padding: 8px 0;
+  border: none;
+  background: transparent;
+  color: rgba(3, 3, 6, 0.88);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sticky-footer__nav-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-top: 4px;
+}
+
+.sticky-footer__nav-icon img {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+.sticky-footer__nav-label {
+  flex: 1;
+  min-width: 0;
+  padding: 2px 0;
+  font-family: "Alfa Interface Sans", sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: -0.05px;
+}
+
+.sticky-footer__subtitle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 8px 12px 12px;
+  box-sizing: border-box;
+}
+
+.sticky-footer__subtitle p {
+  margin: 0;
+  flex: 1;
+  font-family: "Alfa Interface Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: -0.08px;
+  text-align: center;
+  color: rgba(4, 4, 19, 0.55);
+}
+
+.sticky-footer__buttons {
+  display: flex;
+  width: 100%;
+}
+
+.sticky-footer__buttons--col {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.sticky-footer__buttons--row {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.sticky-footer__buttons--pad {
+  padding-top: 4px;
+}
+
+.sticky-footer__primary,
+.sticky-footer__secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  min-width: 128px;
+  padding: 4px 24px;
+  border: none;
+  border-radius: 999px;
+  font-family: "Alfa Interface Sans", sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: -0.05px;
+  cursor: pointer;
+}
+
+.sticky-footer__buttons--col .sticky-footer__primary,
+.sticky-footer__buttons--col .sticky-footer__secondary {
+  width: 100%;
+}
+
+.sticky-footer__buttons--row .sticky-footer__primary,
+.sticky-footer__buttons--row .sticky-footer__secondary {
+  flex: 1 1 0;
+}
+
+.sticky-footer__primary {
+  background: #212124;
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.sticky-footer__secondary {
+  background: rgba(38, 55, 88, 0.06);
+  backdrop-filter: blur(40px);
+  -webkit-backdrop-filter: blur(40px);
+  color: rgba(3, 3, 6, 0.88);
+}
+
+.sticky-footer__primary:focus-visible,
+.sticky-footer__secondary:focus-visible,
+.sticky-footer__nav-item:focus-visible {
+  outline: 2px solid #5b8def;
+  outline-offset: 2px;
+}

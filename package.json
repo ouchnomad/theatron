@@ -1,0 +1,31 @@
+{
+  "name": "sandbox-superapp",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --port 5173 --strictPort",
+    "figma:import": "node scripts/build-superapp-from-figma.mjs .figma/latest-dump.txt",
+    "figma:patch": "node scripts/patch-superapp-chrome.mjs"
+  },
+  "dependencies": {
+    "@alfalab/core-components-tab-bar-island": "^0.5.0",
+    "@alfalab/core-components-themes": "^15.2.2",
+    "@alfalab/core-components-vars": "^11.6.1",
+    "@alfalab/icons-glyph": "^2.296.2",
+    "@alfalab/icons-glyph-26": "^1.41.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~5.7.2",
+    "vite": "^6.0.3"
+  }
+}
