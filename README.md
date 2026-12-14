@@ -7,6 +7,13 @@
 показать/скрыть браузерный обвес (Safari / Chrome), таб-бар (TabBarIsland) с концептом
 сжатия при скролле и sticky-футер (12 вариантов кнопок).
 
+## Демо
+
+Песочница задеплоена на GitHub Pages: **https://ouchnomad.github.io/theatron/**
+
+Деплой обновляется автоматически при каждом push в `main`
+(workflow `.github/workflows/deploy-pages.yml`).
+
 ## Требования
 
 - Node.js 20+ (проверено на `v20.11.1`)
