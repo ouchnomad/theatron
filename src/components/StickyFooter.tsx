@@ -3,8 +3,9 @@ import {
   type StickyFooterVariantId,
 } from "./stickyFooterVariants";
 import "./StickyFooter.css";
+import { assetUrl } from "../lib/assets";
 
-const DIAMONDS = "/figma-assets/footer-diamonds.svg";
+const DIAMONDS = assetUrl("footer-diamonds.svg");
 const SUBTITLE =
   "Нажимая «Оплатить», вы соглашаетесь с условиями полиса-оферты";
 

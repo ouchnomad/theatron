@@ -10,8 +10,9 @@ import { DiamondsLine24Icon } from "@alfalab/icons-glyph-26/DiamondsLine24Icon";
 import { HouseLine24Icon } from "@alfalab/icons-glyph-26/HouseLine24Icon";
 import { NavigationPaymentLine24Icon } from "@alfalab/icons-glyph-26/NavigationPaymentLine24Icon";
 import "./SuperAppTabBarIsland.css";
+import { assetUrl } from "../lib/assets";
 
-const FAB_SRC = "/figma-assets/1645bef3f2c2d9c0.png";
+const FAB_SRC = assetUrl("1645bef3f2c2d9c0.png");
 
 const TAB_ITEMS: TabBarIslandItem[] = [
   {

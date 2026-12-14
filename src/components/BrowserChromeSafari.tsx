@@ -1,6 +1,7 @@
 import "./BrowserChrome.css";
+import { ASSET_PREFIX } from "../lib/assets";
 
-const ASSETS = "/figma-assets";
+const ASSETS = ASSET_PREFIX;
 const IMG_RELOAD = `${ASSETS}/ceb4dd517e8046ac.svg`;
 const IMG_SITE_SETTINGS = `${ASSETS}/c20f276c81c94f07.svg`;
 

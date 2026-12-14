@@ -4,7 +4,7 @@ function SFSymbol() {
   return <span aria-hidden className="leading-none">‹</span>;
 }
 
-const assetPathPrefix = "/figma-assets";
+const assetPathPrefix = `${import.meta.env.BASE_URL}figma-assets`;
 const imgReload = `${assetPathPrefix}/ceb4dd517e8046ac.svg`;
 const imgSiteSettings = `${assetPathPrefix}/c20f276c81c94f07.svg`;
 const imgEuropeanUnionMColor = `${assetPathPrefix}/dea70bb7722be1ef.svg`;

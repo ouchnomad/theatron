@@ -1,4 +1,6 @@
-const ASSETS = "/figma-assets";
+import { ASSET_PREFIX } from "../lib/assets";
+
+const ASSETS = ASSET_PREFIX;
 
 /** Аватар пользователя (из макета SuperApp) */
 const IMG_AVATAR = `${ASSETS}/6b78a400cfeae791.png`;

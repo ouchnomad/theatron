@@ -37,7 +37,10 @@ for (const id of assetIds) {
 }
 
 let code = codeBlock;
-code = code.replace(/const assetPathPrefix = "[^"]+";/, 'const assetPathPrefix = "/figma-assets";');
+code = code.replace(
+  /const assetPathPrefix = "[^"]+";/,
+  'const assetPathPrefix = `${import.meta.env.BASE_URL}figma-assets`;'
+);
 code = code.replace(/^import[\s\S]*?from[\s\S]*?;\n/gm, "");
 code = code.replace(/<CodeConnectSnippet[\s\S]*?<\/CodeConnectSnippet>/g, "");
 
