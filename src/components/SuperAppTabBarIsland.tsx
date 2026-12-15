@@ -39,6 +39,7 @@ const TAB_ITEMS: TabBarIslandItem[] = [
 
 type Props = {
   visible?: boolean;
+  gradient?: boolean;
   /** Концепт включён в Theatron */
   shrinkConcept?: boolean;
   /** Прогресс сжатия 0…1 — один тайминг на весь морф */
@@ -47,6 +48,7 @@ type Props = {
 
 export function SuperAppTabBarIsland({
   visible = true,
+  gradient = true,
   shrinkConcept = false,
   collapseProgress = 0,
 }: Props) {
@@ -72,7 +74,7 @@ export function SuperAppTabBarIsland({
         activeKey={activeKey}
         onActiveKeyChange={setActiveKey}
         iconAnimation
-        gradient
+        gradient={gradient}
         trailingAddon={
           <TabBarIslandTrailingButton
             className="superapp-tabbar__fab"

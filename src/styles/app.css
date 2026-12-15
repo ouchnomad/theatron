@@ -1,3 +1,16 @@
+.workspace__preview[data-highlights="false"] :is(
+  .mobile-screen__home-highlight,
+  .mobile-screen__inset-highlight
+),
+.workspace__preview[data-highlights="false"] :is(
+  .mobile-frame__device,
+  .mobile-screen__footer,
+  .mobile-screen__scroll-target,
+  .browser-chrome
+)::after {
+  visibility: hidden;
+}
+
 .workspace {
   position: relative;
   min-height: 100vh;
@@ -12,12 +25,11 @@
 .workspace__sidebar {
   position: fixed;
   top: 28px;
-  left: 28px;
   z-index: 20;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  width: 300px;
+  width: min(300px, calc((100% - 393px) / 2 - 44px));
   max-height: calc(100vh - 56px);
   overflow-x: hidden;
   overflow-y: auto;
@@ -31,6 +43,14 @@
     0 12px 40px rgba(0, 0, 0, 0.35),
     0 1px 0 rgba(255, 255, 255, 0.06) inset;
   scrollbar-width: thin;
+}
+
+.workspace__sidebar--left {
+  left: 28px;
+}
+
+.workspace__sidebar--right {
+  right: 28px;
 }
 
 .workspace__title {
@@ -49,12 +69,124 @@
 }
 
 .workspace__controls-label {
+  display: block;
   margin: 0 0 10px;
   font-size: 0.8rem;
   font-weight: 500;
   color: #9a9aa6;
   letter-spacing: 0.02em;
   text-transform: uppercase;
+}
+
+.workspace__select {
+  display: block;
+  appearance: none;
+  width: 100%;
+  padding: 7px 34px 7px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  background: #222228 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%23c7c7ce' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center / 16px;
+  color: #e8e8ed;
+  color-scheme: dark;
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+@media (forced-colors: active) {
+  .workspace__select {
+    appearance: auto;
+    padding-right: 8px;
+    background-image: none;
+  }
+}
+
+.workspace__numeric-control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #e8e8ed;
+  font-size: 0.9rem;
+}
+
+.workspace__numeric-control input {
+  width: 72px;
+  padding: 5px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  background: #222228;
+  color: inherit;
+  font: inherit;
+}
+
+.workspace__segmented-control {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+  min-width: 0;
+  margin: 0 0 8px;
+  padding: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  background: #222228;
+}
+
+.workspace__segmented-control span {
+  display: block;
+  padding: 6px 4px;
+  border-radius: 5px;
+  color: #b6b6c0;
+  font-size: 0.9rem;
+  text-align: center;
+  cursor: pointer;
+}
+
+.workspace__segmented-control input:checked + span {
+  background: #41414b;
+  color: #fff;
+  font-weight: 600;
+}
+
+.workspace__select:focus-visible,
+.workspace__segmented-control input:focus-visible + span,
+.workspace__footer-tags input:focus-visible + span,
+.workspace__numeric-control input:focus-visible {
+  outline: 2px solid #5b8def;
+  outline-offset: 2px;
+}
+
+.workspace__numeric-group,
+.workspace__safe-area-flags {
+  display: grid;
+  gap: 8px;
+}
+
+.workspace__numeric-control input:read-only {
+  color: #a4a4b0;
+}
+
+.workspace__safe-area-flags {
+  margin-top: 10px;
+}
+
+.workspace__safe-area-flags label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: #e8e8ed;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.workspace__safe-area-flags input {
+  flex: none;
+  margin-top: 3px;
+  accent-color: #5b8def;
+}
+
+.workspace__safe-area-flags input:disabled + span {
+  color: #9999a4;
 }
 
 .workspace__handle {
@@ -109,10 +241,6 @@
 
 .workspace__handle-text {
   font-size: 0.9rem;
-}
-
-.workspace__handle-gap {
-  height: 10px;
 }
 
 .workspace__handle:disabled {
@@ -172,18 +300,19 @@
   color: #9a9aa6;
 }
 
-.workspace__variants {
+.workspace__footer-options {
   margin: 14px 0 0;
   padding: 0;
   border: none;
   min-width: 0;
 }
 
-.workspace__variants:disabled {
+.workspace__footer-options:disabled,
+.workspace__segmented-control:disabled {
   opacity: 0.45;
 }
 
-.workspace__variants-legend {
+.workspace__footer-label {
   margin: 0 0 8px;
   padding: 0;
   font-size: 0.75rem;
@@ -193,25 +322,52 @@
   text-transform: uppercase;
 }
 
-.workspace__variant {
+.workspace__footer-tags {
   display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin: 0 0 6px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.workspace__footer-tags span {
+  display: block;
+  padding: 5px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  background: #222228;
   font-size: 0.8rem;
   line-height: 1.35;
   color: #d0d0d8;
   cursor: pointer;
 }
 
-.workspace__variant:last-child {
+.workspace__footer-tags input:checked + span {
+  border-color: #6684bc;
+  background: #334365;
+  color: #fff;
+}
+
+.workspace__footer-tags input:disabled + span,
+.workspace__segmented-control input:disabled + span {
+  cursor: not-allowed;
+}
+
+.workspace__footer-background {
+  margin-top: 14px;
+}
+
+.workspace__footer-background .workspace__segmented-control {
   margin-bottom: 0;
 }
 
-.workspace__variant input {
-  margin: 2px 0 0;
-  flex-shrink: 0;
-  accent-color: #5b8def;
+.workspace__footer-background .workspace__segmented-control span {
+  padding-inline: 2px;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.workspace__fixed-option {
+  color: #b6b6c0;
+  font-size: 0.85rem;
 }
 
 .workspace__preview {
@@ -223,15 +379,44 @@
   box-sizing: border-box;
 }
 
+.workspace__preview-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.workspace__preview-stack > .workspace__segmented-control {
+  width: 184px;
+  margin: 0;
+}
+
 @media (max-width: 900px) {
+  .workspace {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 20px;
+  }
+
   .workspace__sidebar {
     position: static;
     width: auto;
-    margin: 20px 20px 0;
+    max-height: none;
+    align-self: start;
   }
 
   .workspace__preview {
+    grid-column: 1 / -1;
     min-height: auto;
-    padding: 24px 16px 40px;
+    padding: 12px 0 20px;
+    justify-content: safe center;
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 560px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

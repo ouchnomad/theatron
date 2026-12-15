@@ -6,9 +6,10 @@ const FRAME_HEIGHT = 852;
 
 type Props = {
   children: ReactNode;
+  deviceLabel?: string;
 };
 
-export function MobileFrame({ children }: Props) {
+export function MobileFrame({ children, deviceLabel = "iPhone 15" }: Props) {
   return (
     <div
       className="mobile-frame"
@@ -22,7 +23,7 @@ export function MobileFrame({ children }: Props) {
       <div className="mobile-frame__device">
         <div className="mobile-frame__screen">{children}</div>
       </div>
-      <p className="mobile-frame__caption">iPhone 15 · {FRAME_WIDTH}×{FRAME_HEIGHT}</p>
+      <p className="mobile-frame__caption">{deviceLabel} · {FRAME_WIDTH}×{FRAME_HEIGHT}</p>
     </div>
   );
 }

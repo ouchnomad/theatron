@@ -1,27 +1,56 @@
-/* Нижний pb 8px из Figma не учитываем — отступ до TabBarIsland задаёт chrome */
 .sticky-footer {
   box-sizing: border-box;
   width: 100%;
-  padding: 16px 12px 0;
+  padding: var(--footer-top-gap) 12px 0;
   pointer-events: none;
 }
 
+.sticky-footer[data-version="as-is"] {
+  padding: 0;
+}
+
 .sticky-footer__island {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   align-items: center;
   width: 100%;
   padding: 4px;
-  border-radius: 32px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
-  box-shadow: 0 4px 16px rgba(3, 3, 6, 0.08);
   pointer-events: auto;
 }
 
-.sticky-footer__navbar {
+.sticky-footer[data-version="as-is"] .sticky-footer__island {
+  padding: var(--footer-top-gap) 20px var(--footer-bottom-padding);
+}
+
+.sticky-footer__island[data-background="screen"] {
+  background: var(--footer-screen-background, #fcfcfc);
+}
+
+.sticky-footer__island[data-background="solid"] {
+  border-radius: 32px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(3, 3, 6, 0.08);
+}
+
+.sticky-footer__glass {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Сохраняем внешний контур без вертикальных штрихов на стыках его частей. */
+.sticky-footer__island .sticky-footer__glass > [data-position="start"]::before {
+  border-right-width: 0;
+}
+
+.sticky-footer__island .sticky-footer__glass > [data-position="end"]::before {
+  border-left-width: 0;
+}
+
+.sticky-footer__actions {
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -29,7 +58,7 @@
   box-sizing: border-box;
 }
 
-.sticky-footer__nav-item {
+.sticky-footer__action {
   display: flex;
   align-items: flex-start;
   gap: 16px;
@@ -43,7 +72,7 @@
   cursor: pointer;
 }
 
-.sticky-footer__nav-icon {
+.sticky-footer__action-icon {
   display: flex;
   flex-shrink: 0;
   align-items: center;
@@ -53,13 +82,13 @@
   margin-top: 4px;
 }
 
-.sticky-footer__nav-icon img {
+.sticky-footer__action-icon img {
   display: block;
   width: 24px;
   height: 24px;
 }
 
-.sticky-footer__nav-label {
+.sticky-footer__action-label {
   flex: 1;
   min-width: 0;
   padding: 2px 0;
@@ -91,29 +120,35 @@
   color: rgba(4, 4, 19, 0.55);
 }
 
+.sticky-footer[data-version="as-is"] .sticky-footer__subtitle {
+  padding-inline: 0;
+}
+
+.sticky-footer[data-version="as-is"] .sticky-footer__subtitle p {
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+}
+
 .sticky-footer__buttons {
   display: flex;
+  align-items: flex-start;
+  gap: 4px;
   width: 100%;
 }
 
-.sticky-footer__buttons--col {
-  flex-direction: column;
-  align-items: stretch;
-}
-
-.sticky-footer__buttons--row {
-  flex-direction: row;
-  align-items: flex-start;
-  gap: 4px;
-}
-
-.sticky-footer__buttons--pad {
+.sticky-footer__buttons[data-pad] {
   padding-top: 4px;
+}
+
+.sticky-footer[data-version="as-is"] .sticky-footer__buttons {
+  gap: 16px;
 }
 
 .sticky-footer__primary,
 .sticky-footer__secondary {
   display: flex;
+  flex: 1 1 0;
   align-items: center;
   justify-content: center;
   min-height: 56px;
@@ -129,14 +164,8 @@
   cursor: pointer;
 }
 
-.sticky-footer__buttons--col .sticky-footer__primary,
-.sticky-footer__buttons--col .sticky-footer__secondary {
-  width: 100%;
-}
-
-.sticky-footer__buttons--row .sticky-footer__primary,
-.sticky-footer__buttons--row .sticky-footer__secondary {
-  flex: 1 1 0;
+.sticky-footer[data-version="as-is"] .sticky-footer__buttons > button {
+  border-radius: 16px;
 }
 
 .sticky-footer__primary {
@@ -153,7 +182,7 @@
 
 .sticky-footer__primary:focus-visible,
 .sticky-footer__secondary:focus-visible,
-.sticky-footer__nav-item:focus-visible {
+.sticky-footer__action:focus-visible {
   outline: 2px solid #5b8def;
   outline-offset: 2px;
 }

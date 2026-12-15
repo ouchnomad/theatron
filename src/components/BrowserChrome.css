@@ -2,10 +2,19 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 0;
+  bottom: var(--home-area-height, 0px);
   z-index: 50;
   pointer-events: auto;
   box-sizing: border-box;
+}
+
+.browser-chrome::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 1px dashed #85858d;
+  pointer-events: none;
 }
 
 /* —— Safari (из макета) —— */
@@ -13,7 +22,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px 20px 34px;
+  padding: 16px 20px 0;
   background: #fff;
 }
 
@@ -86,11 +95,21 @@
   display: block;
 }
 
-/* —— Google Chrome iOS, адрес снизу (по скринам Google Blog) —— */
+/* —— Google Chrome, адрес снизу —— */
 .browser-chrome--chrome {
   display: flex;
   flex-direction: column;
-  background: transparent;
+}
+
+.browser-chrome--chrome::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 calc(0px - var(--home-area-height, 0px));
+  z-index: -1;
+  background: rgba(242, 242, 247, 0.92);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  pointer-events: none;
 }
 
 .browser-chrome__chrome-panel {
@@ -98,9 +117,6 @@
   flex-direction: column;
   gap: 4px;
   padding: 6px 12px 2px;
-  background: rgba(242, 242, 247, 0.92);
-  backdrop-filter: blur(28px) saturate(160%);
-  -webkit-backdrop-filter: blur(28px) saturate(160%);
   border-top: 0.33px solid rgba(0, 0, 0, 0.1);
 }
 
@@ -199,12 +215,4 @@
   font-size: 12px;
   font-weight: 600;
   line-height: 1;
-}
-
-.browser-chrome__home-indicator {
-  width: 134px;
-  height: 5px;
-  margin: 6px auto 8px;
-  border-radius: 100px;
-  background: #000;
 }

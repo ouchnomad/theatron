@@ -9,7 +9,7 @@
   --tabbar-tab-min-w: calc(54px + 8px * var(--tabbar-collapse));
   --tabbar-tab-grow: calc(1 - var(--tabbar-collapse));
   --tabbar-fab-size: calc(62px - 18px * var(--tabbar-collapse));
-  --tabbar-root-pb: calc(20px - 12px * var(--tabbar-collapse));
+  --tabbar-root-pb: max(0px, calc(var(--tabbar-base-padding-bottom, 20px) - 12px * var(--tabbar-collapse)));
   --tabbar-label-opacity: calc(1 - var(--tabbar-collapse));
   --tabbar-label-h: calc(12px * (1 - var(--tabbar-collapse)));
   --tabbar-label-mb: calc(8px * (1 - var(--tabbar-collapse)));
@@ -31,12 +31,12 @@
 .superapp-tabbar__root {
   padding-left: 12px !important;
   padding-right: 12px !important;
+  padding-bottom: var(--tabbar-root-pb) !important;
 }
 
 .superapp-tabbar--concept-shrink .superapp-tabbar__root {
   align-items: flex-end;
   justify-content: center;
-  padding-bottom: var(--tabbar-root-pb) !important;
 }
 
 .superapp-tabbar--concept-shrink [role="tablist"] {

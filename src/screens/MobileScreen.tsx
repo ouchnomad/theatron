@@ -1,102 +1,195 @@
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { BrowserChromeChrome } from "../components/BrowserChromeChrome";
 import { BrowserChromeSafari } from "../components/BrowserChromeSafari";
-import { StickyFooter } from "../components/StickyFooter";
+import { StickyFooter, type StickyFooterProps } from "../components/StickyFooter";
 import { SuperAppTabBarIsland } from "../components/SuperAppTabBarIsland";
-import type { StickyFooterVariantId } from "../components/stickyFooterVariants";
 import { useSuperAppScrollLayout } from "../hooks/useSuperAppScrollLayout";
 import { useTabBarScrollCollapse } from "../hooks/useTabBarScrollCollapse";
-import { SuperAppScreen } from "./SuperAppScreen";
+import { getContentLayout, getPlatformGeometry, type PreviewScenario } from "./insetLayout";
 import "./MobileScreen.css";
 
 export type BrowserChromeKind = "none" | "safari" | "chrome";
 
 type Props = {
+  children: ReactNode;
+  screenLabel: string;
+  startAtEnd: boolean;
+  scenario: PreviewScenario;
   tabbarVisible: boolean;
+  tabbarGradient: boolean;
   tabbarShrinkOnScroll: boolean;
-  footerVisible: boolean;
-  footerVariantId: StickyFooterVariantId;
+  footer: StickyFooterProps | null;
+  footerGap: number;
   browserChrome: BrowserChromeKind;
+  contentEndGap: number;
+  contentSideGap: number;
+  homeIndicator: {
+    visible: boolean;
+    height: number;
+  };
 };
 
 export function MobileScreen({
+  children,
+  screenLabel,
+  startAtEnd,
+  scenario,
   tabbarVisible,
+  tabbarGradient,
   tabbarShrinkOnScroll,
-  footerVisible,
-  footerVariantId,
+  footer,
+  footerGap,
   browserChrome,
+  contentEndGap,
+  contentSideGap,
+  homeIndicator,
 }: Props) {
+  const { system } = scenario;
+  const { visible: homeVisible, height: homeHeight } = homeIndicator;
+  const footerVisible = footer !== null;
+  const bottomPadding = footer?.bottomPadding ?? contentEndGap;
   const screenRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
+  const tabbarRef = useRef<HTMLDivElement>(null);
+  const footerRef = useRef<HTMLDivElement>(null);
+  const initializedScroll = useRef(false);
   useSuperAppScrollLayout(viewportRef);
   const collapseProgress = useTabBarScrollCollapse(
     tabbarVisible && tabbarShrinkOnScroll,
     viewportRef
   );
 
-  // Стики (футер + TabBar) сидят ровно над обвесом — высота берётся с живого DOM
   useLayoutEffect(() => {
     const screen = screenRef.current;
     if (!screen) return;
+    const frame = screen.closest<HTMLElement>(".mobile-frame__device");
 
-    const setHeight = (px: number) => {
-      screen.style.setProperty("--browser-chrome-h", `${px}px`);
+    const scrollTarget = viewportRef.current?.querySelector<HTMLElement>(
+      ".mobile-screen__scroll-target",
+    );
+    const browserOverlay = screen.querySelector<HTMLElement>(".browser-chrome");
+    const sheet = viewportRef.current?.querySelector<HTMLElement>('[data-name="Sheet"]');
+    const tabbar = tabbarRef.current;
+    const footerOverlay = footerRef.current;
+
+    if (sheet) {
+      const { backgroundColor } = getComputedStyle(sheet);
+      if (backgroundColor !== "rgba(0, 0, 0, 0)") {
+        screen.style.setProperty("--footer-screen-background", backgroundColor);
+      }
+    }
+
+    let clearance = 0;
+    const updateEndHighlight = () => {
+      if (!scrollTarget) return;
+      const remaining = scrollTarget.scrollHeight - scrollTarget.clientHeight - scrollTarget.scrollTop;
+      const visible = Math.max(0, Math.min(contentEndGap, contentEndGap + clearance - remaining));
+      scrollTarget.style.setProperty("--visible-end-gap", `${visible}px`);
+      scrollTarget.style.setProperty("--end-gap-opacity", String(visible / Math.max(1, contentEndGap)));
     };
 
-    if (browserChrome === "none") {
-      setHeight(0);
-      return;
-    }
+    const sync = () => {
+      const maxScrollTop = scrollTarget ? scrollTarget.scrollHeight - scrollTarget.clientHeight : 0;
+      const atEnd = scrollTarget && maxScrollTop > 0 && maxScrollTop - scrollTarget.scrollTop < 2;
+      const browserHeight = browserOverlay?.offsetHeight ?? 0;
+      const geometry = getPlatformGeometry(scenario, homeHeight, browserHeight);
 
-    const overlay = screen.querySelector(".browser-chrome") as HTMLElement | null;
-    if (!overlay) {
-      setHeight(0);
-      return;
-    }
+      screen.style.setProperty("--home-area-height", `${homeHeight}px`);
+      screen.style.setProperty("--tabbar-bottom", `${geometry.tabbarBottom}px`);
+      screen.style.setProperty("--tabbar-base-padding-bottom", `${geometry.tabbarPadding}px`);
 
-    const sync = () => setHeight(overlay.offsetHeight);
+      const footerHeight = footerOverlay?.getBoundingClientRect().height ?? 0;
+      const layout = getContentLayout(scenario, geometry, {
+        bottomPadding,
+        homeHeight,
+        tabbarHeight: tabbar?.getBoundingClientRect().height ?? 0,
+        footerHeight,
+        footerGap,
+      });
+      screen.style.setProperty("--content-scroll-clip", `${layout.scrollClip}px`);
+      frame?.toggleAttribute("data-auto-inset", layout.autoInsetBoundary > 0);
+      frame?.style.setProperty("--auto-inset", `${layout.autoInsetBoundary}px`);
+      screen.style.setProperty("--content-scroll-inset", `${layout.scrollInset}px`);
+      screen.style.setProperty("--footer-bottom", `${layout.footerBottom}px`);
+      screen.style.setProperty("--footer-outer-gap", `${layout.footerOuterGap}px`);
+      screen.style.setProperty("--content-end-gap", `${contentEndGap}px`);
+      screen.style.setProperty("--sdui-footer-gap", `${layout.contentFooterGap}px`);
+      screen.style.setProperty("--content-side-gap", `${contentSideGap}px`);
+      screen.style.setProperty("--inset-highlight-bottom", `${geometry.sheetBottom}px`);
+      screen.style.setProperty("--inset-highlight-height", `${layout.insetHighlightHeight}px`);
+      screen.toggleAttribute("data-container-inset", layout.containerInset);
+      screen.toggleAttribute("data-contract-inset", layout.contractInset > 0);
+
+      const coveredHeight = Math.max(
+        homeHeight,
+        geometry.sheetBottom + layout.insetHighlightHeight,
+        footerOverlay ? layout.footerBottom + footerHeight : 0,
+      );
+      clearance = layout.scrollClip + layout.scrollInset + layout.contentFooterGap - coveredHeight;
+      if (atEnd) scrollTarget.scrollTop = scrollTarget.scrollHeight;
+      updateEndHighlight();
+    };
+
     sync();
-    const ro = new ResizeObserver(sync);
-    ro.observe(overlay);
-    return () => ro.disconnect();
-  }, [browserChrome]);
+    if (startAtEnd && scrollTarget && !initializedScroll.current) {
+      scrollTarget.scrollTop = scrollTarget.scrollHeight;
+      initializedScroll.current = true;
+      updateEndHighlight();
+    }
+    scrollTarget?.addEventListener("scroll", updateEndHighlight);
+    const observer = new ResizeObserver(sync);
+    if (browserOverlay) observer.observe(browserOverlay);
+    if (tabbar) observer.observe(tabbar);
+    if (footerOverlay) observer.observe(footerOverlay);
+    return () => {
+      observer.disconnect();
+      frame?.removeAttribute("data-auto-inset");
+      frame?.style.removeProperty("--auto-inset");
+      scrollTarget?.removeEventListener("scroll", updateEndHighlight);
+    };
+  }, [bottomPadding, browserChrome, contentEndGap, contentSideGap, footerVisible, footerGap, homeHeight, scenario, startAtEnd, tabbarVisible]);
 
-  const chromeEmpty = !footerVisible && !tabbarVisible;
+  const showHomeIndicator = homeVisible && homeHeight >= (system === "ios" ? 5 : 4);
 
   return (
     <div
       ref={screenRef}
       className={["mobile-screen", "mobile-screen--figma"].join(" ")}
     >
-      <p className="mobile-screen__sr-only">
-        Главный экран SuperApp «Деньги» из макета Figma
-      </p>
       <div
         ref={viewportRef}
         className="mobile-screen__viewport"
-        aria-label="Контент экрана — прокрутка колёсиком или перетаскиванием листа «Деньги»"
+        role="region"
+        aria-label={`Экран «${screenLabel}»`}
       >
-        <SuperAppScreen />
+        {children}
       </div>
-      {!chromeEmpty ? (
-        <div
-          className={[
-            "mobile-screen__chrome",
-            tabbarVisible ? "" : "mobile-screen__chrome--no-tabbar",
-          ]
-            .filter(Boolean)
-            .join(" ")}
-        >
-          {footerVisible ? <StickyFooter variantId={footerVariantId} /> : null}
-          <SuperAppTabBarIsland
-            visible={tabbarVisible}
-            shrinkConcept={tabbarShrinkOnScroll}
-            collapseProgress={collapseProgress}
-          />
+      <div className="mobile-screen__inset-highlight" aria-hidden="true" />
+      {footer && (
+        <div ref={footerRef} className="mobile-screen__footer">
+          <StickyFooter {...footer} />
         </div>
-      ) : null}
+      )}
+      <div ref={tabbarRef} className="mobile-screen__tabbar" hidden={!tabbarVisible}>
+        <SuperAppTabBarIsland
+          visible={tabbarVisible}
+          gradient={tabbarGradient}
+          shrinkConcept={tabbarShrinkOnScroll}
+          collapseProgress={collapseProgress}
+        />
+      </div>
       <BrowserChromeSafari visible={browserChrome === "safari"} />
       <BrowserChromeChrome visible={browserChrome === "chrome"} />
+      {homeHeight > 0 && (
+        <div className="mobile-screen__home-highlight" aria-hidden="true" />
+      )}
+      <div
+        className="mobile-screen__home-area"
+        data-system={system}
+        aria-hidden="true"
+      >
+        {showHomeIndicator && <span className="mobile-screen__home-indicator" />}
+      </div>
     </div>
   );
 }

@@ -1,0 +1,147 @@
+.sdui-screen {
+  color: #242428;
+  font: 16px / 24px "Alfa Interface Sans", sans-serif;
+}
+
+.sdui-screen__sheet {
+  background: #fff;
+  border-radius: 32px 32px 0 0;
+}
+
+.sdui-screen__navbar {
+  position: relative;
+  min-height: 64px;
+  padding: 20px 20px 4px;
+}
+
+.sdui-screen__grabber {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 36px;
+  height: 4px;
+  translate: -50%;
+  border-radius: 4px;
+  background: #ced0d6;
+}
+
+.sdui-screen__back,
+.sdui-screen__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.sdui-screen__back {
+  width: 40px;
+  height: 40px;
+  background: #f0f1f3;
+}
+
+.sdui-screen__body {
+  display: flex;
+  flex-direction: column;
+  padding-inline: 16px;
+}
+
+.sdui-screen__content {
+  flex: none;
+  padding-top: 16px;
+}
+
+.sdui-screen__plan {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  border-radius: 24px;
+  background: #09c8d0;
+  color: #fff;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.sdui-screen__plan h2 {
+  margin-bottom: 4px;
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 32px;
+}
+
+.sdui-screen__plan img {
+  flex: none;
+  object-fit: contain;
+}
+
+.sdui-screen__section {
+  margin-top: 32px;
+}
+
+.sdui-screen__section h3 {
+  margin-bottom: 16px;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 28px;
+}
+
+.sdui-screen__row {
+  display: flex;
+  align-items: center;
+  min-height: 80px;
+  gap: 16px;
+  padding-block: 16px;
+}
+
+.sdui-screen__row-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.sdui-screen__icon {
+  width: 48px;
+  height: 48px;
+  background: #e8edfb;
+  color: #5769ba;
+}
+
+.sdui-screen__description,
+.sdui-screen__upgrade {
+  margin-top: 2px;
+  color: #6d6e79;
+  font-size: 13px;
+  line-height: 16px;
+}
+
+.sdui-screen__upgrade {
+  color: #ba3dd8;
+}
+
+.sdui-screen__chevron {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: #85858e;
+}
+
+.sdui-screen__management {
+  min-height: 64px;
+  padding: 16px;
+  border-radius: 24px;
+  background: #f2f3f5;
+}
+
+.sdui-screen__management .sdui-screen__icon {
+  width: 32px;
+  height: 32px;
+}
+
+.sdui-screen__button {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 16px;
+  border-radius: 12px;
+  background: #f0f1f3;
+  color: inherit;
+  font-weight: 500;
+}

@@ -29,6 +29,7 @@ export function useTabBarScrollCollapse(
     if (!root) return;
 
     let lastTop = 0;
+    let lastMaxScrollTop = 0;
     let target = 0;
     let visual = 0;
     let raf = 0;
@@ -66,14 +67,21 @@ export function useTabBarScrollCollapse(
       scrollEl = el;
 
       const top = el.scrollTop;
+      const maxScrollTop = el.scrollHeight - el.clientHeight;
+      const wasAtEnd = Math.abs(lastMaxScrollTop - lastTop) < 2;
+      const endMoved = maxScrollTop !== lastMaxScrollTop;
       const delta = top - lastTop;
       lastTop = top;
+      lastMaxScrollTop = maxScrollTop;
 
       // У самого верха всегда раскрыт
       if (top <= 0) {
         setTarget(0);
         return;
       }
+
+      // Изменение резерва сохраняет доскролл во время сжатия таббара.
+      if (endMoved && wasAtEnd && Math.abs(maxScrollTop - top) < 2) return;
 
       if (delta > DIRECTION_THRESHOLD_PX) {
         setTarget(1);
@@ -86,6 +94,7 @@ export function useTabBarScrollCollapse(
     if (el) {
       scrollEl = el;
       lastTop = el.scrollTop;
+      lastMaxScrollTop = el.scrollHeight - el.clientHeight;
       if (el.scrollTop > 0) {
         // Уже не наверху — компакт, без промежуточного «залипания»
         target = 1;
@@ -101,6 +110,7 @@ export function useTabBarScrollCollapse(
         scrollEl?.removeEventListener("scroll", onScroll);
         scrollEl = next;
         lastTop = next.scrollTop;
+        lastMaxScrollTop = next.scrollHeight - next.clientHeight;
         next.addEventListener("scroll", onScroll, { passive: true });
       }
     });

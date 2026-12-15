@@ -4,10 +4,7 @@ type Props = {
   visible?: boolean;
 };
 
-/**
- * Chrome на iPhone, адресная строка снизу.
- * По официальным скринам Google Blog (Oct 2023): omnibox + тулбар ← → + вкладки ⋯
- */
+/** Нижняя адресная строка Chrome и тулбар из макета Theatron. */
 export function BrowserChromeChrome({ visible = false }: Props) {
   if (!visible) return null;
 
@@ -57,7 +54,6 @@ export function BrowserChromeChrome({ visible = false }: Props) {
           </button>
         </div>
       </div>
-      <div className="browser-chrome__home-indicator" aria-hidden />
     </div>
   );
 }
