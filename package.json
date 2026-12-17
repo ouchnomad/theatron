@@ -11,7 +11,14 @@
     "figma:patch": "node scripts/patch-superapp-chrome.mjs"
   },
   "dependencies": {
+    "@alfalab/core-components-button": "^13.4.0",
+    "@alfalab/core-components-checkbox": "^6.5.0",
+    "@alfalab/core-components-input": "^17.3.1",
+    "@alfalab/core-components-segmented-control": "^3.2.0",
+    "@alfalab/core-components-select": "^19.2.21",
+    "@alfalab/core-components-switch": "^6.3.0",
     "@alfalab/core-components-tab-bar-island": "^0.5.0",
+    "@alfalab/core-components-tag": "^10.3.3",
     "@alfalab/core-components-themes": "^15.2.2",
     "@alfalab/core-components-vars": "^11.6.1",
     "@alfalab/icons-glyph": "^2.296.2",

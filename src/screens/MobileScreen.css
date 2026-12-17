@@ -61,6 +61,8 @@
   content: "";
   flex: 0 0 calc(var(--content-scroll-inset, 0px) + var(--content-end-gap, 0px));
   align-self: stretch;
+  box-sizing: border-box;
+  border-top: 1px dashed #c45c00;
   background: #ffdbb3;
   clip-path: inset(0 0 calc(100% - var(--visible-end-gap, 0px)));
   opacity: var(--end-gap-opacity, 0);
@@ -145,6 +147,17 @@
 
 .mobile-screen[data-contract-inset] .mobile-screen__inset-highlight::before {
   border-top: 2px dashed #c31e74;
+}
+
+[data-inset-kind="clip"] .mobile-screen__inset-highlight,
+[data-inset-kind="fixed"] .mobile-screen__inset-highlight {
+  z-index: 45;
+  background: none;
+  border-top: 2px dashed #439bff;
+}
+
+:is([data-inset-kind="clip"], [data-inset-kind="fixed"]) .mobile-screen__inset-highlight::before {
+  content: none;
 }
 
 .mobile-screen__footer,

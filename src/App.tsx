@@ -1,3 +1,10 @@
+import { Segment, SegmentedControl as CoreSegments } from "@alfalab/core-components-segmented-control";
+import { Select } from "@alfalab/core-components-select";
+import { Switch } from "@alfalab/core-components-switch";
+import { Checkbox } from "@alfalab/core-components-checkbox";
+import { Tag } from "@alfalab/core-components-tag";
+import { NumericControl, px } from "./components/NumericControl";
+import { InsetLegend, type InsetMetrics } from "./components/InsetLegend";
 import { useMemo, useState } from "react";
 import { MobileFrame } from "./components/MobileFrame";
 import type { StickyFooterBackground, StickyFooterPart } from "./components/StickyFooter";
@@ -56,11 +63,27 @@ const PLATFORM_SYSTEMS = [
   { id: "android", label: "Android" },
 ] as const;
 const PLATFORM_MODES = [
+  { id: "native", label: "Мобайл" },
   { id: "pwa", label: "PWA" },
-  { id: "native", label: "Натив" },
-  { id: "web", label: "Веб" },
+  { id: "web", label: "Web" },
 ] as const;
-const WEB_BROWSERS = { ios: "safari", android: "chrome" } as const;
+const ADDRESS_POSITIONS = [
+  { id: "top", label: "Сверху" },
+  { id: "bottom", label: "Снизу" },
+] as const;
+const SAFARI_LAYOUTS = [{ id: "compact", label: "Компакт" }, ...ADDRESS_POSITIONS] as const;
+const BROWSER_THEMES = [
+  { id: "light", label: "Светлая" },
+  { id: "dark", label: "Тёмная" },
+] as const;
+const IOS_BROWSERS = [
+  { id: "safari", label: "Safari" },
+  { id: "chrome", label: "Chrome" },
+] as const;
+const TABBAR_BACKGROUNDS = [
+  { id: "gradient", label: "С градиентом" },
+  { id: "none", label: "Без фона" },
+] as const;
 const VISIBILITY_OPTIONS = [
   { id: "show", label: "Показать" },
   { id: "hide", label: "Скрыть" },
@@ -86,7 +109,18 @@ export function App() {
   const [useBottomSafeArea, setUseBottomSafeArea] = useState(true);
   const [addSafeAreaInsets, setAddSafeAreaInsets] = useState(true);
   const [tabbarVisible, setTabbarVisible] = useState(true);
-  const [showHighlights, setShowHighlights] = useState(true);
+  const [metrics, setMetrics] = useState<InsetMetrics>();
+  const [pinnedInsets, setPinnedInsets] = useState<string[]>([]);
+  const [hoveredInset, setHoveredInset] = useState<string | null>(null);
+  const visibleInsets = hoveredInset ? [...pinnedInsets, hoveredInset] : pinnedInsets;
+  const showLayer = metrics && visibleInsets.includes(metrics.layout.insetKind);
+
+  function toggleInset(id: string) {
+    setPinnedInsets((pinned) => pinned.includes(id)
+      ? pinned.filter((item) => item !== id)
+      : [...pinned, id]);
+  }
+
   const [tabbarGradient, setTabbarGradient] = useState(true);
   const [tabbarShrinkOnScroll, setTabbarShrinkOnScroll] = useState(false);
   const [homeIndicatorVisible, setHomeIndicatorVisible] = useState(true);
@@ -94,15 +128,22 @@ export function App() {
   const [footerVisible, setFooterVisible] = useState(true);
   const [footerSettings, setFooterSettings] = useState(DEFAULT_FOOTERS);
   const [legacyFooterTopInput, setLegacyFooterTopInput] = useState(String(FOOTER_TOP_GAP));
-  const [legacyFooterBottomInput, setLegacyFooterBottomInput] = useState(String(FOOTER_TABBAR_GAP));
-  const [footerGapInput, setFooterGapInput] = useState(String(FOOTER_TABBAR_GAP));
+  const [nativeBottomInput, setNativeBottomInput] = useState("20");
+  const [webBottomInput, setWebBottomInput] = useState("8");
+  const [standardGap, setStandardGap] = useState(String(FOOTER_TABBAR_GAP));
+  const [iosPwaGap, setIosPwaGap] = useState("0");
   const [platformSystem, setPlatformSystem] = useState<PlatformSystem>("ios");
-  const [platformModes, setPlatformModes] = useState<Record<PlatformSystem, PlatformMode>>({
-    ios: "pwa",
-    android: "pwa",
+  const [safariLayout, setSafariLayout] = useState<"compact" | "top" | "bottom">("compact");
+  const [chromePositions, setChromePositions] = useState<Record<PlatformSystem, "top" | "bottom">>({
+    ios: "top", android: "bottom",
   });
-
-  const platformMode = platformModes[platformSystem];
+  const [browserTheme, setBrowserTheme] = useState<"light" | "dark">("light");
+  const [iosBrowser, setIosBrowser] = useState<(typeof IOS_BROWSERS)[number]["id"]>("safari");
+  const [platformMode, setPlatformMode] = useState<PlatformMode>("pwa");
+  const [contentGaps, setContentGaps] = useState<Record<string, string>>({});
+  const [contractInput, setContractInput] = useState<string>();
+  const gapKeyFor = (version: BuildVersion) => [screen.id, version, platformSystem, platformMode, technology].join("/");
+  const gapKey = gapKeyFor(buildVersion);
   const scenario = useMemo<PreviewScenario>(() => ({
     version: buildVersion,
     system: platformSystem,
@@ -114,15 +155,25 @@ export function App() {
   const future = buildVersion === "to-be";
   const safeAreaSupport = getSafeAreaSupport(scenario);
   const multistep = technology === "multistep";
-  const contentEndGap = screen.id === "dummy" && future ? 16 : 20;
-  const footerTop = future || multistep ? FOOTER_TOP_GAP : px(legacyFooterTopInput, MAX_FOOTER_GAP);
+  const gapFor = (version: BuildVersion) => contentGaps[gapKeyFor(version)] ??
+    (screen.id === "dummy" && version === "to-be" ? "16" : "20");
+  const contentInput = gapFor(buildVersion);
+  const contentEndGap = px(contentInput, MAX_FOOTER_GAP);
+  const footerTop = multistep ? FOOTER_TOP_GAP : px(legacyFooterTopInput, MAX_FOOTER_GAP);
+  const legacyFooterBottomInput = platformMode === "native" ? nativeBottomInput : webBottomInput;
+  const setLegacyFooterBottomInput = platformMode === "native" ? setNativeBottomInput : setWebBottomInput;
   const footerBottom = multistep ? 20 : px(legacyFooterBottomInput, MAX_FOOTER_GAP);
-  const footerGap = multistep ? FOOTER_TABBAR_GAP : px(footerGapInput, MAX_FOOTER_GAP);
+  const iosPwa = platformSystem === "ios" && platformMode === "pwa";
+  const footerGapInput = iosPwa ? iosPwaGap : standardGap;
+  const setFooterGapInput = iosPwa ? setIosPwaGap : setStandardGap;
+  const defaultGap = iosPwa ? 0 : FOOTER_TABBAR_GAP;
+  const footerGap = multistep ? defaultGap : px(footerGapInput, MAX_FOOTER_GAP);
+  const gapLabel = tabbarVisible && !iosPwa ? "До таббара" : "Снизу";
   const { content: footerContent, background: footerBackground, legacyBackground } = footerSettings[technology];
-  const background: StickyFooterBackground = future
-    ? footerBackground
-    : multistep ? "screen" : legacyBackground;
-  const browserChrome = platformMode === "web" ? WEB_BROWSERS[platformSystem] : "none";
+
+  const webBrowser = platformSystem === "ios" ? iosBrowser : "chrome";
+  const browserLayout = webBrowser === "safari" ? safariLayout : chromePositions[platformSystem];
+  const browserChrome = platformMode === "web" ? webBrowser : "none";
   const { Component: PreviewScreen } = screen;
 
   const updateFooter = (update: (settings: FooterSettings) => FooterSettings) => {
@@ -131,162 +182,34 @@ export function App() {
 
   return (
     <div className="workspace">
+      <h1 className="workspace__title"><span aria-hidden="true">Т</span> Theatron</h1>
       <aside
         className="workspace__sidebar workspace__sidebar--left"
         aria-label="Настройки превью"
       >
-        <h1 className="workspace__title">🎭 Theatron</h1>
-
         <div className="workspace__controls">
-          <label className="workspace__controls-label" htmlFor="preview-screen">
+          <h2 className="workspace__controls-label">
             Экран
-          </label>
-          <select
-            className="workspace__select"
-            id="preview-screen"
-            value={screen.id}
-            onChange={(event) => {
-              const nextScreen = SCREENS.find(({ id }) => id === event.currentTarget.value);
-              if (nextScreen) setScreen(nextScreen);
-            }}
-          >
-            {SCREENS.map(({ id, label }) => (
-              <option key={id} value={id}>{label}</option>
-            ))}
-          </select>
-          <div className="workspace__safe-area-flags">
-            <label>
-              <input type="checkbox" checked={showHighlights}
-                onChange={(event) => setShowHighlights(event.currentTarget.checked)} />
-              <span>Подсветки</span>
-            </label>
-          </div>
-        </div>
-
-        <section className="workspace__controls" aria-labelledby="footer-title">
-          <div className="workspace__concept-head workspace__concept-head--section">
-            <h2 className="workspace__controls-label" id="footer-title">Футер</h2>
-            {future && <span className="workspace__concept-badge">концепт</span>}
-          </div>
-          <Toggle
-            checked={footerVisible}
-            onChange={setFooterVisible}
-            onLabel="Показан"
-            offLabel="Скрыт"
-          />
-
-          <fieldset className="workspace__footer-options" disabled={!footerVisible}>
-            <legend className="workspace__footer-label">Наполнение</legend>
-            <div className="workspace__footer-tags">
-              {FOOTER_PARTS.map(({ id, label }) => (
-                <label key={id}>
-                  <input
-                    className="sr-only"
-                    type="checkbox"
-                    checked={footerContent.includes(id)}
-                    onChange={() => updateFooter((current) => ({
-                      ...current,
-                      content: current.content.includes(id)
-                        ? current.content.filter((part) => part !== id)
-                        : [...current.content, id],
-                    }))}
-                  />
-                  <span>{label}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
-          <div className="workspace__footer-background">
-            <p className="workspace__footer-label">Фон</p>
-            {future ? (
-              <SegmentedControl
-                label="Фон"
-                name="footer-background"
-                options={FOOTER_BACKGROUNDS}
-                value={footerBackground}
-                onChange={(background) => updateFooter((current) => ({ ...current, background }))}
-                disabled={!footerVisible}
-              />
-            ) : multistep ? (
-              <p className="workspace__fixed-option">Цвет экрана</p>
-            ) : (
-              <SegmentedControl
-                label="Фон"
-                name="footer-background"
-                options={LEGACY_FOOTER_BACKGROUNDS}
-                value={legacyBackground}
-                onChange={(legacyBackground) => updateFooter((current) => ({ ...current, legacyBackground }))}
-                disabled={!footerVisible}
-              />
-            )}
-          </div>
-
-          <fieldset className="workspace__footer-options workspace__numeric-group" disabled={!footerVisible}>
-            <legend className="workspace__footer-label">Отступы, px</legend>
-            <NumericControl
-              label="Сверху"
-              value={future || multistep ? String(FOOTER_TOP_GAP) : legacyFooterTopInput}
-              max={MAX_FOOTER_GAP}
-              onChange={future || multistep ? undefined : setLegacyFooterTopInput}
-            />
-            {!future && <NumericControl label="По бокам" value={String(HOST_SIDE_GAP)} max={MAX_FOOTER_GAP} />}
-            <NumericControl
-              label={future && tabbarVisible ? "До таббара" : "Снизу"}
-              value={future ? (multistep ? String(FOOTER_TABBAR_GAP) : footerGapInput) :
-                (multistep ? String(footerBottom) : legacyFooterBottomInput)}
-              max={MAX_FOOTER_GAP}
-              onChange={multistep ? undefined : future ? setFooterGapInput : setLegacyFooterBottomInput}
-            />
-          </fieldset>
-        </section>
-      </aside>
-      <aside
-        className="workspace__sidebar workspace__sidebar--right"
-        aria-label="Настройки отступов"
-      >
-        <section
-          className="workspace__controls"
-          aria-labelledby="technology-title"
-        >
-          <h2 className="workspace__controls-label" id="technology-title">
-            Технология
           </h2>
-          <select
-            className="workspace__select"
-            aria-labelledby="technology-title"
-            value={technology}
-            onChange={(event) => {
-              const next = TECHNOLOGIES.find(({ id }) => id === event.currentTarget.value);
-              if (next) setTechnology(next.id);
+          <Select
+            block
+            size={40}
+            aria-label="Экран"
+            selected={screen.id}
+            options={SCREENS.map(({ id, label }) => ({ key: id, content: label }))}
+            onChange={({ selected }) => {
+              const next = SCREENS.find((item) => item.id === selected?.key);
+              if (next) setScreen(next);
             }}
-          >
-            {TECHNOLOGIES.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
-          </select>
-          {safeAreaSupport.use && (
-            <div className="workspace__safe-area-flags">
-              <label>
-                <input type="checkbox" checked={useBottomSafeArea}
-                  onChange={(event) => setUseBottomSafeArea(event.currentTarget.checked)} />
-                <span>ShouldUseBottomSafeArea</span>
-              </label>
-              {safeAreaSupport.add && (
-                <label>
-                  <input type="checkbox" checked={addSafeAreaInsets} disabled={!useBottomSafeArea}
-                    onChange={(event) => setAddSafeAreaInsets(event.currentTarget.checked)} />
-                  <span>ShouldAddSafeAreaInsets</span>
-                </label>
-              )}
-            </div>
-          )}
-        </section>
+          />
+        </div>
 
         <section
           className="workspace__controls"
           aria-labelledby="platform-title"
         >
           <h2 className="workspace__controls-label" id="platform-title">
-            Платформа
+            Контекст
           </h2>
           <SegmentedControl
             label="Операционная система"
@@ -300,10 +223,167 @@ export function App() {
             name="platform-mode"
             options={PLATFORM_MODES}
             value={platformMode}
-            onChange={(mode) => setPlatformModes((current) => ({ ...current, [platformSystem]: mode }))}
+            onChange={setPlatformMode}
           />
         </section>
 
+        {platformMode === "web" && (
+          <section className="workspace__controls" aria-labelledby="browser-title">
+            <h2 className="workspace__controls-label" id="browser-title">Браузер</h2>
+            {platformSystem === "ios" && (
+              <SegmentedControl label="Браузер" name="ios-browser" options={IOS_BROWSERS}
+                value={iosBrowser} onChange={setIosBrowser} />
+            )}
+            {webBrowser === "safari" ? (
+              <SegmentedControl label="Адресная строка" name="safari-layout" options={SAFARI_LAYOUTS}
+                value={safariLayout} onChange={setSafariLayout} />
+            ) : (
+              <SegmentedControl label="Адресная строка" name="chrome-position" options={ADDRESS_POSITIONS}
+                value={chromePositions[platformSystem]}
+                onChange={(position) => setChromePositions((current) => ({ ...current, [platformSystem]: position }))} />
+            )}
+            <SegmentedControl label="Тема браузера" name="browser-theme" options={BROWSER_THEMES}
+              value={browserTheme} onChange={setBrowserTheme} />
+          </section>
+        )}
+
+        <section
+          className="workspace__controls"
+          aria-labelledby="technology-title"
+        >
+          <h2 className="workspace__controls-label" id="technology-title">
+            Технология
+          </h2>
+          <Select
+            block
+            size={40}
+            aria-label="Технология"
+            selected={technology}
+            options={TECHNOLOGIES.map(({ id, label }) => ({ key: id, content: label }))}
+            onChange={({ selected }) => {
+              const next = TECHNOLOGIES.find((item) => item.id === selected?.key);
+              if (next) setTechnology(next.id);
+            }}
+          />
+          {safeAreaSupport.use && (
+            <div className="workspace__safe-area-flags">
+              <Checkbox size={20} label="ShouldUseBottomSafeArea" checked={useBottomSafeArea}
+                onChange={(event) => setUseBottomSafeArea(event.target.checked)} />
+              {safeAreaSupport.add && (
+                <Checkbox size={20} label="ShouldAddSafeAreaInsets" checked={addSafeAreaInsets}
+                  disabled={!useBottomSafeArea} onChange={(event) => setAddSafeAreaInsets(event.target.checked)} />
+              )}
+            </div>
+          )}
+        </section>
+
+        <section className="workspace__controls" aria-labelledby="insets-title">
+          <h2 className="workspace__controls-label" id="insets-title">Отступы</h2>
+          <InsetLegend
+            browser={webBrowser}
+            metrics={metrics}
+            scenario={scenario}
+            contentGap={contentEndGap}
+            fields={{
+              content: { value: contentInput, max: MAX_FOOTER_GAP,
+                onChange: (value) => setContentGaps((gaps) => ({ ...gaps, [gapKey]: value })) },
+              home: platformSystem === "android" && homeIndicatorVisible ? { value: androidHomeHeightInput,
+                max: MAX_ANDROID_HOME_HEIGHT, onChange: setAndroidHomeHeightInput } : undefined,
+              contract: { value: contractInput ?? String(Math.round(metrics?.layout.contractInset ?? 0)),
+                max: MAX_FOOTER_GAP, onChange: setContractInput },
+            }}
+            footerFields={multistep ? [] : future ? [
+              { label: gapLabel, value: footerGapInput,
+                max: MAX_FOOTER_GAP, onChange: setFooterGapInput },
+            ] : [
+              { label: "Сверху", value: legacyFooterTopInput, max: MAX_FOOTER_GAP, onChange: setLegacyFooterTopInput },
+              { label: "Снизу", value: legacyFooterBottomInput, max: MAX_FOOTER_GAP, onChange: setLegacyFooterBottomInput },
+            ]}
+            pinned={pinnedInsets}
+            onHover={setHoveredInset}
+            onToggle={toggleInset}
+          />
+        </section>
+      </aside>
+      <aside
+        className="workspace__sidebar workspace__sidebar--right"
+        aria-label="Настройки элементов экрана"
+      >
+        <section className="workspace__controls" aria-labelledby="footer-title">
+          <div className="workspace__concept-head workspace__concept-head--section">
+            <h2 className="workspace__controls-label" id="footer-title">Футер</h2>
+            {future && <span className="workspace__concept-badge">Эксперимент</span>}
+          </div>
+          <SegmentedControl
+            label="Видимость футера"
+            name="footer-visibility"
+            options={VISIBILITY_OPTIONS}
+            value={footerVisible ? "show" : "hide"}
+            onChange={(value) => setFooterVisible(value === "show")}
+          />
+
+          {footerVisible && (
+            <>
+              <fieldset className="workspace__footer-options">
+                <legend className="workspace__footer-label">Наполнение</legend>
+                <div className="workspace__footer-tags">
+                  {FOOTER_PARTS.map(({ id, label }) => (
+                    <Tag key={id} size={32} shape="rounded" view="filled"
+                      checked={footerContent.includes(id)}
+                        onClick={() => updateFooter((current) => ({
+                          ...current,
+                          content: current.content.includes(id)
+                            ? current.content.filter((part) => part !== id)
+                            : [...current.content, id],
+                        }))}
+                    >{label}</Tag>
+                  ))}
+                </div>
+              </fieldset>
+
+              <div className="workspace__footer-background">
+                <p className="workspace__footer-label">Фон</p>
+                {future ? (
+                  <SegmentedControl
+                    label="Фон"
+                    name="footer-background"
+                    options={FOOTER_BACKGROUNDS}
+                    value={footerBackground}
+                    onChange={(background) => updateFooter((current) => ({ ...current, background }))}
+                  />
+                ) : multistep ? (
+                  <p className="workspace__fixed-option">Цвет экрана</p>
+                ) : (
+                  <SegmentedControl
+                    label="Фон"
+                    name="footer-background"
+                    options={LEGACY_FOOTER_BACKGROUNDS}
+                    value={legacyBackground}
+                    onChange={(legacyBackground) => updateFooter((current) => ({ ...current, legacyBackground }))}
+                  />
+                )}
+              </div>
+
+              <fieldset className="workspace__footer-options workspace__numeric-group">
+                <legend className="workspace__footer-label">Отступы, px</legend>
+                <NumericControl
+                  label="Сверху"
+                  value={future || multistep ? String(FOOTER_TOP_GAP) : legacyFooterTopInput}
+                  max={MAX_FOOTER_GAP}
+                  onChange={future || multistep ? undefined : setLegacyFooterTopInput}
+                />
+                {!future && <NumericControl label="По бокам" value={String(HOST_SIDE_GAP)} max={MAX_FOOTER_GAP} />}
+                <NumericControl
+                  label={future ? gapLabel : "Снизу"}
+                  value={future ? (multistep ? String(defaultGap) : footerGapInput) :
+                    (multistep ? String(footerBottom) : legacyFooterBottomInput)}
+                  max={MAX_FOOTER_GAP}
+                  onChange={multistep ? undefined : future ? setFooterGapInput : setLegacyFooterBottomInput}
+                />
+              </fieldset>
+            </>
+          )}
+        </section>
         <section className="workspace__controls" aria-labelledby="tabbar-title">
           <h2 className="workspace__controls-label" id="tabbar-title">
             Таббар
@@ -315,37 +395,33 @@ export function App() {
             value={tabbarVisible ? "show" : "hide"}
             onChange={(value) => setTabbarVisible(value === "show")}
           />
-          <Toggle
-            checked={tabbarGradient}
-            onChange={setTabbarGradient}
-            onLabel="Градиент"
-            disabled={!tabbarVisible}
-          />
-
-          <div
-            className={[
-              "workspace__concept",
-              tabbarVisible ? "" : "workspace__concept--disabled",
-            ]
-              .filter(Boolean)
-              .join(" ")}
-          >
-            <div className="workspace__concept-head">
-              <p className="workspace__concept-title">Сжатие при скролле</p>
-              <span className="workspace__concept-badge">концепт</span>
-            </div>
-            <p className="workspace__concept-desc">
-              Как в iOS: скролл вниз — таббар плавно сжимается до 44px, вверх —
-              возвращается.
-            </p>
-            <Toggle
-              checked={tabbarShrinkOnScroll}
-              onChange={setTabbarShrinkOnScroll}
-              onLabel="Включён"
-              offLabel="Выключен"
-              disabled={!tabbarVisible}
-            />
-          </div>
+          {tabbarVisible && (
+            <>
+              <SegmentedControl
+                label="Фон таббара"
+                name="tabbar-background"
+                options={TABBAR_BACKGROUNDS}
+                value={tabbarGradient ? "gradient" : "none"}
+                onChange={(value) => setTabbarGradient(value === "gradient")}
+              />
+              <div className="workspace__concept">
+                <div className="workspace__concept-head">
+                  <p className="workspace__concept-title">Сжатие при скролле</p>
+                  <span className="workspace__concept-badge">Эксперимент</span>
+                </div>
+                <p className="workspace__concept-desc">
+                  Как в iOS: скролл вниз — таббар плавно сжимается до 44px, вверх —
+                  возвращается.
+                </p>
+                <Toggle
+                  checked={tabbarShrinkOnScroll}
+                  onChange={setTabbarShrinkOnScroll}
+                  onLabel="Включён"
+                  offLabel="Выключен"
+                />
+              </div>
+            </>
+          )}
         </section>
 
         <section className="workspace__controls" aria-labelledby="home-indicator-title">
@@ -359,75 +435,66 @@ export function App() {
             value={homeIndicatorVisible ? "show" : "hide"}
             onChange={(value) => setHomeIndicatorVisible(value === "show")}
           />
-          {platformSystem === "android" && (
+          {platformSystem === "android" && homeIndicatorVisible && (
             <NumericControl label="Высота зоны, px" value={androidHomeHeightInput}
               max={MAX_ANDROID_HOME_HEIGHT} onChange={setAndroidHomeHeightInput} />
           )}
         </section>
       </aside>
-      <main className="workspace__preview" data-highlights={showHighlights}>
-        <div className="workspace__preview-stack">
-          <SegmentedControl
-            label="Версия сборки"
-            name="build-version"
-            options={BUILD_VERSIONS}
-            value={buildVersion}
-            onChange={setBuildVersion}
-          />
-          <MobileFrame deviceLabel={platformSystem === "android" ? "Android" : "iPhone 15"}>
-            <MobileScreen
-              key={screen.id}
-              screenLabel={screen.label}
-              startAtEnd={screen.id === "dummy"}
-              scenario={scenario}
-              tabbarVisible={tabbarVisible}
-              tabbarGradient={tabbarGradient}
-              tabbarShrinkOnScroll={tabbarShrinkOnScroll}
-              footer={footerVisible && footerContent.length > 0
-                ? { content: footerContent, background, version: buildVersion, topGap: footerTop,
-                  bottomPadding: future ? 0 : footerBottom }
-                : null}
-              footerGap={footerGap}
-              browserChrome={browserChrome}
-              contentEndGap={contentEndGap}
-              contentSideGap={HOST_SIDE_GAP}
-              homeIndicator={{
-                visible: homeIndicatorVisible,
-                height: platformSystem === "ios" ? IOS_HOME_HEIGHT : px(androidHomeHeightInput, MAX_ANDROID_HOME_HEIGHT),
-              }}
-            >
-              <PreviewScreen />
-            </MobileScreen>
-          </MobileFrame>
+      <main className="workspace__preview" data-visible-insets={visibleInsets.join(" ")} data-show-layer={showLayer}>
+        <div className="version-carousel" aria-label="Версия сборки" data-browser-theme={browserTheme}>
+          {BUILD_VERSIONS.map(({ id: version, label }) => {
+            const active = version === buildVersion;
+            const isFuture = version === "to-be";
+            const background: StickyFooterBackground = isFuture
+              ? footerBackground
+              : multistep ? "screen" : legacyBackground;
+            return (
+              <div key={version} className="version-slide" data-active={active} data-version={version}>
+                <div className="version-device" inert={!active}>
+                  <MobileFrame deviceLabel={platformSystem === "android" ? "Android" : "iPhone 15"}>
+                    <MobileScreen
+                      key={screen.id}
+                      onMetrics={active ? setMetrics : undefined}
+                      contractOverride={contractInput === undefined ? undefined : px(contractInput, MAX_FOOTER_GAP)}
+                      screenLabel={screen.label}
+                      startAtEnd={screen.id === "dummy"}
+                      scenario={active ? scenario : { ...scenario, version }}
+                      tabbarVisible={tabbarVisible}
+                      tabbarGradient={tabbarGradient}
+                      tabbarShrinkOnScroll={tabbarShrinkOnScroll}
+                      footer={footerVisible && footerContent.length > 0
+                        ? { content: footerContent, background, version, topGap: isFuture ? FOOTER_TOP_GAP : footerTop,
+                          bottomPadding: isFuture ? 0 : footerBottom }
+                        : null}
+                      footerGap={footerGap}
+                      browserChrome={browserChrome}
+                      browserLayout={browserLayout}
+                      contentEndGap={px(gapFor(version), MAX_FOOTER_GAP)}
+                      contentSideGap={HOST_SIDE_GAP}
+                      homeIndicator={{
+                        visible: homeIndicatorVisible,
+                        height: platformSystem === "ios" ? IOS_HOME_HEIGHT : px(androidHomeHeightInput, MAX_ANDROID_HOME_HEIGHT),
+                      }}
+                    >
+                      <PreviewScreen />
+                    </MobileScreen>
+                  </MobileFrame>
+                </div>
+                {active ? (
+                  <span className="version-label" aria-current="true">{label}</span>
+                ) : (
+                  <button className="version-switch" aria-label={`Перейти к ${label}`}
+                    onClick={() => setBuildVersion(version)}>
+                    <span>{isFuture ? "TOBE →" : "← ASIS"}</span>
+                  </button>
+                )}
+              </div>
+            );
+          })}
         </div>
       </main>
     </div>
-  );
-}
-
-function px(value: string, maximum: number) {
-  return Math.min(maximum, Math.max(0, Number(value) || 0));
-}
-
-function NumericControl({ label, value, max, onChange }: {
-  label: string;
-  value: string;
-  max: number;
-  onChange?: (value: string) => void;
-}) {
-  return (
-    <label className="workspace__numeric-control">
-      {label}
-      <input
-        type="number"
-        min={0}
-        max={max}
-        value={value}
-        readOnly={!onChange}
-        onChange={onChange && ((event) => onChange(event.currentTarget.value))}
-        onBlur={onChange && (() => onChange(String(px(value, max))))}
-      />
-    </label>
   );
 }
 
@@ -437,31 +504,28 @@ function SegmentedControl<Value extends string>({
   options,
   value,
   onChange,
-  disabled = false,
 }: {
   label: string;
   name: string;
   options: readonly { id: Value; label: string }[];
   value: Value;
   onChange: (value: Value) => void;
-  disabled?: boolean;
 }) {
   return (
-    <fieldset className="workspace__segmented-control" aria-label={label} disabled={disabled}>
-      {options.map(({ id, label }) => (
-        <label key={id}>
-          <input
-            className="sr-only"
-            type="radio"
-            name={name}
-            value={id}
-            checked={value === id}
-            onChange={() => onChange(id)}
-          />
-          <span>{label}</span>
-        </label>
-      ))}
-    </fieldset>
+    <div className="workspace__segmented-control" role="group" aria-label={label}>
+      <CoreSegments
+        selectedId={value}
+        dataTestId={name}
+        shape="rounded"
+        size={32}
+        onChange={(id) => {
+          const option = options.find((item) => item.id === id);
+          if (option) onChange(option.id);
+        }}
+      >
+        {options.map(({ id, label }) => <Segment key={id} id={id} title={label} />)}
+      </CoreSegments>
+    </div>
   );
 }
 
@@ -470,32 +534,14 @@ function Toggle({
   onChange,
   onLabel,
   offLabel = onLabel,
-  disabled = false,
 }: {
   checked: boolean;
   onChange: (next: boolean) => void;
   onLabel: string;
   offLabel?: string;
-  disabled?: boolean;
 }) {
   return (
-    <button
-      type="button"
-      className="workspace__handle"
-      role="switch"
-      aria-checked={checked}
-      disabled={disabled}
-      onClick={() => onChange(!checked)}
-    >
-      <span className="workspace__handle-track" aria-hidden>
-        <span
-          className="workspace__handle-thumb"
-          data-on={checked ? "" : undefined}
-        />
-      </span>
-      <span className="workspace__handle-text">
-        {checked ? onLabel : offLabel}
-      </span>
-    </button>
+    <Switch size={20} checked={checked}
+      label={checked ? onLabel : offLabel} onChange={(event) => onChange(event.target.checked)} />
   );
 }

@@ -1,60 +1,69 @@
 import "./BrowserChrome.css";
 
-type Props = {
-  visible?: boolean;
-};
+export function BrowserChromeChrome({ top, android }: { top: boolean; android: boolean }) {
+  const address = (
+    <div className="browser-chrome__chrome-omnibox" role="search">
+      <span className="browser-chrome__chrome-url">alfabank.ru</span>
+      <button
+        type="button"
+        className="browser-chrome__chrome-share"
+        aria-label="Поделиться"
+      >
+        <ShareIcon />
+      </button>
+    </div>
+  );
+  const toolbar = (
+    <div className="browser-chrome__chrome-toolbar">
+      <button type="button" className="browser-chrome__chrome-tool" aria-label="Назад">
+        <BackIcon />
+      </button>
+      <button
+        type="button"
+        className="browser-chrome__chrome-tool"
+        aria-label="Вперёд"
+        disabled
+      >
+        <ForwardIcon />
+      </button>
+      <button
+        type="button"
+        className="browser-chrome__chrome-tool browser-chrome__chrome-tool--new"
+        aria-label="Новая вкладка"
+      >
+        <span className="browser-chrome__chrome-plus" aria-hidden>
+          <PlusIcon />
+        </span>
+      </button>
+      <button type="button" className="browser-chrome__chrome-tool" aria-label="Вкладки">
+        <span className="browser-chrome__chrome-tabs">2</span>
+      </button>
+      <button type="button" className="browser-chrome__chrome-tool" aria-label="Меню">
+        <MoreIcon />
+      </button>
+    </div>
+  );
 
-/** Нижняя адресная строка Chrome и тулбар из макета Theatron. */
-export function BrowserChromeChrome({ visible = false }: Props) {
-  if (!visible) return null;
+  if (android) {
+    return (
+      <div className={`browser-chrome browser-chrome--chrome browser-chrome--android${top ? " browser-chrome--top" : ""}`}>
+        {address}
+        <span className="browser-chrome__chrome-tabs">2</span>
+        <span className="android-menu" aria-label="Меню">⋮</span>
+      </div>
+    );
+  }
 
   return (
-    <div
-      className="browser-chrome browser-chrome--chrome"
-      data-name="BrowserChromeChrome"
-    >
-      <div className="browser-chrome__chrome-panel">
-        <div className="browser-chrome__chrome-omnibox" role="search">
-          <span className="browser-chrome__chrome-url">alfabank.ru</span>
-          <button
-            type="button"
-            className="browser-chrome__chrome-share"
-            aria-label="Поделиться"
-          >
-            <ShareIcon />
-          </button>
-        </div>
-
-        <div className="browser-chrome__chrome-toolbar">
-          <button type="button" className="browser-chrome__chrome-tool" aria-label="Назад">
-            <BackIcon />
-          </button>
-          <button
-            type="button"
-            className="browser-chrome__chrome-tool"
-            aria-label="Вперёд"
-            disabled
-          >
-            <ForwardIcon />
-          </button>
-          <button
-            type="button"
-            className="browser-chrome__chrome-tool browser-chrome__chrome-tool--new"
-            aria-label="Новая вкладка"
-          >
-            <span className="browser-chrome__chrome-plus" aria-hidden>
-              <PlusIcon />
-            </span>
-          </button>
-          <button type="button" className="browser-chrome__chrome-tool" aria-label="Вкладки">
-            <span className="browser-chrome__chrome-tabs">2</span>
-          </button>
-          <button type="button" className="browser-chrome__chrome-tool" aria-label="Меню">
-            <MoreIcon />
-          </button>
+    <>
+      {top && <div className="browser-chrome browser-chrome--chrome browser-chrome--top">{address}</div>}
+      <div className="browser-chrome browser-chrome--chrome" data-name="BrowserChromeChrome">
+        <div className="browser-chrome__chrome-panel">
+          {!top && address}
+          {toolbar}
         </div>
       </div>
-    </div>
+    </>
   );
 }
 

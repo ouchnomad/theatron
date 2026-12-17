@@ -216,3 +216,100 @@
   font-weight: 600;
   line-height: 1;
 }
+
+.browser-chrome--top {
+  top: var(--browser-top, 0px);
+  bottom: auto;
+  padding: 6px 12px;
+}
+
+.browser-chrome--chrome.browser-chrome--top::before {
+  bottom: 0;
+  background: #f2f2f7;
+}
+
+.browser-chrome--android {
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 14px;
+  color: #303038;
+}
+
+.browser-chrome--android .browser-chrome__chrome-omnibox {
+  flex: 1;
+  min-width: 0;
+  border-radius: 22px;
+}
+
+.android-menu { font-size: 24px; }
+
+.browser-chrome--expanded {
+  padding: 8px 16px;
+  background: #fff;
+  color: #18181a;
+}
+
+.browser-chrome--expanded .browser-chrome__safari-search {
+  width: 100%;
+  height: 44px;
+  background: #f2f2f5;
+  box-shadow: none;
+}
+
+.safari-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 42px;
+  padding: 0 10px;
+  font: 32px/1 system-ui;
+}
+
+.safari-toolbar svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  fill: none;
+}
+
+.browser-chrome__safari-search + .safari-toolbar { margin-top: 6px; }
+
+[data-browser-theme="dark"] .browser-chrome {
+  background: #202124;
+  color: #f5f5f7;
+}
+
+[data-browser-theme="dark"] .browser-chrome--chrome::before {
+  background: #202124;
+}
+
+[data-browser-theme="dark"] :is(.browser-chrome--expanded, .browser-chrome--safari):not(.browser-chrome--top) {
+  box-shadow: 0 var(--home-area-height) #202124;
+}
+
+[data-browser-theme="dark"] :is(.browser-chrome__safari-btn, .browser-chrome__safari-search, .browser-chrome__chrome-omnibox) {
+  background: #38393e;
+  border-color: #505156;
+  color: #fff;
+}
+
+[data-browser-theme="dark"] :is(.browser-chrome__safari-url, .browser-chrome__chrome-url,
+  .browser-chrome__chrome-share, .browser-chrome__chrome-tool, .browser-chrome__chrome-plus) {
+  color: #f5f5f7;
+}
+
+[data-browser-theme="dark"] .browser-chrome__chrome-tool:disabled {
+  color: #83848a;
+}
+
+[data-browser-theme="dark"] .browser-chrome__safari-search img {
+  filter: brightness(0) invert(1);
+}
+
+[data-browser-theme="dark"] .browser-chrome:not(.browser-chrome--top) ~ .mobile-screen__home-area .mobile-screen__home-indicator {
+  background: #fff;
+}

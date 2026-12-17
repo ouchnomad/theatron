@@ -65,7 +65,8 @@ function getCompensation(scenario: PreviewScenario, tabbarInset: number, safeAre
 export function getContentLayout(
   scenario: PreviewScenario,
   geometry: ReturnType<typeof getPlatformGeometry>,
-  { homeHeight, tabbarHeight, footerHeight, footerGap, bottomPadding }: {
+  { homeHeight, tabbarHeight, footerHeight, footerGap, bottomPadding, contractOverride }: {
+    contractOverride?: number;
     bottomPadding: number;
     homeHeight: number;
     tabbarHeight: number;
@@ -79,8 +80,9 @@ export function getContentLayout(
   const safeArea = Math.max(homeHeight - sheetBottom, tabbarInset);
   const { clip, inset, hostInset = 0 } = getCompensation(scenario, tabbarInset, safeArea);
   const scrollClip = sheetBottom + clip;
-  const contractInset = isLegacyAndroid(scenario) && scenario.useBottomSafeArea && tabbarInset > 0
-    ? tabbarInset + Math.max(0, 32 - bottomPadding)
+  const manualContract = isLegacyAndroid(scenario) && scenario.useBottomSafeArea && tabbarInset > 0;
+  const contractInset = manualContract
+    ? contractOverride ?? (tabbarInset + Math.max(0, 32 - bottomPadding))
     : 0;
   const contentBase = scrollClip + inset + contractInset;
   const support = getSafeAreaSupport(scenario);
@@ -91,28 +93,45 @@ export function getContentLayout(
 
   let footerBottom = contentBase;
   if (scenario.version === "to-be") {
-    // У HostUI 12 px остаются в резерве списка. Зазор островка отсчитывается от таббара.
-    const hostExtra = scenario.mode !== "native" && scenario.technology === "host" && tabbarInset > 0
+    // В iOS PWA футер отсчитывает зазор от полной границы хоста.
+    const iosPwa = scenario.system === "ios" && scenario.mode === "pwa";
+    const hostExtra = !iosPwa && hostInset > 0
       ? HOST_EXTRA_INSET : 0;
     footerBottom += footerGap - hostExtra;
-  } else if (scenario.mode === "native" && scenario.technology !== "multistep" &&
-    tabbarInset > 0 && clip + inset >= tabbarInset) {
-    // В ASIS внешние 12 px и внутренний отступ футера образуют зазор до таббара.
-    footerBottom += HOST_EXTRA_INSET;
   }
 
   // В SDUI абсолютный футер компенсируется отступом самого контента.
   const footerOverlap = footerHeight > 0 ? Math.max(0, footerBottom + footerHeight - contentBase) : 0;
   const contentFooterGap = isSdui(scenario.technology) ? footerOverlap : 0;
+  let insetKind = "host";
+  let insetHighlightHeight = hostInset;
+  if (manualContract) {
+    insetKind = "contract";
+    insetHighlightHeight = contractInset;
+  } else if (containerInset) {
+    insetKind = scenario.technology === "multistep" ? "multi" : "container";
+    insetHighlightHeight = inset;
+  } else if (iosSafeArea) {
+    insetKind = "safe";
+    insetHighlightHeight = iosSafeArea;
+  } else if (scenario.mode === "native" && !scenario.useBottomSafeArea && tabbarHeight) {
+    insetKind = "clip";
+    insetHighlightHeight = scrollClip - sheetBottom;
+  } else if (scenario.technology === "multistep" && scenario.mode !== "native" && inset) {
+    insetKind = "fixed";
+    insetHighlightHeight = inset;
+  }
+
   return {
     scrollClip,
     autoInsetBoundary: automatic && inset > 0 ? contentBase : 0,
     scrollInset: inset + contractInset + (isSdui(scenario.technology) ? 0 : footerOverlap),
     contentFooterGap,
     footerBottom,
-    footerOuterGap: scenario.version === "to-be" ? footerGap : footerBottom - contentBase,
+    footerOuterGap: scenario.version === "to-be" ? footerGap : 0,
     containerInset,
     contractInset,
-    insetHighlightHeight: containerInset ? inset : contractInset || iosSafeArea || hostInset,
+    insetKind,
+    insetHighlightHeight,
   };
 }

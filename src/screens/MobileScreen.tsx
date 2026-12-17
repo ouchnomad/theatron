@@ -1,3 +1,4 @@
+import type { InsetMetrics } from "../components/InsetLegend";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { BrowserChromeChrome } from "../components/BrowserChromeChrome";
 import { BrowserChromeSafari } from "../components/BrowserChromeSafari";
@@ -11,6 +12,7 @@ import "./MobileScreen.css";
 export type BrowserChromeKind = "none" | "safari" | "chrome";
 
 type Props = {
+  onMetrics?: (metrics: InsetMetrics) => void;
   children: ReactNode;
   screenLabel: string;
   startAtEnd: boolean;
@@ -21,6 +23,8 @@ type Props = {
   footer: StickyFooterProps | null;
   footerGap: number;
   browserChrome: BrowserChromeKind;
+  browserLayout: "top" | "bottom" | "compact";
+  contractOverride?: number;
   contentEndGap: number;
   contentSideGap: number;
   homeIndicator: {
@@ -30,6 +34,7 @@ type Props = {
 };
 
 export function MobileScreen({
+  onMetrics,
   children,
   screenLabel,
   startAtEnd,
@@ -40,6 +45,8 @@ export function MobileScreen({
   footer,
   footerGap,
   browserChrome,
+  browserLayout,
+  contractOverride,
   contentEndGap,
   contentSideGap,
   homeIndicator,
@@ -67,7 +74,8 @@ export function MobileScreen({
     const scrollTarget = viewportRef.current?.querySelector<HTMLElement>(
       ".mobile-screen__scroll-target",
     );
-    const browserOverlay = screen.querySelector<HTMLElement>(".browser-chrome");
+    const browserOverlay = screen.querySelector<HTMLElement>(".browser-chrome:not(.browser-chrome--top)");
+    const upperPanel = screen.querySelector<HTMLElement>(".browser-chrome--top");
     const sheet = viewportRef.current?.querySelector<HTMLElement>('[data-name="Sheet"]');
     const tabbar = tabbarRef.current;
     const footerOverlay = footerRef.current;
@@ -91,6 +99,11 @@ export function MobileScreen({
     const sync = () => {
       const maxScrollTop = scrollTarget ? scrollTarget.scrollHeight - scrollTarget.clientHeight : 0;
       const atEnd = scrollTarget && maxScrollTop > 0 && maxScrollTop - scrollTarget.scrollTop < 2;
+      const topHeight = upperPanel?.offsetHeight ?? 0;
+      if (sheet) {
+        sheet.style.marginTop = topHeight ? `${topHeight}px` : "";
+        if (upperPanel) screen.style.setProperty("--browser-top", `${sheet.offsetTop - topHeight}px`);
+      }
       const browserHeight = browserOverlay?.offsetHeight ?? 0;
       const geometry = getPlatformGeometry(scenario, homeHeight, browserHeight);
 
@@ -98,11 +111,13 @@ export function MobileScreen({
       screen.style.setProperty("--tabbar-bottom", `${geometry.tabbarBottom}px`);
       screen.style.setProperty("--tabbar-base-padding-bottom", `${geometry.tabbarPadding}px`);
 
-      const footerHeight = footerOverlay?.getBoundingClientRect().height ?? 0;
+      const footerHeight = footerOverlay?.offsetHeight ?? 0;
+      const tabbarHeight = tabbar?.offsetHeight ?? 0;
       const layout = getContentLayout(scenario, geometry, {
+        contractOverride,
         bottomPadding,
         homeHeight,
-        tabbarHeight: tabbar?.getBoundingClientRect().height ?? 0,
+        tabbarHeight,
         footerHeight,
         footerGap,
       });
@@ -117,9 +132,11 @@ export function MobileScreen({
       screen.style.setProperty("--content-side-gap", `${contentSideGap}px`);
       screen.style.setProperty("--inset-highlight-bottom", `${geometry.sheetBottom}px`);
       screen.style.setProperty("--inset-highlight-height", `${layout.insetHighlightHeight}px`);
+      screen.dataset.insetKind = layout.insetKind;
       screen.toggleAttribute("data-container-inset", layout.containerInset);
       screen.toggleAttribute("data-contract-inset", layout.contractInset > 0);
 
+      onMetrics?.({ layout, homeHeight, browserHeight, topHeight, tabbarHeight, footerHeight, geometry });
       const coveredHeight = Math.max(
         homeHeight,
         geometry.sheetBottom + layout.insetHighlightHeight,
@@ -138,6 +155,7 @@ export function MobileScreen({
     }
     scrollTarget?.addEventListener("scroll", updateEndHighlight);
     const observer = new ResizeObserver(sync);
+    if (upperPanel) observer.observe(upperPanel);
     if (browserOverlay) observer.observe(browserOverlay);
     if (tabbar) observer.observe(tabbar);
     if (footerOverlay) observer.observe(footerOverlay);
@@ -147,7 +165,7 @@ export function MobileScreen({
       frame?.style.removeProperty("--auto-inset");
       scrollTarget?.removeEventListener("scroll", updateEndHighlight);
     };
-  }, [bottomPadding, browserChrome, contentEndGap, contentSideGap, footerVisible, footerGap, homeHeight, scenario, startAtEnd, tabbarVisible]);
+  }, [onMetrics, contractOverride, bottomPadding, browserChrome, browserLayout, contentEndGap, contentSideGap, footerVisible, footerGap, homeHeight, scenario, startAtEnd, tabbarVisible]);
 
   const showHomeIndicator = homeVisible && homeHeight >= (system === "ios" ? 5 : 4);
 
@@ -178,8 +196,8 @@ export function MobileScreen({
           collapseProgress={collapseProgress}
         />
       </div>
-      <BrowserChromeSafari visible={browserChrome === "safari"} />
-      <BrowserChromeChrome visible={browserChrome === "chrome"} />
+      {browserChrome === "safari" && <BrowserChromeSafari layout={browserLayout} />}
+      {browserChrome === "chrome" && <BrowserChromeChrome top={browserLayout === "top"} android={system === "android"} />}
       {homeHeight > 0 && (
         <div className="mobile-screen__home-highlight" aria-hidden="true" />
       )}
