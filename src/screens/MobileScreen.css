@@ -177,6 +177,10 @@
   z-index: 39;
 }
 
+.mobile-screen[data-shrink] .mobile-screen__footer {
+  will-change: bottom;
+}
+
 .mobile-screen[data-dock] .mobile-screen__footer,
 .mobile-screen[data-replace] .mobile-screen__footer {
   z-index: 41;
@@ -219,9 +223,12 @@
 }
 
 .mobile-screen[data-replace] .mobile-screen__footer {
+  /* После замены — тот же отступ снизу, что у таббара (не фиксированные 20px) */
   bottom: calc(
     var(--footer-bottom, 0px) * (1 - var(--tabbar-replace-slide, 0)) +
-      var(--footer-replace-rest-bottom, 20px) * var(--tabbar-replace-slide, 0)
+      (
+        var(--tabbar-bottom, 0px) + var(--tabbar-base-padding-bottom, 20px)
+      ) * var(--tabbar-replace-slide, 0)
   );
   will-change: bottom;
 }

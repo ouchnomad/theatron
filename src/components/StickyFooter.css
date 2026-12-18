@@ -227,7 +227,8 @@
 /* Концепт 2: футер делится — кнопки в док, подписи/экшены остаются островком. */
 .sticky-footer--dock {
   --p: var(--footer-collapse, 0);
-  padding-top: calc(var(--footer-top-gap, 20px) * (1 - var(--p)));
+  box-sizing: border-box;
+  padding: calc(var(--footer-top-gap, 20px) * (1 - var(--p))) 12px 0;
   --dock-row-h: 62px;
   --dock-gap: 8px;
   /* Слот активного таба в таблисте: 54px таб + 8px padding островка */
@@ -269,7 +270,8 @@
   /* Горизонтальные отступы островка убираем при сжатии — кнопки в доке как без meta */
   padding-top: 4px;
   padding-inline: calc(4px * (1 - var(--p)));
-  padding-bottom: 0;
+  /* До скролла — те же 4px снизу, что у островка без meta */
+  padding-bottom: calc(4px * (1 - var(--p)));
 }
 
 .sticky-footer--dock .sticky-footer__island[data-meta] .sticky-footer__glass {
@@ -334,12 +336,20 @@
 /* Концепт 3: кнопки 56px → 48px при замене таббара */
 .sticky-footer--replace {
   --p: var(--footer-collapse, 0);
+  box-sizing: border-box;
+  padding: var(--footer-top-gap) 12px 0;
+}
+
+.sticky-footer--replace .sticky-footer__island {
+  padding: 4px;
 }
 
 .sticky-footer--replace .sticky-footer__primary,
 .sticky-footer--replace .sticky-footer__secondary {
   min-width: 0;
   overflow: hidden;
+  box-sizing: border-box;
+  padding: 4px 24px;
   min-height: calc(56px - 8px * var(--p));
   max-height: calc(48px + 1000px * (1 - var(--p)));
   font-size: 14px;
@@ -404,7 +414,6 @@
 .sticky-footer--replace[data-replace-label-mode="multiline"] .sticky-footer__primary,
 .sticky-footer--replace[data-replace-label-mode="multiline"] .sticky-footer__secondary {
   align-items: center;
-  padding-block: calc(4px + 2px * (1 - var(--p)));
 }
 
 @keyframes sticky-footer-btn-marquee {
