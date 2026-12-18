@@ -1,12 +1,18 @@
 import type { InsetMetrics } from "../components/InsetLegend";
-import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { BrowserChromeChrome } from "../components/BrowserChromeChrome";
 import { BrowserChromeSafari } from "../components/BrowserChromeSafari";
 import { StickyFooter, type StickyFooterProps } from "../components/StickyFooter";
 import { SuperAppTabBarIsland } from "../components/SuperAppTabBarIsland";
 import { useSuperAppScrollLayout } from "../hooks/useSuperAppScrollLayout";
 import { useTabBarScrollCollapse } from "../hooks/useTabBarScrollCollapse";
-import { getContentLayout, getPlatformGeometry, type PreviewScenario } from "./insetLayout";
+import {
+  FOOTER_REPLACE_BOTTOM,
+  FOOTER_TABBAR_GAP,
+  getContentLayout,
+  getPlatformGeometry,
+  type PreviewScenario,
+} from "./insetLayout";
 import "./MobileScreen.css";
 
 export type BrowserChromeKind = "none" | "safari" | "chrome";
@@ -20,6 +26,10 @@ type Props = {
   tabbarVisible: boolean;
   tabbarGradient: boolean;
   tabbarShrinkOnScroll: boolean;
+  tabbarDockOnScroll: boolean;
+  tabbarReplaceOnScroll: boolean;
+  tabbarTabCount: number;
+  tabbarTrailingButton: boolean;
   footer: StickyFooterProps | null;
   footerGap: number;
   browserChrome: BrowserChromeKind;
@@ -42,6 +52,10 @@ export function MobileScreen({
   tabbarVisible,
   tabbarGradient,
   tabbarShrinkOnScroll,
+  tabbarDockOnScroll,
+  tabbarReplaceOnScroll,
+  tabbarTabCount,
+  tabbarTrailingButton,
   footer,
   footerGap,
   browserChrome,
@@ -61,10 +75,39 @@ export function MobileScreen({
   const footerRef = useRef<HTMLDivElement>(null);
   const initializedScroll = useRef(false);
   useSuperAppScrollLayout(viewportRef);
-  const collapseProgress = useTabBarScrollCollapse(
-    tabbarVisible && tabbarShrinkOnScroll,
-    viewportRef
-  );
+  const toBe = scenario.version === "to-be";
+  const dockOnScroll = toBe && tabbarDockOnScroll;
+  const replaceConceptEnabled = toBe && tabbarReplaceOnScroll;
+  const replaceOnScroll = replaceConceptEnabled && tabbarVisible;
+  const shrinkOnScroll = tabbarShrinkOnScroll;
+  const scrollCollapseEnabled =
+    tabbarVisible && (shrinkOnScroll || dockOnScroll || replaceConceptEnabled);
+  const collapseProgress = useTabBarScrollCollapse(scrollCollapseEnabled, viewportRef, {
+    lerp: replaceOnScroll ? 0.07 : dockOnScroll ? 0.14 : undefined,
+    expandLerp: replaceOnScroll ? 0.07 : dockOnScroll ? 0.085 : undefined,
+    shrinkSmooth: shrinkOnScroll && !dockOnScroll && !replaceOnScroll,
+  });
+  const collapseProgressRef = useRef(collapseProgress);
+  collapseProgressRef.current = collapseProgress;
+  const dockCollapseProgress = collapseProgress;
+  const replaceMetricsRef = useRef({ tabbarHide: 120 });
+  const footerLayoutHeightRef = useRef(0);
+
+  useLayoutEffect(() => {
+    const screen = screenRef.current;
+    const tabbar = tabbarRef.current;
+    if (!screen || !replaceOnScroll) return;
+
+    const tabbarMeasured = tabbar?.getBoundingClientRect().height ?? 0;
+    if (collapseProgress <= 0.001) {
+      replaceMetricsRef.current.tabbarHide = tabbarMeasured + 24;
+    }
+    screen.style.setProperty(
+      "--tabbar-hide-distance",
+      `${replaceMetricsRef.current.tabbarHide}px`,
+    );
+    screen.style.setProperty("--footer-replace-rest-bottom", `${FOOTER_REPLACE_BOTTOM}px`);
+  }, [collapseProgress, replaceOnScroll]);
 
   useLayoutEffect(() => {
     const screen = screenRef.current;
@@ -111,7 +154,19 @@ export function MobileScreen({
       screen.style.setProperty("--tabbar-bottom", `${geometry.tabbarBottom}px`);
       screen.style.setProperty("--tabbar-base-padding-bottom", `${geometry.tabbarPadding}px`);
 
-      const footerHeight = footerOverlay?.offsetHeight ?? 0;
+      const footerMeasured = footerOverlay?.offsetHeight ?? 0;
+      const collapseForLayout = collapseProgressRef.current;
+      if (scrollCollapseEnabled) {
+        if (collapseForLayout <= 0.05) {
+          footerLayoutHeightRef.current = footerMeasured;
+        }
+      } else {
+        footerLayoutHeightRef.current = 0;
+      }
+      const footerHeight =
+        scrollCollapseEnabled && footerLayoutHeightRef.current > 0
+          ? Math.max(footerMeasured, footerLayoutHeightRef.current)
+          : footerMeasured;
       const tabbarHeight = tabbar?.offsetHeight ?? 0;
       const layout = getContentLayout(scenario, geometry, {
         contractOverride,
@@ -127,6 +182,15 @@ export function MobileScreen({
       screen.style.setProperty("--content-scroll-inset", `${layout.scrollInset}px`);
       screen.style.setProperty("--footer-bottom", `${layout.footerBottom}px`);
       screen.style.setProperty("--footer-outer-gap", `${layout.footerOuterGap}px`);
+      screen.style.setProperty(
+        "--footer-dock-drop",
+        `${layout.footerOuterGap > 0 ? layout.footerOuterGap : FOOTER_TABBAR_GAP}px`,
+      );
+
+      const collapse = collapseProgressRef.current;
+      const morphingScroll =
+        scrollCollapseEnabled && collapse > 0.001 && collapse < 0.999;
+
       screen.style.setProperty("--content-end-gap", `${contentEndGap}px`);
       screen.style.setProperty("--sdui-footer-gap", `${layout.contentFooterGap}px`);
       screen.style.setProperty("--content-side-gap", `${contentSideGap}px`);
@@ -143,7 +207,7 @@ export function MobileScreen({
         footerOverlay ? layout.footerBottom + footerHeight : 0,
       );
       clearance = layout.scrollClip + layout.scrollInset + layout.contentFooterGap - coveredHeight;
-      if (atEnd) scrollTarget.scrollTop = scrollTarget.scrollHeight;
+      if (atEnd && !morphingScroll) scrollTarget.scrollTop = scrollTarget.scrollHeight;
       updateEndHighlight();
     };
 
@@ -165,7 +229,23 @@ export function MobileScreen({
       frame?.style.removeProperty("--auto-inset");
       scrollTarget?.removeEventListener("scroll", updateEndHighlight);
     };
-  }, [onMetrics, contractOverride, bottomPadding, browserChrome, browserLayout, contentEndGap, contentSideGap, footerVisible, footerGap, homeHeight, scenario, startAtEnd, tabbarVisible]);
+  }, [
+    onMetrics,
+    contractOverride,
+    bottomPadding,
+    browserChrome,
+    browserLayout,
+    contentEndGap,
+    contentSideGap,
+    footerGap,
+    footerVisible,
+    homeHeight,
+    scenario,
+    startAtEnd,
+    replaceOnScroll,
+    scrollCollapseEnabled,
+    tabbarVisible,
+  ]);
 
   const showHomeIndicator = homeVisible && homeHeight >= (system === "ios" ? 5 : 4);
 
@@ -173,6 +253,13 @@ export function MobileScreen({
     <div
       ref={screenRef}
       className={["mobile-screen", "mobile-screen--figma"].join(" ")}
+      data-dock={dockOnScroll || undefined}
+      data-replace={replaceOnScroll || undefined}
+      style={
+        replaceOnScroll
+          ? ({ "--tabbar-replace-slide": String(collapseProgress) } as CSSProperties)
+          : undefined
+      }
     >
       <div
         ref={viewportRef}
@@ -185,7 +272,14 @@ export function MobileScreen({
       <div className="mobile-screen__inset-highlight" aria-hidden="true" />
       {footer && (
         <div ref={footerRef} className="mobile-screen__footer">
-          <StickyFooter {...footer} />
+          <StickyFooter
+            {...footer}
+            dockConcept={dockOnScroll}
+            replaceConcept={replaceConceptEnabled}
+            collapseProgress={
+              dockOnScroll || replaceOnScroll ? dockCollapseProgress : 0
+            }
+          />
         </div>
       )}
       <div ref={tabbarRef} className="mobile-screen__tabbar" hidden={!tabbarVisible}>
@@ -193,7 +287,11 @@ export function MobileScreen({
           visible={tabbarVisible}
           gradient={tabbarGradient}
           shrinkConcept={tabbarShrinkOnScroll}
-          collapseProgress={collapseProgress}
+          dockConcept={dockOnScroll}
+          replaceConcept={replaceOnScroll}
+          collapseProgress={dockCollapseProgress}
+          tabCount={tabbarTabCount}
+          trailingButton={tabbarTrailingButton}
         />
       </div>
       {browserChrome === "safari" && <BrowserChromeSafari layout={browserLayout} />}
