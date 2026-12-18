@@ -1,4 +1,12 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import {
+  forwardRef,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import {
   TabBarIsland,
   TabBarIslandTrailingButton,
@@ -34,16 +42,19 @@ type Props = {
   trailingButton?: boolean;
 };
 
-export function SuperAppTabBarIsland({
-  visible = true,
-  gradient = true,
-  shrinkConcept = false,
-  dockConcept = false,
-  replaceConcept = false,
-  collapseProgress = 0,
-  tabCount = TAB_ITEMS.length,
-  trailingButton = true,
-}: Props) {
+export const SuperAppTabBarIsland = forwardRef<HTMLDivElement, Props>(function SuperAppTabBarIsland(
+  {
+    visible = true,
+    gradient = true,
+    shrinkConcept = false,
+    dockConcept = false,
+    replaceConcept = false,
+    collapseProgress = 0,
+    tabCount = TAB_ITEMS.length,
+    trailingButton = true,
+  },
+  ref,
+) {
   const [activeKey, setActiveKey] = useState<TabKey>("money");
   const items = useMemo(
     () => TAB_ITEMS.slice(0, Math.max(0, Math.min(tabCount, TAB_ITEMS.length))),
@@ -60,13 +71,12 @@ export function SuperAppTabBarIsland({
   const chrome = { tabCount: items.length, hasTrailing: trailingButton };
   const dockVars = tabBarDockCssVars(chrome);
   const shrinkVars = shrinkConcept ? tabBarShrinkCssVars(chrome) : {};
-  const morphingShrink =
-    shrinkConcept && collapseProgress > 0.02 && collapseProgress < 0.98;
   const morphingDock = dockConcept && collapseProgress > 0.02;
   const tabFill = items.length === 2 && trailingButton;
 
   const prevDockP = useRef(0);
   const [dockLayout, setDockLayout] = useState(false);
+  const dockCompact = dockConcept && dockLayout && collapseProgress >= 0.98;
   useLayoutEffect(() => {
     if (!dockConcept) {
       setDockLayout(false);
@@ -86,6 +96,7 @@ export function SuperAppTabBarIsland({
 
   return (
     <div
+      ref={ref}
       className={[
         "superapp-tabbar",
         shrinkConcept ? "superapp-tabbar--concept-shrink" : "",
@@ -98,12 +109,14 @@ export function SuperAppTabBarIsland({
       data-trailing={trailingButton ? "on" : "off"}
       data-tab-fill={tabFill ? "" : undefined}
       data-dock-layout={dockLayout ? "" : undefined}
+      data-dock-morph={morphingDock ? "" : undefined}
+      data-dock-compact={dockCompact ? "" : undefined}
       data-tab-count={items.length}
       style={
         {
           ...dockVars,
           ...shrinkVars,
-          "--tabbar-collapse": shrinkConcept ? String(collapseProgress) : "0",
+          ...(shrinkConcept ? {} : { "--tabbar-collapse": "0" }),
           "--tabbar-dock": dockConcept ? String(collapseProgress) : "0",
         } as CSSProperties
       }
@@ -113,7 +126,7 @@ export function SuperAppTabBarIsland({
         items={items}
         activeKey={activeKey}
         onActiveKeyChange={setActiveKey}
-        iconAnimation={!morphingDock && !morphingShrink}
+        iconAnimation={!shrinkConcept && !morphingDock}
         gradient={gradient}
         trailingAddon={
           trailingButton ? (
@@ -125,4 +138,4 @@ export function SuperAppTabBarIsland({
       />
     </div>
   );
-}
+});

@@ -11,15 +11,30 @@
   );
   --tabbar-tab-grow: calc(1 - var(--tabbar-collapse));
   --tabbar-fab-size: calc(62px - var(--tabbar-shrink-fab-delta, 26px) * var(--tabbar-collapse));
-  --tabbar-shrink-list-pad: calc(4px * (1 - var(--tabbar-collapse)) + 2px * var(--tabbar-collapse));
+  --tabbar-shrink-list-pad: calc(
+    4px * (1 - var(--tabbar-collapse)) + 2px * var(--tabbar-collapse) *
+      (1 - var(--tabbar-collapse))
+  );
   --tabbar-root-pb: calc(
     var(--tabbar-base-padding-bottom, 20px) * (1 - var(--tabbar-collapse)) +
       var(--tabbar-shrink-root-pb-compact, 20px) * var(--tabbar-collapse)
   );
-  --tabbar-label-opacity: calc(1 - var(--tabbar-collapse));
-  --tabbar-label-h: calc(12px * (1 - var(--tabbar-collapse)));
-  --tabbar-label-mb: calc(8px * (1 - var(--tabbar-collapse)));
-  --tabbar-label-mx: calc(12px * (1 - var(--tabbar-collapse)));
+  /*
+   * Подпись — в последнюю очередь: при раскрытии видна только когда слот уже широкий
+   * (collapse < ~16%). При сжатии скрывается раньше ширины — без «День…» на хвосте.
+   */
+  --tabbar-shrink-label-show: 0.16;
+  --tabbar-label-opacity: clamp(
+    0,
+    calc(
+      (var(--tabbar-shrink-label-show) - var(--tabbar-collapse)) /
+        var(--tabbar-shrink-label-show)
+    ),
+    1
+  );
+  --tabbar-label-h: calc(12px * var(--tabbar-label-opacity));
+  --tabbar-label-mb: calc(8px * var(--tabbar-label-opacity));
+  --tabbar-label-mx: calc(12px * var(--tabbar-label-opacity));
   --tabbar-icon-mt: calc(
     8px * (1 - var(--tabbar-collapse)) + var(--tabbar-shrink-icon-inset, 6px) *
       var(--tabbar-collapse)
@@ -48,7 +63,8 @@
   padding-right: 12px !important;
 }
 
-.superapp-tabbar--concept-shrink .superapp-tabbar__root {
+/* Концепт 1: переменные морфа; layout — только при data-shrink-morph (progress > 0). */
+.superapp-tabbar--concept-shrink[data-shrink-morph] .superapp-tabbar__root {
   align-items: flex-end;
   justify-content: center;
   box-sizing: border-box;
@@ -69,8 +85,7 @@
   overflow: visible;
 }
 
-.superapp-tabbar--concept-shrink [role="tablist"] {
-  flex-grow: 0;
+.superapp-tabbar--concept-shrink[data-shrink-morph] [role="tablist"] {
   flex-shrink: 1;
   flex-basis: auto;
   width: auto;
@@ -78,7 +93,7 @@
   min-width: 0;
   max-height: calc(
     1000px * (1 - var(--tabbar-collapse)) +
-      (var(--tabbar-tab-h) + 4px) * var(--tabbar-collapse)
+      (var(--tabbar-tab-h) + 4px * (1 - var(--tabbar-collapse))) * var(--tabbar-collapse)
   );
   padding: var(--tabbar-shrink-list-pad) !important;
   /* visible: иначе box-shadow underlay обрезается при сжатии */
@@ -86,12 +101,20 @@
   box-sizing: border-box;
 }
 
-.superapp-tabbar--concept-shrink [role="tablist"] [class*="underlay"] {
+.superapp-tabbar--concept-shrink[data-shrink-morph][data-tab-fill] [role="tablist"] {
+  flex-grow: calc(1 - var(--tabbar-collapse));
+}
+
+.superapp-tabbar--concept-shrink[data-shrink-morph]:not([data-tab-fill]) [role="tablist"] {
+  flex-grow: 0;
+}
+
+.superapp-tabbar--concept-shrink[data-shrink-morph] [role="tablist"] [class*="underlay"] {
   padding: var(--tabbar-shrink-list-pad) !important;
   box-sizing: border-box;
 }
 
-.superapp-tabbar--concept-shrink [role="tab"] {
+.superapp-tabbar--concept-shrink[data-shrink-morph] [role="tab"] {
   box-sizing: border-box;
   flex-grow: var(--tabbar-tab-grow);
   flex-shrink: 1;
@@ -114,11 +137,11 @@
   overflow: hidden;
 }
 
-.superapp-tabbar--concept-shrink [role="tab"] ~ [role="tab"] {
-  margin-left: var(--tabbar-shrink-tab-gap) !important;
+.superapp-tabbar--concept-shrink[data-shrink-morph] [role="tab"] ~ [role="tab"] {
+  margin-left: calc(var(--tabbar-shrink-tab-gap) * var(--tabbar-collapse)) !important;
 }
 
-.superapp-tabbar--concept-shrink [class*="tab-bar-island__frame"] {
+.superapp-tabbar--concept-shrink[data-shrink-morph] [class*="tab-bar-island__frame"] {
   min-width: calc(
     var(--tabbar-shrink-frame-min-expanded, 54px) * (1 - var(--tabbar-collapse)) +
       var(--tabbar-shrink-frame-min-compact, 44px) * var(--tabbar-collapse)
@@ -130,25 +153,29 @@
   height: calc(100% * (1 - var(--tabbar-collapse)) + var(--tabbar-tab-h) * var(--tabbar-collapse));
 }
 
-.superapp-tabbar--concept-shrink [class*="tracker"] {
+.superapp-tabbar--concept-shrink[data-shrink-morph] [class*="tracker"] {
   width: 100%;
   height: 100%;
   border-radius: var(--tab-bar-island-border-radius, 40px);
+  /*
+   * В компакте пилюля уходит, активный таб — только цвет иконки (.active на табе).
+   */
+  opacity: clamp(0, calc((1 - var(--tabbar-collapse)) / 0.08), 1);
 }
 
-.superapp-tabbar--concept-shrink[data-tab-fill] [role="tablist"] [class*="wrapper"] {
+.superapp-tabbar--concept-shrink[data-shrink-morph][data-tab-fill] [role="tablist"] [class*="wrapper"] {
   min-width: calc(100% * (1 - var(--tabbar-collapse)));
   width: auto;
 }
 
-.superapp-tabbar--concept-shrink [class*="tab-bar-island__icon"] {
+.superapp-tabbar--concept-shrink[data-shrink-morph] [class*="tab-bar-island__icon"] {
   margin-top: var(--tabbar-icon-mt) !important;
   margin-bottom: var(--tabbar-icon-mb) !important;
   margin-left: var(--tabbar-icon-mx) !important;
   margin-right: var(--tabbar-icon-mx) !important;
 }
 
-.superapp-tabbar--concept-shrink [class*="tab-bar-island__label"] {
+.superapp-tabbar--concept-shrink[data-shrink-morph] [class*="tab-bar-island__label"] {
   opacity: var(--tabbar-label-opacity);
   max-height: var(--tabbar-label-h);
   margin-top: 0 !important;
@@ -157,6 +184,7 @@
   margin-right: var(--tabbar-label-mx) !important;
   overflow: hidden;
   pointer-events: none;
+  text-overflow: clip;
 }
 
 .superapp-tabbar__fab {
@@ -167,7 +195,7 @@
   flex-shrink: 0;
 }
 
-.superapp-tabbar--concept-shrink .superapp-tabbar__fab {
+.superapp-tabbar--concept-shrink[data-shrink-morph] .superapp-tabbar__fab {
   width: var(--tabbar-fab-size);
   height: var(--tabbar-fab-size) !important;
   min-width: var(--tabbar-fab-size);
@@ -290,4 +318,20 @@
   height: var(--dock-row-h);
   min-width: var(--dock-row-h);
   min-height: var(--dock-row-h);
+}
+
+/* Компакт: у активного таба только иконка по центру слота */
+.superapp-tabbar--concept-dock[data-dock-compact] [role="tab"][aria-selected="true"] {
+  justify-content: center;
+}
+
+.superapp-tabbar--concept-dock[data-dock-compact] [role="tab"][aria-selected="true"] [class*="tab-bar-island__label"] {
+  display: none !important;
+  max-height: 0 !important;
+  margin: 0 !important;
+  overflow: hidden;
+}
+
+.superapp-tabbar--concept-dock[data-dock-compact] [role="tab"][aria-selected="true"] [class*="tab-bar-island__icon"] {
+  margin: auto !important;
 }
