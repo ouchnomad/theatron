@@ -57,6 +57,15 @@
   pointer-events: auto;
 }
 
+/* Как у sticky-footer__glass: без вертикальных штрихов на стыках капсул контура underlay */
+.superapp-tabbar [role="tablist"] [class*="underlay"] > [data-position="start"]::before {
+  border-right-width: 0;
+}
+
+.superapp-tabbar [role="tablist"] [class*="underlay"] > [data-position="end"]::before {
+  border-left-width: 0;
+}
+
 /* Боковые отступы до края экрана: 12px вместо встроенных 20px */
 .superapp-tabbar__root {
   padding-left: 12px !important;
@@ -138,7 +147,8 @@
 }
 
 .superapp-tabbar--concept-shrink[data-shrink-morph] [role="tab"] ~ [role="tab"] {
-  margin-left: calc(var(--tabbar-shrink-tab-gap) * var(--tabbar-collapse)) !important;
+  /* gap уже интерполирован в --tabbar-shrink-tab-gap; не умножать на collapse ещё раз */
+  margin-left: var(--tabbar-shrink-tab-gap) !important;
 }
 
 .superapp-tabbar--concept-shrink[data-shrink-morph] [class*="tab-bar-island__frame"] {

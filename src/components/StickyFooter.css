@@ -200,8 +200,8 @@
   border-radius: var(--footer-island-radius);
 }
 
-.sticky-footer--replace .sticky-footer__island[data-background="glass"] {
-  overflow: hidden;
+.sticky-footer--replace .sticky-footer__island {
+  overflow: visible;
 }
 
 .sticky-footer--dock .sticky-footer__glass,
@@ -342,6 +342,10 @@
 
 .sticky-footer--replace .sticky-footer__island {
   padding: 4px;
+}
+
+.sticky-footer--replace .sticky-footer__buttons-shell {
+  overflow: visible;
 }
 
 .sticky-footer--replace .sticky-footer__primary,
