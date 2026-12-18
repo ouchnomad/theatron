@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
   TabBarIsland,
   TabBarIslandTrailingButton,
@@ -11,49 +11,76 @@ import { HouseLine24Icon } from "@alfalab/icons-glyph-26/HouseLine24Icon";
 import { NavigationPaymentLine24Icon } from "@alfalab/icons-glyph-26/NavigationPaymentLine24Icon";
 import "./SuperAppTabBarIsland.css";
 import { assetUrl } from "../lib/assets";
+import { tabBarDockCssVars } from "../lib/tabBarDock";
+import { tabBarShrinkCssVars } from "../lib/tabBarShrink";
 
 const FAB_SRC = assetUrl("1645bef3f2c2d9c0.png");
 
 const TAB_ITEMS: TabBarIslandItem[] = [
-  {
-    key: "money",
-    label: "Деньги",
-    icon: <HouseLine24Icon />,
-  },
-  {
-    key: "payments",
-    label: "Платежи",
-    icon: <NavigationPaymentLine24Icon />,
-  },
-  {
-    key: "history",
-    label: "История",
-    icon: <ClockLine24Icon />,
-  },
-  {
-    key: "open",
-    label: "Открыть",
-    icon: <DiamondsLine24Icon />,
-  },
+  { key: "money", label: "Деньги", icon: <HouseLine24Icon /> },
+  { key: "payments", label: "Платежи", icon: <NavigationPaymentLine24Icon /> },
+  { key: "history", label: "История", icon: <ClockLine24Icon /> },
+  { key: "open", label: "Открыть", icon: <DiamondsLine24Icon /> },
 ];
 
 type Props = {
   visible?: boolean;
   gradient?: boolean;
-  /** Концепт включён в Theatron */
   shrinkConcept?: boolean;
-  /** Прогресс сжатия 0…1 — один тайминг на весь морф */
+  dockConcept?: boolean;
+  replaceConcept?: boolean;
   collapseProgress?: number;
+  tabCount?: number;
+  trailingButton?: boolean;
 };
 
 export function SuperAppTabBarIsland({
   visible = true,
   gradient = true,
   shrinkConcept = false,
+  dockConcept = false,
+  replaceConcept = false,
   collapseProgress = 0,
+  tabCount = TAB_ITEMS.length,
+  trailingButton = true,
 }: Props) {
   const [activeKey, setActiveKey] = useState<TabKey>("money");
-  const items = useMemo(() => TAB_ITEMS, []);
+  const items = useMemo(
+    () => TAB_ITEMS.slice(0, Math.max(0, Math.min(tabCount, TAB_ITEMS.length))),
+    [tabCount],
+  );
+
+  useEffect(() => {
+    if (items.length === 0) return;
+    if (!items.some((item) => item.key === activeKey)) {
+      setActiveKey(items[0].key);
+    }
+  }, [items, activeKey]);
+
+  const chrome = { tabCount: items.length, hasTrailing: trailingButton };
+  const dockVars = tabBarDockCssVars(chrome);
+  const shrinkVars = shrinkConcept ? tabBarShrinkCssVars(chrome) : {};
+  const morphingShrink =
+    shrinkConcept && collapseProgress > 0.02 && collapseProgress < 0.98;
+  const morphingDock = dockConcept && collapseProgress > 0.02;
+  const tabFill = items.length === 2 && trailingButton;
+
+  const prevDockP = useRef(0);
+  const [dockLayout, setDockLayout] = useState(false);
+  useLayoutEffect(() => {
+    if (!dockConcept) {
+      setDockLayout(false);
+      prevDockP.current = 0;
+      return;
+    }
+    const p = collapseProgress;
+    const expanding = p < prevDockP.current - 0.002;
+    prevDockP.current = p;
+
+    if (p >= 0.08) setDockLayout(true);
+    if (expanding && p < 0.28) setDockLayout(false);
+    else if (p <= 0.01) setDockLayout(false);
+  }, [dockConcept, collapseProgress]);
 
   if (!visible) return null;
 
@@ -62,31 +89,38 @@ export function SuperAppTabBarIsland({
       className={[
         "superapp-tabbar",
         shrinkConcept ? "superapp-tabbar--concept-shrink" : "",
+        dockConcept ? "superapp-tabbar--concept-dock" : "",
+        replaceConcept ? "superapp-tabbar--concept-replace" : "",
       ]
         .filter(Boolean)
         .join(" ")}
       data-name="TabBarIsland"
-      style={{ "--tabbar-collapse": String(collapseProgress) } as CSSProperties}
+      data-trailing={trailingButton ? "on" : "off"}
+      data-tab-fill={tabFill ? "" : undefined}
+      data-dock-layout={dockLayout ? "" : undefined}
+      data-tab-count={items.length}
+      style={
+        {
+          ...dockVars,
+          ...shrinkVars,
+          "--tabbar-collapse": shrinkConcept ? String(collapseProgress) : "0",
+          "--tabbar-dock": dockConcept ? String(collapseProgress) : "0",
+        } as CSSProperties
+      }
     >
       <TabBarIsland
         className="superapp-tabbar__root"
         items={items}
         activeKey={activeKey}
         onActiveKeyChange={setActiveKey}
-        iconAnimation
+        iconAnimation={!morphingDock && !morphingShrink}
         gradient={gradient}
         trailingAddon={
-          <TabBarIslandTrailingButton
-            className="superapp-tabbar__fab"
-            aria-label="Ассистент"
-          >
-            <img
-              className="superapp-tabbar__fab-img"
-              src={FAB_SRC}
-              alt=""
-              draggable={false}
-            />
-          </TabBarIslandTrailingButton>
+          trailingButton ? (
+            <TabBarIslandTrailingButton className="superapp-tabbar__fab" aria-label="Ассистент">
+              <img className="superapp-tabbar__fab-img" src={FAB_SRC} alt="" draggable={false} />
+            </TabBarIslandTrailingButton>
+          ) : undefined
         }
       />
     </div>

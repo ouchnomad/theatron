@@ -6,8 +6,18 @@ import { useEffect, useState, type RefObject } from "react";
  */
 const DIRECTION_THRESHOLD_PX = 2;
 
-/** Скорость доезда визуала к 0 или 1 */
-const LERP = 0.18;
+/** Скорость доезда визуала к 0 или 1 (меньше — плавнее) */
+const DEFAULT_LERP = 0.18;
+const SHRINK_LERP = 0.09;
+const SHRINK_EXPAND_LERP = 0.11;
+
+export type TabBarScrollCollapseOptions = {
+  lerp?: number;
+  /** Быстрее раскрытие при скролле вверх */
+  expandLerp?: number;
+  /** Плавный морф «сжатие при скролле 1» */
+  shrinkSmooth?: boolean;
+};
 
 /**
  * Сжатие таббара как переключение стейта (expanded ↔ compact),
@@ -15,8 +25,13 @@ const LERP = 0.18;
  */
 export function useTabBarScrollCollapse(
   enabled: boolean,
-  rootRef: RefObject<HTMLElement | null>
+  rootRef: RefObject<HTMLElement | null>,
+  options: TabBarScrollCollapseOptions = {},
 ) {
+  const lerp = options.lerp ?? (options.shrinkSmooth ? SHRINK_LERP : DEFAULT_LERP);
+  const expandLerp =
+    options.expandLerp ?? (options.shrinkSmooth ? SHRINK_EXPAND_LERP : lerp);
+  const shrinkSmooth = options.shrinkSmooth ?? false;
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
@@ -36,17 +51,23 @@ export function useTabBarScrollCollapse(
     let scrollEl: HTMLElement | null = null;
 
     const findScrollEl = () =>
+      root.querySelector<HTMLElement>(".mobile-screen__scroll-target") ??
       root.querySelector<HTMLElement>('[data-name="Body"]');
 
     const tick = () => {
       const delta = target - visual;
-      if (Math.abs(delta) < 0.001) {
+      const snap = shrinkSmooth ? 0.0004 : 0.001;
+      if (Math.abs(delta) < snap) {
         visual = target;
         setProgress(visual);
         raf = 0;
         return;
       }
-      visual += delta * LERP;
+      const step = target < visual ? expandLerp : lerp;
+      const ease = shrinkSmooth
+        ? step * (0.35 + 0.65 * Math.min(1, Math.abs(delta) * 4))
+        : step;
+      visual += delta * ease;
       setProgress(visual);
       raf = requestAnimationFrame(tick);
     };
@@ -74,13 +95,11 @@ export function useTabBarScrollCollapse(
       lastTop = top;
       lastMaxScrollTop = maxScrollTop;
 
-      // У самого верха всегда раскрыт
       if (top <= 0) {
         setTarget(0);
         return;
       }
 
-      // Изменение резерва сохраняет доскролл во время сжатия таббара.
       if (endMoved && wasAtEnd && Math.abs(maxScrollTop - top) < 2) return;
 
       if (delta > DIRECTION_THRESHOLD_PX) {
@@ -96,7 +115,6 @@ export function useTabBarScrollCollapse(
       lastTop = el.scrollTop;
       lastMaxScrollTop = el.scrollHeight - el.clientHeight;
       if (el.scrollTop > 0) {
-        // Уже не наверху — компакт, без промежуточного «залипания»
         target = 1;
         visual = 1;
         setProgress(1);
@@ -122,7 +140,7 @@ export function useTabBarScrollCollapse(
       scrollEl?.removeEventListener("scroll", onScroll);
       setProgress(0);
     };
-  }, [enabled, rootRef]);
+  }, [enabled, expandLerp, lerp, shrinkSmooth, rootRef]);
 
   return progress;
 }

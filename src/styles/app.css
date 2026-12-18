@@ -105,6 +105,40 @@
   box-shadow: 0 16px 42px #1a1b2626, 0 2px 6px #1a1b261a;
 }
 
+.workspace__concept-fields {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.workspace__text-control {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: #676a73;
+}
+
+.workspace__text-control input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid #e5e6e9;
+  border-radius: 8px;
+  background: #fff;
+  color: #171719;
+  font: inherit;
+}
+
+.workspace__text-control input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.workspace__text-control input:focus-visible {
+  outline: 2px solid #5b8def;
+  outline-offset: 2px;
+}
+
 .workspace__preview {
   margin-inline: calc(var(--sidebar-width) + 32px);
   container-type: inline-size;

@@ -5,9 +5,13 @@ import { Checkbox } from "@alfalab/core-components-checkbox";
 import { Tag } from "@alfalab/core-components-tag";
 import { NumericControl, px } from "./components/NumericControl";
 import { InsetLegend, type InsetMetrics } from "./components/InsetLegend";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { MobileFrame } from "./components/MobileFrame";
-import type { StickyFooterBackground, StickyFooterPart } from "./components/StickyFooter";
+import type {
+  ReplaceFooterButtonLabelMode,
+  StickyFooterBackground,
+  StickyFooterPart,
+} from "./components/StickyFooter";
 import { DummyScreen } from "./screens/DummyScreen";
 import { MobileScreen } from "./screens/MobileScreen";
 import { SduiScreen } from "./screens/SduiScreen";
@@ -84,10 +88,23 @@ const TABBAR_BACKGROUNDS = [
   { id: "gradient", label: "С градиентом" },
   { id: "none", label: "Без фона" },
 ] as const;
+const TABBAR_TAB_COUNTS = [
+  { id: "0", label: "0" },
+  { id: "2", label: "2" },
+  { id: "3", label: "3" },
+  { id: "4", label: "4" },
+] as const;
 const VISIBILITY_OPTIONS = [
   { id: "show", label: "Показать" },
   { id: "hide", label: "Скрыть" },
 ] as const;
+const REPLACE_FOOTER_LABEL_MODES: readonly {
+  id: ReplaceFooterButtonLabelMode;
+  label: string;
+}[] = [
+  { id: "fade", label: "Фейд" },
+  { id: "multiline", label: "2 строки" },
+];
 
 type FooterSettings = {
   content: readonly StickyFooterPart[];
@@ -122,7 +139,23 @@ export function App() {
   }
 
   const [tabbarGradient, setTabbarGradient] = useState(true);
+  const [tabbarTabCount, setTabbarTabCount] =
+    useState<(typeof TABBAR_TAB_COUNTS)[number]["id"]>("4");
+  const [tabbarTrailingButton, setTabbarTrailingButton] = useState(true);
+  const tabbarTabCountOptions = tabbarTrailingButton
+    ? TABBAR_TAB_COUNTS
+    : TABBAR_TAB_COUNTS.filter((option) => option.id !== "0");
   const [tabbarShrinkOnScroll, setTabbarShrinkOnScroll] = useState(false);
+  const [tabbarDockOnScroll, setTabbarDockOnScroll] = useState(false);
+  const [tabbarReplaceOnScroll, setTabbarReplaceOnScroll] = useState(false);
+  const [replaceScrollPrimaryLabel, setReplaceScrollPrimaryLabel] = useState(
+    "Оплатить 12 990 ₽ за год",
+  );
+  const [replaceScrollSecondaryLabel, setReplaceScrollSecondaryLabel] = useState(
+    "Изменить способ оплаты",
+  );
+  const [replaceScrollLabelMode, setReplaceScrollLabelMode] =
+    useState<ReplaceFooterButtonLabelMode>("fade");
   const [homeIndicatorVisible, setHomeIndicatorVisible] = useState(true);
   const [androidHomeHeightInput, setAndroidHomeHeightInput] = useState("23");
   const [footerVisible, setFooterVisible] = useState(true);
@@ -153,6 +186,18 @@ export function App() {
     addSafeAreaInsets,
   }), [buildVersion, platformSystem, platformMode, technology, useBottomSafeArea, addSafeAreaInsets]);
   const future = buildVersion === "to-be";
+  const tabbarReplaceActive = future && tabbarReplaceOnScroll;
+
+  useEffect(() => {
+    if (future) return;
+    setTabbarShrinkOnScroll(false);
+    setTabbarDockOnScroll(false);
+    setTabbarReplaceOnScroll(false);
+  }, [future]);
+  useEffect(() => {
+    if (tabbarTrailingButton || tabbarTabCount !== "0") return;
+    setTabbarTabCount("4");
+  }, [tabbarTrailingButton, tabbarTabCount]);
   const safeAreaSupport = getSafeAreaSupport(scenario);
   const multistep = technology === "multistep";
   const gapFor = (version: BuildVersion) => contentGaps[gapKeyFor(version)] ??
@@ -404,22 +449,116 @@ export function App() {
                 value={tabbarGradient ? "gradient" : "none"}
                 onChange={(value) => setTabbarGradient(value === "gradient")}
               />
-              <div className="workspace__concept">
-                <div className="workspace__concept-head">
-                  <p className="workspace__concept-title">Сжатие при скролле</p>
-                  <span className="workspace__concept-badge">Эксперимент</span>
+              <SegmentedControl
+                label="Количество табов"
+                name="tabbar-tab-count"
+                options={tabbarTabCountOptions}
+                value={tabbarTabCount}
+                onChange={setTabbarTabCount}
+              />
+              <Toggle
+                checked={tabbarTrailingButton}
+                onChange={(next) => {
+                  setTabbarTrailingButton(next);
+                  if (!next && tabbarTabCount === "0") setTabbarTabCount("4");
+                }}
+                onLabel="Трейл-кнопка"
+                offLabel="Трейл-кнопка скрыта"
+              />
+              {future && (
+                <div className="workspace__concept">
+                  <div className="workspace__concept-head">
+                    <p className="workspace__concept-title">Сжатие при скролле</p>
+                    <span className="workspace__concept-badge">Эксперимент</span>
+                  </div>
+                  <p className="workspace__concept-desc">
+                    Как в iOS: скролл вниз — таб 44×36 с пилюлей, трейл 36, отступы 20px.
+                    До скролла — как в Storybook DS. Тайминг зависит от числа табов.
+                  </p>
+                  <Toggle
+                    checked={tabbarShrinkOnScroll}
+                    onChange={(next) => {
+                      setTabbarShrinkOnScroll(next);
+                      if (next) {
+                        setTabbarDockOnScroll(false);
+                        setTabbarReplaceOnScroll(false);
+                      }
+                    }}
+                    onLabel="Включён"
+                    offLabel="Выключен"
+                  />
                 </div>
-                <p className="workspace__concept-desc">
-                  Как в iOS: скролл вниз — таббар плавно сжимается до 44px, вверх —
-                  возвращается.
-                </p>
-                <Toggle
-                  checked={tabbarShrinkOnScroll}
-                  onChange={setTabbarShrinkOnScroll}
-                  onLabel="Включён"
-                  offLabel="Выключен"
-                />
-              </div>
+              )}
+              {future && (
+                <div className="workspace__concept">
+                  <div className="workspace__concept-head">
+                    <p className="workspace__concept-title">Сжатие при скролле 2</p>
+                    <span className="workspace__concept-badge">Эксперимент</span>
+                  </div>
+                  <p className="workspace__concept-desc">
+                    Скролл вниз — табы схлопываются к активному слева, трейл справа,
+                    кнопки футера встают в промежуток, подписи и экшены — отдельным
+                    островком сверху.
+                  </p>
+                  <Toggle
+                    checked={tabbarDockOnScroll}
+                    onChange={(next) => {
+                      setTabbarDockOnScroll(next);
+                      if (next) {
+                        setTabbarShrinkOnScroll(false);
+                        setTabbarReplaceOnScroll(false);
+                      }
+                    }}
+                    onLabel="Включён"
+                    offLabel="Выключен"
+                  />
+                </div>
+              )}
+              {future && (
+                <div className="workspace__concept">
+                  <div className="workspace__concept-head">
+                    <p className="workspace__concept-title">Сжатие при скролле 3</p>
+                    <span className="workspace__concept-badge">Эксперимент</span>
+                  </div>
+                  <p className="workspace__concept-desc">
+                    Скролл вниз — таббар уезжает вниз, футер занимает его место, кнопки
+                    primary и secondary сжимаются до 48px.
+                  </p>
+                  <Toggle
+                    checked={tabbarReplaceOnScroll}
+                    onChange={(next) => {
+                      setTabbarReplaceOnScroll(next);
+                      if (next) {
+                        setTabbarShrinkOnScroll(false);
+                        setTabbarDockOnScroll(false);
+                      }
+                    }}
+                    onLabel="Включён"
+                    offLabel="Выключен"
+                  />
+                  <div className="workspace__concept-fields">
+                    <TextControl
+                      label="Primary"
+                      value={replaceScrollPrimaryLabel}
+                      onChange={setReplaceScrollPrimaryLabel}
+                      disabled={!tabbarReplaceActive}
+                    />
+                    <TextControl
+                      label="Secondary"
+                      value={replaceScrollSecondaryLabel}
+                      onChange={setReplaceScrollSecondaryLabel}
+                      disabled={!tabbarReplaceActive}
+                    />
+                    <SegmentedControl
+                      label="Длинный текст в кнопках"
+                      name="replace-footer-label-mode"
+                      options={REPLACE_FOOTER_LABEL_MODES}
+                      value={replaceScrollLabelMode}
+                      onChange={setReplaceScrollLabelMode}
+                    />
+                  </div>
+                </div>
+              )}
             </>
           )}
         </section>
@@ -449,6 +588,7 @@ export function App() {
             const background: StickyFooterBackground = isFuture
               ? footerBackground
               : multistep ? "screen" : legacyBackground;
+            const replaceActive = isFuture && tabbarReplaceOnScroll;
             return (
               <div key={version} className="version-slide" data-active={active} data-version={version}>
                 <div className="version-device" inert={!active}>
@@ -462,10 +602,26 @@ export function App() {
                       scenario={active ? scenario : { ...scenario, version }}
                       tabbarVisible={tabbarVisible}
                       tabbarGradient={tabbarGradient}
-                      tabbarShrinkOnScroll={tabbarShrinkOnScroll}
+                      tabbarShrinkOnScroll={isFuture && tabbarShrinkOnScroll}
+                      tabbarDockOnScroll={isFuture && tabbarDockOnScroll}
+                      tabbarReplaceOnScroll={replaceActive}
+                      tabbarTabCount={Number(tabbarTabCount)}
+                      tabbarTrailingButton={tabbarTrailingButton}
                       footer={footerVisible && footerContent.length > 0
-                        ? { content: footerContent, background, version, topGap: isFuture ? FOOTER_TOP_GAP : footerTop,
-                          bottomPadding: isFuture ? 0 : footerBottom }
+                        ? {
+                            content: footerContent,
+                            background,
+                            version,
+                            topGap: isFuture ? FOOTER_TOP_GAP : footerTop,
+                            bottomPadding: isFuture ? 0 : footerBottom,
+                            ...(replaceActive
+                              ? {
+                                  primaryLabel: replaceScrollPrimaryLabel,
+                                  secondaryLabel: replaceScrollSecondaryLabel,
+                                  replaceLabelMode: replaceScrollLabelMode,
+                                }
+                              : {}),
+                          }
                         : null}
                       footerGap={footerGap}
                       browserChrome={browserChrome}
@@ -495,6 +651,30 @@ export function App() {
         </div>
       </main>
     </div>
+  );
+}
+
+function TextControl({
+  label,
+  value,
+  onChange,
+  disabled = false,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <label className="workspace__text-control">
+      {label}
+      <input
+        type="text"
+        value={value}
+        disabled={disabled}
+        onChange={(event) => onChange(event.currentTarget.value)}
+      />
+    </label>
   );
 }
 
