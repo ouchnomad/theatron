@@ -1,0 +1,98 @@
+.viewer-settings { display: contents; }
+.preview-action, .viewer-hint {
+  background: #202124;
+  color: white;
+  padding: 13px 16px;
+  font: 600 14px/20px Inter, sans-serif;
+  border-radius: 16px;
+  cursor: pointer;
+  flex: none;
+}
+.preview-action:hover { background: #393a40; }
+.share-card {
+  margin: auto;
+  width: min(368px, 94vw);
+  border-radius: 24px;
+  padding: 24px;
+  color: #202124;
+  background: white;
+  text-align: center;
+}
+.share-card[open] { display: grid; justify-items: center; gap: 14px; }
+.share-card::backdrop { background: #10121877; }
+.share-card strong { font-size: 17px; }
+.share-card svg { max-width: 100%; height: auto; }
+.share-card input { width: 100%; padding: 10px; background: #f2f3f5; border-radius: 10px; }
+.share-card a { text-decoration: underline; }
+.share-card button { cursor: pointer; }
+.share-close { position: absolute; right: 12px; top: 10px; font-size: 24px; width: 40px; }
+.workspace[data-viewer=true] {
+  display: block;
+  padding: 0;
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+[data-viewer=true] :is(.workspace__title, .mobile-frame__caption, .version-label),
+[data-viewer=true] .viewer-settings[data-open=false] { display: none; }
+[data-viewer=true] :is(.workspace__preview,.version-list,.version-slide,.version-device,.mobile-frame,.mobile-frame__device,.mobile-frame__screen) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  border-radius: 0;
+  transform: none;
+  box-shadow: none;
+  aspect-ratio: auto;
+  --frame-padding: 0px;
+}
+[data-viewer=true] .workspace__preview {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
+[data-device=true] .mobile-screen .status-bar { display: none; }
+[data-viewer=true] .viewer-settings {
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  z-index: 100;
+  background: #edeef0;
+  padding: env(safe-area-inset-top) max(12px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  gap: 12px;
+}
+.workspace[data-viewer=true] .viewer-settings .workspace__sidebar, .viewer-head {
+  position: static;
+  flex: none;
+  width: min(100%,520px);
+  margin: 0 auto;
+  padding: 0;
+  overflow: visible;
+  box-shadow: none;
+}
+.viewer-head {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: grid;
+  gap: 12px;
+  background: #edeef0;
+  padding: 12px 0;
+}
+.viewer-hint {
+  position: fixed;
+  z-index: 90;
+  top: calc(12px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(90%,340px);
+}
+.viewer-hint[data-visible=false]:not(:focus) {
+  clip-path: inset(50%);
+  pointer-events: none;
+}

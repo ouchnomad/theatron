@@ -1,0 +1,96 @@
+.example {
+  font: 400 16px/20px "Alfa Interface Sans", sans-serif;
+  color: var(--ink);
+  --card-bg: #f2f3f5;
+  --raised: white;
+  --stroke: #d2d3da;
+}
+[data-theme="dark"] .example {
+  --card-bg: #1e1e20;
+  --raised: #232326;
+  --stroke: #44444a;
+}
+.example [data-name="Sheet"] { border-radius: 32px 32px 0 0; }
+.example [data-name="Body"] { display: flex; flex-direction: column; }
+.example-content { flex: none; padding-top: 20px; }
+.example-content h2 { font: 500 24px/32px "Alfa Interface Sans", sans-serif; letter-spacing: -.5px; }
+.example-content h3 { font-size: 18px; line-height: 24px; font-weight: 500; }
+.example small, .example s { color: var(--muted); font-size: 14px; line-height: 20px; }
+.example small { display: block; margin: 4px 0; }
+.example-content strong:not(.balance strong) {
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 500;
+  min-height: 40px;
+  background: var(--card-bg);
+  border-radius: 12px;
+}
+.example .mini-header h2 { font-size: 20px; }
+.bank-title { font-weight: 500; text-align: center; }
+.bank-title small { margin: 0; font-weight: 400; }
+.car-picture { width: 100%; aspect-ratio: 3/2; object-fit: cover; margin: -16px 0 16px; }
+.car-row, .example-row, .example-account, .confirmation-card > div, .bank-tip p, .policy-plan > div, .countries li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.car-row { margin-top: 28px; }
+.car-row svg { flex: none; width: 48px; height: 48px; padding: 10px; background: var(--card-bg); border-radius: 16px; }
+.countries { padding: 8px 4px 0; }
+.countries h3 { font-size: 20px; margin-bottom: 16px; }
+.countries ul { background: var(--card-bg); padding: 4px 16px; border-radius: 24px; }
+.countries li { height: 56px; }
+.countries li span { width: 32px; font-size: 28px; }
+.bank-tip { margin: -12px 0 24px; border: 2px solid var(--card-bg); border-radius: 16px; padding: 16px; font-size: 14px; }
+.bank-tip p { margin-bottom: 12px; }
+.sbp-logo { width: 24px; height: 29px; max-width: none; }
+.example-content .bank-tip strong { min-height: 32px; border-radius: 6px; }
+.example-field, .example-account { border-radius: 10px; padding: 8px 12px; background: var(--card-bg); height: 64px; }
+.example-account { gap: 12px; }
+.example-account > div { flex: 1; min-width: 0; }
+.example-account small { margin-top: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.example-account > span, .confirmation-card span { background: var(--raised); border-radius: 16px; display: grid; place-items: center; width: 48px; height: 48px; font-weight: 700; font-size: 20px; }
+.example-account > span { width: 76px; border-radius: 6px; border: 1px solid var(--stroke); font-size: 26px; }
+.example-account > span, .example-account svg, .example-field { color: var(--muted); }
+.example-field { margin-top: 24px; line-height: 48px; }
+.example-row { margin: 28px 0 44px; }
+.example-row + small { margin-bottom: 16px; }
+.policy-lead { margin: 8px 0 24px; }
+.policy-plan, .confirmation-card { border-radius: 24px; background: var(--card-bg); margin-top: 8px; padding: 16px; }
+.policy-plan { border: 2px solid transparent; position: relative; }
+.policy-plan::after { content: ""; position: absolute; top: 31px; right: 16px; width: 20px; height: 20px; border: 1px solid var(--muted); border-radius: 50%; background: var(--base); }
+.policy-plan:first-of-type { background: transparent; border-color: var(--stroke); }
+.policy-plan:first-of-type::after { border: 7px solid var(--ink); }
+.policy-plan h3 { margin-bottom: 4px; }
+.policy-limit { margin: 16px 0 8px; padding-top: 14px; border-top: 1px solid var(--stroke); }
+.policy-plan > div { min-height: 56px; gap: 12px; }
+.policy-plan img { width: 40px; height: 40px; object-fit: contain; }
+.policy-plan strong { margin-top: 16px; }
+.confirmation-lead { margin: 4px 0 24px; color: var(--muted); }
+.example-account + .confirmation-card { margin-top: 20px; }
+.confirmation-card small, .confirmation-card > p { margin-top: 16px; }
+.confirmation-card > div > svg { margin-left: auto; }
+.dashboard header, .services > div { display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-weight: 700; font-size: 24px; line-height: 32px; height: 64px; }
+.dashboard header span, .services span { border-radius: 24px; font-size: 14px; font-weight: 500; padding: 0 12px; background: #ffffff94; color: #212124; }
+.dashboard header span { background: #b4f000; }
+.dashboard .example-content { padding-top: 0; }
+.balance { text-align: center; color: var(--muted); font-size: 14px; font-weight: 500; padding: 6px 0 22px; }
+.balance strong { display: block; color: var(--ink); font-size: 46px; line-height: 56px; letter-spacing: -1px; margin: 6px 0 30px; }
+.balance i { font: 12px/16px sans-serif; color: var(--stroke); }
+.shortcuts, .quick-links, .dashboard-cards { display: flex; gap: 6px; }
+.shortcuts, .dashboard-cards { overflow-x: auto; scrollbar-width: none; }
+.shortcuts span, .quick-links, .dashboard-cards article { background-color: var(--raised); border-radius: 24px; box-shadow: 0 3px 20px #0000000a; }
+.shortcuts span { display: grid; place-items: center; min-width: 60px; height: 48px; font-size: 16px; }
+.shortcuts span:nth-child(3) { font-size: 28px; }
+.quick-links { padding: 10px 0; margin: 16px 0 24px; }
+.quick-links span { display: grid; justify-items: center; gap: 4px; flex: 1; font-size: 14px; font-weight: 500; }
+.services { position: relative; margin-inline: calc(-1 * var(--content-side-gap)); }
+.services::before { content: ""; position: absolute; width: 36px; height: 4px; left: calc(50% - 18px); top: -10px; border-radius: 4px; background: var(--stroke); }
+.services > div { color: #212124; padding: 0 16px 22px; height: 90px; margin-bottom: -22px; border-radius: 24px 24px 0 0; }
+.services strong { position: relative; min-height: 60px; }
+.dashboard section { margin: 28px 0; }
+.dashboard section h2 { font-weight: 700; margin-bottom: 12px; }
+.dashboard-cards { gap: 8px; }
+.dashboard-cards article { flex: 0 0 calc(50% - 4px); padding: 14px; background: var(--card-bg); overflow-wrap: anywhere; }
+.dashboard-cards img { width: 100%; height: 110px; object-fit: contain; margin-bottom: 8px; }

@@ -1,4 +1,8 @@
 .status-bar {
+  flex: none;
+  height: 48px;
+  box-sizing: border-box;
+  background: #000;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -16,4 +20,10 @@
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+.status-bar--android {
+  height: 32px;
+  padding: 0 24px;
+  font: 500 14px/20px Roboto, Arial, sans-serif;
 }

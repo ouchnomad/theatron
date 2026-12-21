@@ -83,7 +83,6 @@ const imgBgImg11 = `${assetPathPrefix}/542face4c8707f65.png`;
 const imgBgImg12 = `${assetPathPrefix}/25a173386a9f6763.png`;
 const imgImage7 = `${assetPathPrefix}/959fb5fa1e56a287.png`;
 const imgImage8 = `${assetPathPrefix}/1645bef3f2c2d9c0.png`;
-const imgRightContentGroup = `${assetPathPrefix}/d448431c2e15e05e.svg`;
 const imgWrapper1 = `${assetPathPrefix}/6f7e1f5150f312bb.svg`;
 const imgWrapper2 = `${assetPathPrefix}/bc85e12ad5b265d1.svg`;
 const imgFixer4 = `${assetPathPrefix}/8630b7bfccfcbf70.svg`;
@@ -544,7 +543,7 @@ function Level({ className, level = "Базовый" }: LevelProps) {
   );
 }
 
-function HostUiTopbar({ className }: { className?: string }) {
+export function HostUiTopbar({ className }: { className?: string }) {
   return (
     <div className={className || "bg-[var(--static_monochrome-black\\/100,black)] content-stretch flex items-start justify-between overflow-clip pb-[20px] pt-[16px] px-[20px] relative w-[375px]"} data-node-id="33759:300710" data-name="HostUI: Topbar">
       <div className="content-stretch flex flex-[1_0_0] flex-col items-start min-w-px relative" data-node-id="33759:300711" data-name="LeftAddon">
@@ -562,16 +561,9 @@ function HostUiTopbar({ className }: { className?: string }) {
 export function SuperAppScreen() {
   return (
     <div className="bg-[var(--color-static-monochrome-black-100,black)] content-stretch flex flex-col items-start overflow-clip relative rounded-[32px] size-full" data-node-id="34424:159085" data-name="📱 SuperApp">
-      <div className="content-stretch flex items-center justify-between overflow-clip pl-[16px] pr-[12px] py-[15.5px] relative shrink-0 w-full" data-node-id="I34424:159085;1:1577" data-name="(n)StatusBar">
-        <p className="[word-break:break-word] font-['SF_Pro_Text:Semibold'] h-full leading-[normal] not-italic relative shrink-0 text-[14px] text-[color:var(--color-static-neutral-0,white)] text-center tracking-[-0.28px] w-[48px]">9:41</p>
-        <div className="h-[13px] relative shrink-0 w-[77.67px]" data-node-id="I34424:159085;1:1577;46882:352" data-name="RightContentGroup">
-          <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgRightContentGroup} />
-        </div>
-      </div>
-      <HostUiTopbar className="bg-[var(--static_monochrome-black\/100,black)] content-stretch flex items-start justify-between overflow-clip pb-[20px] pt-[16px] px-[20px] relative shrink-0 w-full" />
       <div className="bg-[var(--superapp-surface\/bg-primary,#fcfcfc)] content-stretch flex flex-col items-start overflow-clip relative rounded-tl-[32px] rounded-tr-[32px] shrink-0 w-full" data-node-id="I34424:159085;22:13168" data-name="Sheet">
-        <Navbar className="bg-[var(--superapp-surface\/bg-primary,#fcfcfc)] content-stretch flex gap-[4px] items-start justify-center min-h-[64px] pb-[8px] pt-[16px] px-[20px] relative rounded-tl-[32px] rounded-tr-[32px] shrink-0 w-full" />
         <div className="content-stretch flex flex-col items-start pb-[var(--gap-0,0px)] pt-[var(--8,8px)] px-[var(--gap-20,20px)] relative shrink-0 w-full" data-node-id="I34424:159085;22:13170" data-name="Body">
+          <Navbar className="bg-[var(--superapp-surface\/bg-primary,#fcfcfc)] content-stretch flex gap-[4px] items-start justify-center min-h-[64px] pb-[8px] pt-[16px] px-[20px] relative rounded-tl-[32px] rounded-tr-[32px] shrink-0 w-full" />
           <div className="content-stretch flex flex-col items-center relative shrink-0 w-full" data-node-id="I34424:159085;22:13171" data-name="Content">
             <div className="content-stretch flex flex-col items-start relative shrink-0 w-full" data-node-id="I34424:159085;22:13171;34424:159087" data-name="[M] Carousel">
               <div className="content-stretch flex flex-col isolate items-start relative shrink-0 w-full" data-node-id="I34424:159085;22:13171;34424:159087;8433:7840" data-name="Content">

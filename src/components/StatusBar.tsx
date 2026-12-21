@@ -1,6 +1,19 @@
+import type { PlatformSystem } from "../screens/insetLayout";
 import "./StatusBar.css";
 
-export function StatusBar() {
+export function StatusBar({ system }: { system: PlatformSystem }) {
+  if (system === "android") {
+    return (
+      <div className="status-bar status-bar--android" aria-hidden>
+        <span>12:30</span>
+        <svg width="51" height="16" viewBox="0 0 51 16" fill="currentColor">
+          <path d="M0 5Q8 -1 16 5L8 15Z M18 14L31 1V14Z" />
+          <path d="M41 1h4v2h2v12h-8V3h2Z" />
+        </svg>
+      </div>
+    );
+  }
+
   return (
     <div className="status-bar" aria-hidden>
       <span className="status-bar__time">9:41</span>

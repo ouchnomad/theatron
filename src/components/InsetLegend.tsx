@@ -34,11 +34,11 @@ export function InsetLegend({ browser, metrics, scenario, contentGap, fields, fo
     if (value > 0 || fields[style]) rows.push({ style, title, value: Math.round(value), note });
   }
 
-  add("content", "Внизу контента", contentGap, "Собственный отступ последнего элемента.");
+  add("content", "Внизу контента", contentGap, layout.contentReserve
+    ? `В паддинге последнего элемента нужно ${layout.contentReserve} px под ${footerHeight ? "футер и зазор снизу" : "таббар и зазор"}.`
+    : "Собственный отступ последнего элемента.");
   if (footerHeight) {
-    const reserve = layout.contentFooterGap;
     add("footer", "Зона футера", footerHeight + layout.footerOuterGap,
-      reserve ? `Контент резервирует ${Math.round(reserve)} px под абсолютный футер и зазор.` :
       "Высота футера с внутренними и внешними отступами.");
   }
 

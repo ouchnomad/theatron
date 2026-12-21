@@ -23,8 +23,11 @@
     "@alfalab/core-components-vars": "^11.6.1",
     "@alfalab/icons-glyph": "^2.296.2",
     "@alfalab/icons-glyph-26": "^1.41.0",
+    "lz-string": "^1.5.0",
+    "qrcode.react": "^4.2.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",

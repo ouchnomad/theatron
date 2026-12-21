@@ -27,11 +27,6 @@ function applyScrollLayout(root: HTMLElement) {
   sheet.style.flexDirection = "column";
   sheet.style.overflow = "hidden";
 
-  const topbar = root.querySelector<HTMLElement>('[data-name="HostUI: Topbar"]');
-  if (topbar) {
-    topbar.style.flexShrink = "0";
-  }
-
   if (navbar) {
     navbar.style.flexShrink = "0";
   }

@@ -8,35 +8,11 @@
   border-radius: 32px 32px 0 0;
 }
 
-.sdui-screen__navbar {
-  position: relative;
-  min-height: 64px;
-  padding: 20px 20px 4px;
-}
-
-.sdui-screen__grabber {
-  position: absolute;
-  top: 6px;
-  left: 50%;
-  width: 36px;
-  height: 4px;
-  translate: -50%;
-  border-radius: 4px;
-  background: #ced0d6;
-}
-
-.sdui-screen__back,
 .sdui-screen__icon {
   display: grid;
   flex: none;
   place-items: center;
   border-radius: 50%;
-}
-
-.sdui-screen__back {
-  width: 40px;
-  height: 40px;
-  background: #f0f1f3;
 }
 
 .sdui-screen__body {

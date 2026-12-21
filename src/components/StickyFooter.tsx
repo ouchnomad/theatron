@@ -5,7 +5,7 @@ import "./StickyFooter.css";
 import { assetUrl } from "../lib/assets";
 
 const DIAMONDS = assetUrl("footer-diamonds.svg");
-const SUBTITLE =
+export const DEFAULT_SUBTITLE =
   "Нажимая «Оплатить», вы соглашаетесь с условиями полиса-оферты";
 
 const ACTIONS = [
@@ -14,7 +14,7 @@ const ACTIONS = [
 ] as const;
 
 export type StickyFooterPart = "primary" | "secondary" | "subtitle" | "actions";
-export type StickyFooterBackground = "solid" | "glass" | "screen" | "transparent";
+export type StickyFooterBackground = "solid" | "glass" | "white" | "screen" | "transparent";
 
 export type StickyFooterProps = {
   content: readonly StickyFooterPart[];
@@ -24,6 +24,7 @@ export type StickyFooterProps = {
   bottomPadding: number;
   primaryLabel?: string;
   secondaryLabel?: string;
+  subtitleText?: string;
 };
 
 export function StickyFooter({
@@ -34,6 +35,7 @@ export function StickyFooter({
   bottomPadding,
   primaryLabel = "Label",
   secondaryLabel = "Label",
+  subtitleText = DEFAULT_SUBTITLE,
 }: StickyFooterProps) {
   const primary = content.includes("primary");
   const secondary = content.includes("secondary");
@@ -69,7 +71,7 @@ export function StickyFooter({
 
         {subtitle && (
           <div className="sticky-footer__subtitle" data-name="Subtitle">
-            <p>{SUBTITLE}</p>
+            <p>{subtitleText}</p>
           </div>
         )}
 

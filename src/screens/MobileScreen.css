@@ -18,7 +18,7 @@
   flex-direction: column;
 }
 
-/* Фиксированная шапка + скролл только у Body внутри Sheet */
+/* Область экрана под системными панелями и TopBar */
 .mobile-screen__viewport [data-name="📱 SuperApp"] {
   height: 100%;
   min-height: 0;
@@ -42,7 +42,6 @@
   min-height: 0 !important;
   margin-bottom: var(--content-scroll-clip, 0px);
   padding-inline: var(--content-side-gap, 20px) !important;
-  padding-bottom: var(--sdui-footer-gap, 0px);
   overflow-x: hidden !important;
   overflow-y: auto !important;
   overscroll-behavior: contain;
@@ -66,6 +65,25 @@
   background: #ffdbb3;
   clip-path: inset(0 0 calc(100% - var(--visible-end-gap, 0px)));
   opacity: var(--end-gap-opacity, 0);
+  transition: opacity 160ms ease-out;
+}
+
+/* Сохраняем место в списке, а подсветку рисуем поверх закреплённых элементов. */
+.mobile-screen--figma[data-full-padding] .mobile-screen__scroll-target::after,
+.mobile-screen--figma:not([data-full-padding]) .mobile-screen__padding-highlight {
+  visibility: hidden;
+}
+
+.mobile-screen__padding-highlight {
+  position: absolute;
+  z-index: 50;
+  pointer-events: none;
+  inset-inline: var(--content-side-gap, 20px);
+  bottom: var(--content-scroll-clip);
+  clip-path: inset(0 0 min(100%, var(--content-scroll-inset)));
+  box-sizing: border-box;
+  background: rgb(255 169 72 / 32%);
+  border-top: 1px dashed #c45c00;
   transition: opacity 160ms ease-out;
 }
 
@@ -227,4 +245,133 @@
   height: var(--home-indicator-height);
   border-radius: 100px;
   background: #18181a;
+}
+
+.mobile-screen--figma {
+  --ink: #212124;
+  --muted: #747480;
+  --surface: #fcfcfc;
+  --base: #fff;
+  --header-bg: var(--surface);
+  --footer-screen-background: var(--base);
+}
+.mobile-screen[data-header-color="base"] { --header-bg: var(--base); }
+.mobile-screen[data-body-color="surface"] { --footer-screen-background: var(--surface); }
+
+.mobile-screen__topbar {
+  flex: none;
+  height: 84px;
+  overflow: hidden;
+  background: black;
+  transition: height 220ms ease;
+}
+[data-fullscreen="true"] .mobile-screen__topbar { height: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .mobile-screen__topbar { transition: none; }
+}
+.mobile-screen__viewport [data-name="Sheet"] {
+  background: var(--footer-screen-background);
+}
+.mobile-screen__viewport [data-name="Navbar"] {
+  flex: none;
+  height: 68px;
+  background: var(--header-bg);
+}
+.mobile-screen[data-main="true"] .mobile-screen__scroll-target {
+  padding-top: 0;
+}
+.mobile-screen__scroll-target > [data-name="🔩 Navbar"] {
+  margin-inline: calc(-1 * var(--content-side-gap));
+  margin-bottom: 8px;
+  flex: none;
+  width: calc(100% + 2 * var(--content-side-gap));
+  background: var(--header-bg);
+  border-radius: 0;
+}
+.mobile-screen[data-theme="dark"] {
+  --tab-bar-island-gradient: linear-gradient(transparent, var(--footer-screen-background));
+  --tab-bar-island-background: rgb(47 47 50 / 85%);
+  --tab-bar-island-border-color-from: #ffffff24;
+  --tab-bar-island-border-color-to: #ffffff0f;
+  --tab-bar-island-tab-color: #aaaab3;
+  --tab-bar-island-tab-active-color: #fff;
+  --tab-bar-island-tab-tracker-background-color: #ffffff14;
+  --tab-bar-island-tab-tracker-active-background-color: #ffffff20;
+  --surface: #151518;
+  --base: #121214;
+  --ink: #f5f5f7;
+  --muted: #9999a4;
+  --panel: #212124;
+}
+[data-theme="dark"] :is([data-name="Sheet"], .sdui-screen) { color: var(--ink); }
+[data-theme="dark"] :is(.mini-header__action, .sdui-screen__button, .sdui-screen__management, .sticky-footer__island[data-background="solid"]) { background: var(--panel); }
+[data-theme="dark"] .dummy-screen__item { background: #1e1e20; color: var(--ink); }
+[data-theme="dark"] .dummy-screen__item:last-child { background: #253b24; color: #b2f293; }
+[data-theme="dark"] .dummy-screen__item b { background: #2e2e32; }
+[data-theme="dark"] .sdui-screen__description,
+[data-theme="dark"] .sticky-footer__island:not([data-background="white"]) .sticky-footer__subtitle p { color: var(--muted); }
+[data-theme="dark"] .sdui-screen__upgrade { color: #e48cfa; }
+[data-theme="dark"] .mobile-screen__home-indicator { background: white; }
+[data-theme="dark"] .sticky-footer__island:not([data-background="white"]) .sticky-footer__action { color: var(--ink); }
+[data-theme="dark"] .sticky-footer__island:not([data-background="white"]) .sticky-footer__action-icon img { filter: invert(1); }
+[data-theme="dark"] .mini-header__handle { background: #414145; }
+[data-theme="dark"] .sticky-footer__island:not([data-background="white"]) .sticky-footer__primary {
+  background: #f5f5f7;
+  color: #17171a;
+}
+[data-theme="dark"] .sticky-footer__island:not([data-background="white"]) .sticky-footer__secondary {
+  background: #424247;
+  color: white;
+}
+
+.mini-header__handle {
+  position: absolute;
+  top: 6px;
+  left: calc(50% - 18px);
+  flex: none;
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: #c7c9d1;
+}
+
+.mini-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  padding: 20px 20px 8px;
+}
+
+.mini-header h2 {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.mini-header__action {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 50%;
+  background: #e6e8ec;
+}
+
+.mini-header__title {
+  position: absolute;
+  inset: 20px 68px 8px;
+  display: grid;
+  place-content: center;
+  font: 500 16px/20px "Alfa Interface Sans", sans-serif;
+  text-align: center;
+  pointer-events: none;
+}
+
+.mini-header__action { flex: none; }
+
+/* В Auto верхнюю границу анимирует сама шторка. */
+.mobile-screen[data-auto-sheet="true"] .mobile-screen__scroll-target {
+  overscroll-behavior-y: none;
+  overflow-anchor: none;
 }

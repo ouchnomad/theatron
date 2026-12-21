@@ -1,22 +1,14 @@
-import { CrossLine20Icon } from "@alfalab/icons-glyph-26/CrossLine20Icon";
-import { StatusBar } from "../components/StatusBar";
+import { MiniAppHeader, type HeaderKind } from "../components/MiniAppHeader";
 import "./DummyScreen.css";
 
 const ITEM_COUNT = 16;
 const ITEM_NUMBERS = Array.from({ length: ITEM_COUNT }, (_, index) => index + 1);
 
-export function DummyScreen() {
+export function DummyScreen({ headerKind }: { headerKind: HeaderKind }) {
   return (
     <div className="dummy-screen" data-name="📱 SuperApp">
-      <StatusBar />
       <div className="dummy-screen__sheet" data-name="Sheet">
-        <div className="dummy-screen__handle" aria-hidden="true" />
-        <header className="dummy-screen__header" data-name="Navbar">
-          <h2>Обзор</h2>
-          <span className="dummy-screen__close" aria-hidden="true">
-            <CrossLine20Icon />
-          </span>
-        </header>
+        <MiniAppHeader kind={headerKind} />
         <div
           className="dummy-screen__body"
           data-name="Body"

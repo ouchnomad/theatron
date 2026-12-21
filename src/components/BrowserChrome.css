@@ -218,7 +218,8 @@
 }
 
 .browser-chrome--top {
-  top: var(--browser-top, 0px);
+  position: relative;
+  flex: none;
   bottom: auto;
   padding: 6px 12px;
 }

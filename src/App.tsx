@@ -1,4 +1,5 @@
 import { Segment, SegmentedControl as CoreSegments } from "@alfalab/core-components-segmented-control";
+import { Input } from "@alfalab/core-components-input";
 import { Select } from "@alfalab/core-components-select";
 import { Switch } from "@alfalab/core-components-switch";
 import { Checkbox } from "@alfalab/core-components-checkbox";
@@ -7,23 +8,25 @@ import { NumericControl, px } from "./components/NumericControl";
 import { InsetLegend, type InsetMetrics } from "./components/InsetLegend";
 import { useMemo, useState } from "react";
 import { MobileFrame } from "./components/MobileFrame";
-import type { StickyFooterBackground, StickyFooterPart } from "./components/StickyFooter";
+import { DEFAULT_SUBTITLE, type StickyFooterBackground, type StickyFooterPart } from "./components/StickyFooter";
 import { DummyScreen } from "./screens/DummyScreen";
 import { MobileScreen } from "./screens/MobileScreen";
 import { SduiScreen } from "./screens/SduiScreen";
-import { SuperAppScreen } from "./screens/SuperAppScreen";
+import { Dashboard } from "./screens/Dashboard";
+import { BankScreen, CarScreen, ConfirmationScreen, InternationalScreen, PolicyScreen } from "./screens/ExampleScreens";
 import {
   FOOTER_TABBAR_GAP,
   FOOTER_TOP_GAP,
   HOST_SIDE_GAP,
   getSafeAreaSupport,
   type BuildVersion,
-  type PlatformMode,
-  type PlatformSystem,
   type PreviewScenario,
   type Technology,
 } from "./screens/insetLayout";
 import "./styles/app.css";
+import "./styles/viewer.css";
+import { preview, useScenario, type Scenario, type FooterSettings } from "./lib/scenario";
+import { Share, useViewer } from "./components/PreviewControls";
 
 const MAX_FOOTER_GAP = 500;
 const IOS_HOME_HEIGHT = 34;
@@ -31,9 +34,17 @@ const MAX_ANDROID_HOME_HEIGHT = 100;
 const DEFAULT_SCREEN = { id: "dummy", label: "Dummy", Component: DummyScreen } as const;
 const SCREENS = [
   DEFAULT_SCREEN,
-  { id: "main", label: "Главный", Component: SuperAppScreen },
+  { id: "main", label: "Главный", Component: Dashboard },
+  { id: "car", label: "Ваш авто", Component: CarScreen },
+  { id: "policy", label: "Защита от мошенников 1", Component: PolicyScreen },
+  { id: "confirmation", label: "Защита от мошенников 2", Component: ConfirmationScreen },
+  { id: "international", label: "Международные переводы", Component: InternationalScreen },
+  { id: "bank", label: "Перевод по реквизитам", Component: BankScreen },
   { id: "sdui", label: "SDUI-Screen", Component: SduiScreen },
 ] as const;
+const SCREEN_BUTTONS: Record<string, string> = {
+  car: "Продолжить", policy: "Выбрать", confirmation: "Оплатить 399 ₽", bank: "Перевести",
+};
 const BUILD_VERSIONS = [
   { id: "as-is", label: "ASIS" },
   { id: "to-be", label: "TOBE" },
@@ -72,6 +83,19 @@ const ADDRESS_POSITIONS = [
   { id: "bottom", label: "Снизу" },
 ] as const;
 const SAFARI_LAYOUTS = [{ id: "compact", label: "Компакт" }, ...ADDRESS_POSITIONS] as const;
+const SHEET_POSITIONS = [
+  { id: "auto", label: "Авто" },
+  { id: "fullsize", label: "Fullsize" },
+  { id: "minimized", label: "Minimized" },
+] as const;
+const HEADER_TYPES = [
+  { key: "home", content: "Главная миниапа" },
+  { key: "inner", content: "Внутренняя миниапа" },
+];
+const SURFACES = [
+  { key: "surface", content: "SuperApp-Surface-Bg-Primary" },
+  { key: "base", content: "Base-BG-Primary" },
+];
 const BROWSER_THEMES = [
   { id: "light", label: "Светлая" },
   { id: "dark", label: "Тёмная" },
@@ -89,12 +113,6 @@ const VISIBILITY_OPTIONS = [
   { id: "hide", label: "Скрыть" },
 ] as const;
 
-type FooterSettings = {
-  content: readonly StickyFooterPart[];
-  background: (typeof FOOTER_BACKGROUNDS)[number]["id"];
-  legacyBackground: (typeof LEGACY_FOOTER_BACKGROUNDS)[number]["id"];
-};
-
 const DEFAULT_FOOTERS: Record<Technology, FooterSettings> = {
   host: { content: ["primary"], background: "solid", legacyBackground: "transparent" },
   multistep: { content: ["primary", "subtitle"], background: "solid", legacyBackground: "screen" },
@@ -102,13 +120,60 @@ const DEFAULT_FOOTERS: Record<Technology, FooterSettings> = {
   "multistep-sdui": { content: ["primary"], background: "solid", legacyBackground: "screen" },
 };
 
+const classicMenu = new URLSearchParams(window.location.search).get("menu") === "classic";
+
+const defaults: Scenario = {
+  screenId: DEFAULT_SCREEN.id,
+  theme: "light",
+  headerColor: "surface",
+  bodyColor: undefined,
+  sheetModes: {
+    "as-is": "auto", "to-be": "auto",
+  },
+  headers: { dummy: "home", sdui: "inner" },
+  buildVersion: "as-is",
+  technology: "host",
+  useBottomSafeArea: true,
+  addSafeAreaInsets: true,
+  tabbarVisible: true,
+  tabbarGradient: true,
+  tabbarShrinkOnScroll: false,
+  homeIndicatorVisible: true,
+  androidHomeHeightInput: "23",
+  footerVisible: true,
+  footerSettings: DEFAULT_FOOTERS,
+  legacyFooterTopInput: String(FOOTER_TOP_GAP),
+  nativeBottomInput: "20",
+  webBottomInput: "8",
+  standardGap: String(FOOTER_TABBAR_GAP),
+  iosPwaGap: "0",
+  platformSystem: "ios",
+  addressLayout: "compact",
+  browserTheme: "light",
+  iosBrowser: "safari",
+  platformMode: "pwa",
+  contentGaps: {},
+  contractInput: undefined,
+};
+
 export function App() {
-  const [screen, setScreen] = useState<(typeof SCREENS)[number]>(DEFAULT_SCREEN);
-  const [buildVersion, setBuildVersion] = useState<BuildVersion>("as-is");
-  const [technology, setTechnology] = useState<Technology>("host");
-  const [useBottomSafeArea, setUseBottomSafeArea] = useState(true);
-  const [addSafeAreaInsets, setAddSafeAreaInsets] = useState(true);
-  const [tabbarVisible, setTabbarVisible] = useState(true);
+  const { field, link } = useScenario(defaults);
+  const viewer = useViewer();
+  const [simulate, setSimulate] = useState(false);
+  const device = preview && !simulate;
+  const [screenId, setScreen] = field("screenId");
+  const screen = SCREENS.find(item => item.id === screenId) ?? DEFAULT_SCREEN;
+  const [theme, setTheme] = field("theme");
+  const [headerColor, setHeaderColor] = field("headerColor");
+  const [bodyColor, setBodyColor] = field("bodyColor");
+  const [sheetModes, setSheetModes] = field("sheetModes");
+  const [headers, setHeaders] = field("headers");
+  const [compare, setCompare] = useState(false);
+  const [buildVersion, setBuildVersion] = field("buildVersion");
+  const [technology, setTechnology] = field("technology");
+  const [useBottomSafeArea, setUseBottomSafeArea] = field("useBottomSafeArea");
+  const [addSafeAreaInsets, setAddSafeAreaInsets] = field("addSafeAreaInsets");
+  const [tabbarVisible, setTabbarVisible] = field("tabbarVisible");
   const [metrics, setMetrics] = useState<InsetMetrics>();
   const [pinnedInsets, setPinnedInsets] = useState<string[]>([]);
   const [hoveredInset, setHoveredInset] = useState<string | null>(null);
@@ -121,28 +186,27 @@ export function App() {
       : [...pinned, id]);
   }
 
-  const [tabbarGradient, setTabbarGradient] = useState(true);
-  const [tabbarShrinkOnScroll, setTabbarShrinkOnScroll] = useState(false);
-  const [homeIndicatorVisible, setHomeIndicatorVisible] = useState(true);
-  const [androidHomeHeightInput, setAndroidHomeHeightInput] = useState("23");
-  const [footerVisible, setFooterVisible] = useState(true);
-  const [footerSettings, setFooterSettings] = useState(DEFAULT_FOOTERS);
-  const [legacyFooterTopInput, setLegacyFooterTopInput] = useState(String(FOOTER_TOP_GAP));
-  const [nativeBottomInput, setNativeBottomInput] = useState("20");
-  const [webBottomInput, setWebBottomInput] = useState("8");
-  const [standardGap, setStandardGap] = useState(String(FOOTER_TABBAR_GAP));
-  const [iosPwaGap, setIosPwaGap] = useState("0");
-  const [platformSystem, setPlatformSystem] = useState<PlatformSystem>("ios");
-  const [safariLayout, setSafariLayout] = useState<"compact" | "top" | "bottom">("compact");
-  const [chromePositions, setChromePositions] = useState<Record<PlatformSystem, "top" | "bottom">>({
-    ios: "top", android: "bottom",
-  });
-  const [browserTheme, setBrowserTheme] = useState<"light" | "dark">("light");
-  const [iosBrowser, setIosBrowser] = useState<(typeof IOS_BROWSERS)[number]["id"]>("safari");
-  const [platformMode, setPlatformMode] = useState<PlatformMode>("pwa");
-  const [contentGaps, setContentGaps] = useState<Record<string, string>>({});
-  const [contractInput, setContractInput] = useState<string>();
-  const gapKeyFor = (version: BuildVersion) => [screen.id, version, platformSystem, platformMode, technology].join("/");
+  const [tabbarGradient, setTabbarGradient] = field("tabbarGradient");
+  const [tabbarShrinkOnScroll, setTabbarShrinkOnScroll] = field("tabbarShrinkOnScroll");
+  const [homeIndicatorVisible, setHomeIndicatorVisible] = field("homeIndicatorVisible");
+  const [androidHomeHeightInput, setAndroidHomeHeightInput] = field("androidHomeHeightInput");
+  const [footerVisible, setFooterVisible] = field("footerVisible");
+  const [footerSettings, setFooterSettings] = field("footerSettings");
+  const [legacyFooterTopInput, setLegacyFooterTopInput] = field("legacyFooterTopInput");
+  const [nativeBottomInput, setNativeBottomInput] = field("nativeBottomInput");
+  const [webBottomInput, setWebBottomInput] = field("webBottomInput");
+  const [standardGap, setStandardGap] = field("standardGap");
+  const [iosPwaGap, setIosPwaGap] = field("iosPwaGap");
+  const [platformSystem, setPlatformSystem] = field("platformSystem");
+  const [addressLayout, setAddressLayout] = field("addressLayout");
+  const [browserTheme, setBrowserTheme] = field("browserTheme");
+  const [iosBrowser, setIosBrowser] = field("iosBrowser");
+  const [platformMode, setPlatformMode] = field("platformMode");
+  const [contentGaps, setContentGaps] = field("contentGaps");
+  const [contractInput, setContractInput] = field("contractInput");
+  const { content: footerContent, background: footerBackground, legacyBackground, primaryLabel = SCREEN_BUTTONS[screen.id] ?? "Label", secondaryLabel, subtitleText = DEFAULT_SUBTITLE } = footerSettings[technology];
+  const absoluteFooter = technology !== "multistep" && footerVisible && footerContent.length > 0;
+  const gapKeyFor = (version: BuildVersion) => [screen.id, version, platformSystem, platformMode, technology, absoluteFooter].join("/");
   const gapKey = gapKeyFor(buildVersion);
   const scenario = useMemo<PreviewScenario>(() => ({
     version: buildVersion,
@@ -155,10 +219,16 @@ export function App() {
   const future = buildVersion === "to-be";
   const safeAreaSupport = getSafeAreaSupport(scenario);
   const multistep = technology === "multistep";
-  const gapFor = (version: BuildVersion) => contentGaps[gapKeyFor(version)] ??
-    (screen.id === "dummy" && version === "to-be" ? "16" : "20");
-  const contentInput = gapFor(buildVersion);
-  const contentEndGap = px(contentInput, MAX_FOOTER_GAP);
+  const multistepBackground = platformMode === "native" ? "screen"
+    : footerContent.includes("subtitle") ? "white" : "transparent";
+  const defaultContentGap = (version: BuildVersion) => screen.id === "dummy" && version === "to-be" ? 16 : 20;
+  const maxContentGap = !multistep ? 2000 : MAX_FOOTER_GAP;
+  const overrideFor = (version: BuildVersion) => {
+    const value = contentGaps[gapKeyFor(version)];
+    return value === undefined ? undefined : px(value, maxContentGap);
+  };
+  const contentInput = contentGaps[gapKey] ?? String(defaultContentGap(buildVersion) + (metrics?.layout.contentReserve ?? 0));
+  const contentEndGap = px(contentInput, maxContentGap);
   const footerTop = multistep ? FOOTER_TOP_GAP : px(legacyFooterTopInput, MAX_FOOTER_GAP);
   const legacyFooterBottomInput = platformMode === "native" ? nativeBottomInput : webBottomInput;
   const setLegacyFooterBottomInput = platformMode === "native" ? setNativeBottomInput : setWebBottomInput;
@@ -169,10 +239,10 @@ export function App() {
   const defaultGap = iosPwa ? 0 : FOOTER_TABBAR_GAP;
   const footerGap = multistep ? defaultGap : px(footerGapInput, MAX_FOOTER_GAP);
   const gapLabel = tabbarVisible && !iosPwa ? "До таббара" : "Снизу";
-  const { content: footerContent, background: footerBackground, legacyBackground } = footerSettings[technology];
+
 
   const webBrowser = platformSystem === "ios" ? iosBrowser : "chrome";
-  const browserLayout = webBrowser === "safari" ? safariLayout : chromePositions[platformSystem];
+  const browserLayout = webBrowser === "chrome" && addressLayout === "compact" ? "bottom" : addressLayout;
   const browserChrome = platformMode === "web" ? webBrowser : "none";
   const { Component: PreviewScreen } = screen;
 
@@ -181,12 +251,37 @@ export function App() {
   };
 
   return (
-    <div className="workspace">
+    <div className="workspace" data-viewer={preview} data-device={device} data-menu={classicMenu ? "classic" : "cards"}>
       <h1 className="workspace__title"><span aria-hidden="true">Т</span> Theatron</h1>
+      {preview && !viewer.open && <button className="viewer-hint" data-visible={viewer.hint}
+        onClick={() => viewer.setOpen(true)}>Настройки · удерживайте два пальца или нажмите Esc</button>}
+      <div className="viewer-settings" data-open={viewer.open}>
+      {preview && <div className="viewer-head">
+        <button className="preview-action" onClick={() => viewer.setOpen(false)}>Вернуться к просмотру</button>
+        <label><input type="checkbox" checked={simulate} onChange={e => setSimulate(e.target.checked)} /> Симуляция панелей и Home</label>
+      </div>}
       <aside
         className="workspace__sidebar workspace__sidebar--left"
         aria-label="Настройки превью"
       >
+        <Share link={link} />
+        <div className="workspace__controls workspace__footer-tags" role="group" aria-label="Версии превью">
+          {BUILD_VERSIONS.map(({ id, label }) => (
+            <Tag key={id} size={32} shape="rounded" view="filled"
+              checked={compare || id === buildVersion}
+              aria-pressed={compare || id === buildVersion}
+              onClick={() => {
+                if (preview) setBuildVersion(id);
+                else if (compare) {
+                  setBuildVersion(id === "as-is" ? "to-be" : "as-is");
+                  setCompare(false);
+                } else if (id !== buildVersion) {
+                  setCompare(true);
+                }
+              }}
+            >{label}</Tag>
+          ))}
+        </div>
         <div className="workspace__controls">
           <h2 className="workspace__controls-label">
             Экран
@@ -199,9 +294,15 @@ export function App() {
             options={SCREENS.map(({ id, label }) => ({ key: id, content: label }))}
             onChange={({ selected }) => {
               const next = SCREENS.find((item) => item.id === selected?.key);
-              if (next) setScreen(next);
+              if (next && next.id !== screen.id) {
+                setScreen(next.id);
+              }
             }}
           />
+          <div className="workspace__footer-options">
+            <SegmentedControl label="Тема экрана" name="screen-theme" options={BROWSER_THEMES}
+              value={theme} onChange={setTheme} />
+          </div>
         </div>
 
         <section
@@ -236,11 +337,10 @@ export function App() {
             )}
             {webBrowser === "safari" ? (
               <SegmentedControl label="Адресная строка" name="safari-layout" options={SAFARI_LAYOUTS}
-                value={safariLayout} onChange={setSafariLayout} />
+                value={addressLayout} onChange={setAddressLayout} />
             ) : (
               <SegmentedControl label="Адресная строка" name="chrome-position" options={ADDRESS_POSITIONS}
-                value={chromePositions[platformSystem]}
-                onChange={(position) => setChromePositions((current) => ({ ...current, [platformSystem]: position }))} />
+                value={addressLayout === "top" ? "top" : "bottom"} onChange={setAddressLayout} />
             )}
             <SegmentedControl label="Тема браузера" name="browser-theme" options={BROWSER_THEMES}
               value={browserTheme} onChange={setBrowserTheme} />
@@ -285,7 +385,7 @@ export function App() {
             scenario={scenario}
             contentGap={contentEndGap}
             fields={{
-              content: { value: contentInput, max: MAX_FOOTER_GAP,
+              content: { value: contentInput, max: maxContentGap,
                 onChange: (value) => setContentGaps((gaps) => ({ ...gaps, [gapKey]: value })) },
               home: platformSystem === "android" && homeIndicatorVisible ? { value: androidHomeHeightInput,
                 max: MAX_ANDROID_HOME_HEIGHT, onChange: setAndroidHomeHeightInput } : undefined,
@@ -309,6 +409,32 @@ export function App() {
         className="workspace__sidebar workspace__sidebar--right"
         aria-label="Настройки элементов экрана"
       >
+        <section className="workspace__controls" aria-labelledby="sheet-title">
+          <h2 className="workspace__controls-label" id="sheet-title">Шторка</h2>
+          <SegmentedControl label="Положение шторки" name="sheet-position" options={SHEET_POSITIONS}
+            value={sheetModes[buildVersion]}
+            onChange={(mode) => setSheetModes((current) => ({ ...current, [buildVersion]: mode }))} />
+          {screen.id !== "main" && (
+            <Select block size={40} aria-label="Тип хедера миниапа" options={HEADER_TYPES}
+              selected={(headers[screen.id] ?? "inner")} onChange={({ selected }) => {
+                const kind = selected?.key;
+                if (kind === "home" || kind === "inner") {
+                  setHeaders((current) => ({ ...current, [screen.id]: kind }));
+                }
+              }} />
+          )}
+          {[
+            { label: "Фон хедера", value: headerColor, set: setHeaderColor },
+            { label: "Фон контента", value: bodyColor ?? (screen.id === "main" ? "surface" : "base"), set: setBodyColor },
+          ].map(({ label, value, set }) => (
+            <div className="workspace__footer-options" key={label}>
+              <div className="workspace__footer-label">{label}</div>
+              <Select block size={40} aria-label={label} options={SURFACES} selected={value}
+                onChange={({ selected }) => { if (selected) set(String(selected.key)); }} />
+            </div>
+          ))}
+        </section>
+
         <section className="workspace__controls" aria-labelledby="footer-title">
           <div className="workspace__concept-head workspace__concept-head--section">
             <h2 className="workspace__controls-label" id="footer-title">Футер</h2>
@@ -339,6 +465,21 @@ export function App() {
                     >{label}</Tag>
                   ))}
                 </div>
+                {FOOTER_PARTS.map(({ id, label }) => {
+                  if (id === "actions" || !footerContent.includes(id)) return null;
+                  const field = { primary: "primaryLabel", secondary: "secondaryLabel", subtitle: "subtitleText" }[id];
+                  return (
+                    <div className="workspace__footer-options" key={id}>
+                      <label className="workspace__footer-label" htmlFor={field}>{id === "subtitle" ? "Текст подписи" : `Текст ${label}`}</label>
+                      <Input block id={field} size={40} clear={false} autoComplete="off"
+                        value={{ primary: primaryLabel, secondary: secondaryLabel ?? "Label", subtitle: subtitleText }[id]}
+                        onChange={(event) => {
+                          const value = event.target.value;
+                          updateFooter((current) => ({ ...current, [field]: value }));
+                        }} />
+                    </div>
+                  );
+                })}
               </fieldset>
 
               <div className="workspace__footer-background">
@@ -352,7 +493,9 @@ export function App() {
                     onChange={(background) => updateFooter((current) => ({ ...current, background }))}
                   />
                 ) : multistep ? (
-                  <p className="workspace__fixed-option">Цвет экрана</p>
+                  <p className="workspace__fixed-option">
+                    {{ screen: "Цвет экрана", white: "Белый", transparent: "Прозрачный" }[multistepBackground]}
+                  </p>
                 ) : (
                   <SegmentedControl
                     label="Фон"
@@ -441,20 +584,28 @@ export function App() {
           )}
         </section>
       </aside>
-      <main className="workspace__preview" data-visible-insets={visibleInsets.join(" ")} data-show-layer={showLayer}>
-        <div className="version-carousel" aria-label="Версия сборки" data-browser-theme={browserTheme}>
+      </div>
+      <main inert={preview && viewer.open} className="workspace__preview" data-visible-insets={visibleInsets.join(" ")} data-show-layer={showLayer}>
+        <div className="version-list" data-compare={compare} aria-label="Версия сборки" data-browser-theme={browserTheme}>
           {BUILD_VERSIONS.map(({ id: version, label }) => {
             const active = version === buildVersion;
+            if (!compare && !active) return null;
             const isFuture = version === "to-be";
             const background: StickyFooterBackground = isFuture
               ? footerBackground
-              : multistep ? "screen" : legacyBackground;
+              : multistep ? multistepBackground : legacyBackground;
             return (
-              <div key={version} className="version-slide" data-active={active} data-version={version}>
-                <div className="version-device" inert={!active}>
+              <div key={version} className="version-slide" data-active={active} data-version={version}
+                onPointerDown={() => setBuildVersion(version)}>
+                <div className="version-device">
                   <MobileFrame deviceLabel={platformSystem === "android" ? "Android" : "iPhone 15"}>
                     <MobileScreen
                       key={screen.id}
+                      main={screen.id === "main"}
+                      sheetMode={sheetModes[version]}
+                      theme={theme}
+                      headerColor={headerColor}
+                      bodyColor={bodyColor ?? (screen.id === "main" ? "surface" : "base")}
                       onMetrics={active ? setMetrics : undefined}
                       contractOverride={contractInput === undefined ? undefined : px(contractInput, MAX_FOOTER_GAP)}
                       screenLabel={screen.label}
@@ -464,31 +615,30 @@ export function App() {
                       tabbarGradient={tabbarGradient}
                       tabbarShrinkOnScroll={tabbarShrinkOnScroll}
                       footer={footerVisible && footerContent.length > 0
-                        ? { content: footerContent, background, version, topGap: isFuture ? FOOTER_TOP_GAP : footerTop,
+                        ? { content: footerContent, primaryLabel, secondaryLabel, subtitleText, background, version, topGap: isFuture ? FOOTER_TOP_GAP : footerTop,
                           bottomPadding: isFuture ? 0 : footerBottom }
                         : null}
                       footerGap={footerGap}
-                      browserChrome={browserChrome}
+                      browserChrome={device ? "none" : browserChrome}
                       browserLayout={browserLayout}
-                      contentEndGap={px(gapFor(version), MAX_FOOTER_GAP)}
+                      defaultContentGap={defaultContentGap(version)}
+                      contentGapOverride={overrideFor(version)}
                       contentSideGap={HOST_SIDE_GAP}
                       homeIndicator={{
-                        visible: homeIndicatorVisible,
-                        height: platformSystem === "ios" ? IOS_HOME_HEIGHT : px(androidHomeHeightInput, MAX_ANDROID_HOME_HEIGHT),
+                        visible: !device && homeIndicatorVisible,
+                        height: device ? viewer.bottom : platformSystem === "ios" ? IOS_HOME_HEIGHT : px(androidHomeHeightInput, MAX_ANDROID_HOME_HEIGHT),
                       }}
                     >
-                      <PreviewScreen />
+                      <PreviewScreen headerKind={(headers[screen.id] ?? "inner")} />
                     </MobileScreen>
                   </MobileFrame>
                 </div>
-                {active ? (
-                  <span className="version-label" aria-current="true">{label}</span>
-                ) : (
-                  <button className="version-switch" aria-label={`Перейти к ${label}`}
-                    onClick={() => setBuildVersion(version)}>
-                    <span>{isFuture ? "TOBE →" : "← ASIS"}</span>
+                {compare ? (
+                  <button className="version-label" aria-pressed={active}
+                    title={`Настроить ${label}`} onClick={() => setBuildVersion(version)}>
+                    {label}
                   </button>
-                )}
+                ) : <span className="version-label">{label}</span>}
               </div>
             );
           })}

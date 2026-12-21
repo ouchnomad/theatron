@@ -3,41 +3,9 @@
 }
 
 .dummy-screen__sheet {
-  padding-top: 6px;
   border-radius: 32px 32px 0 0;
   background: #fcfcfc;
   color: #202023;
-}
-
-.dummy-screen__handle {
-  align-self: center;
-  flex: none;
-  width: 36px;
-  height: 4px;
-  border-radius: 2px;
-  background: #c7c9d1;
-}
-
-.dummy-screen__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: 10px 20px 16px;
-}
-
-.dummy-screen__header h2 {
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.dummy-screen__close {
-  display: grid;
-  width: 40px;
-  height: 40px;
-  place-items: center;
-  border-radius: 50%;
-  background: #e6e8ec;
 }
 
 .dummy-screen__body {

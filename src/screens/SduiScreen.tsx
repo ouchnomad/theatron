@@ -1,5 +1,5 @@
+import { MiniAppHeader, type HeaderKind } from "../components/MiniAppHeader";
 import { ArrowCircle36024Icon } from "@alfalab/icons-glyph-26/ArrowCircle36024Icon";
-import { ChevronLeftLine24Icon } from "@alfalab/icons-glyph-26/ChevronLeftLine24Icon";
 import { ChevronRightLine24Icon } from "@alfalab/icons-glyph-26/ChevronRightLine24Icon";
 import { GiftBoxPercentLine24Icon } from "@alfalab/icons-glyph-26/GiftBoxPercentLine24Icon";
 import { LayoutBentoVerticalLine24Icon } from "@alfalab/icons-glyph-26/LayoutBentoVerticalLine24Icon";
@@ -31,22 +31,16 @@ const PRIVILEGES = [
   },
 ];
 
-export function SduiScreen() {
+export function SduiScreen({ headerKind }: { headerKind: HeaderKind }) {
   return (
     <div className="sdui-screen" data-name="📱 SuperApp">
       <div className="sdui-screen__sheet" data-name="Sheet">
-        <div className="sdui-screen__navbar" data-name="Navbar" aria-hidden="true">
-          <div className="sdui-screen__grabber" />
-          <span className="sdui-screen__back">
-            <ChevronLeftLine24Icon />
-          </span>
-        </div>
-
+        <MiniAppHeader kind={headerKind} />
         <div className="sdui-screen__body" data-name="Body">
           <div className="sdui-screen__content">
             <div className="sdui-screen__plan">
               <div>
-                <h2>Базовый</h2>
+                <h2 data-sheet-title>Базовый</h2>
                 <p>У вас 6 привилегий</p>
                 <p>Бесплатно</p>
               </div>
