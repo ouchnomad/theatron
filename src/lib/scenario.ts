@@ -16,6 +16,11 @@ export type FooterSettings = z.infer<typeof footer>;
 
 // Only serializable scenario settings cross the device boundary.
 export const scenarioSchema = z.object({
+  tabbarTabCount: z.enum(["0","2","3","4"]), tabbarTrailingButton: z.boolean(),
+  tabbarDockOnScroll: z.boolean(), tabbarReplaceOnScroll: z.boolean(),
+  replaceScrollPrimaryLabel: z.string(), replaceScrollSecondaryLabel: z.string(),
+  replaceScrollLabelMode: z.enum(["fade","multiline"]),
+  chromePositions: z.record(z.enum(["ios","android"]), z.enum(["top","bottom"])),
   screenId: z.string(), theme, headerColor: z.string(), bodyColor: z.string().optional(),
   sheetModes: z.record(version, z.enum(["auto","fullsize","minimized"])),
   headers: z.record(z.string(), z.enum(["home","inner"])),

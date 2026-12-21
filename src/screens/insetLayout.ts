@@ -15,6 +15,8 @@ export type PreviewScenario = {
 export const HOST_SIDE_GAP = 20;
 export const FOOTER_TOP_GAP = 20;
 export const FOOTER_TABBAR_GAP = 8;
+/** Концепт 3: отступ низа футера от нижнего края экрана после ухода таббара */
+export const FOOTER_REPLACE_BOTTOM = 20;
 const HOST_EXTRA_INSET = 12;
 const LEGACY_MULTISTEP_INSET = 82;
 
