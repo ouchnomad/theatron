@@ -510,7 +510,8 @@ export function MobileScreen({
       className={["mobile-screen", "mobile-screen--figma"].join(" ")}
       data-dock={sandbox?.screenAttr === "dock" || undefined}
       data-replace={replaceOnScroll || undefined}
-      data-ellipsis={ellipsisHandoff || undefined}
+      data-ellipsis={ellipsisOnScroll || undefined}
+      data-ellipsis-handoff={ellipsisHandoff || undefined}
       data-ellipsis-away={ellipsisHandoff && collapseProgress > 0.55 ? "" : undefined}
       data-staged={stagedOnScroll || undefined}
       data-staged-handoff={stagedHandoff || undefined}
@@ -528,7 +529,10 @@ export function MobileScreen({
                 dockTune,
               ) as CSSProperties)
             : sandbox?.id === "ellipsis"
-              ? (tabBarEllipsisCssVars(ellipsisTune) as CSSProperties)
+              ? (tabBarEllipsisCssVars(
+                  { tabCount: tabbarTabCount, hasTrailing: tabbarTrailingButton },
+                  ellipsisTune,
+                ) as CSSProperties)
               : sandbox?.id === "staged"
                 ? (tabBarStagedCssVars(
                     { tabCount: tabbarTabCount, hasTrailing: tabbarTrailingButton },
@@ -611,6 +615,12 @@ export function MobileScreen({
             gradient={tabbarGradient}
             tabCount={tabbarTabCount}
             trailingButton={tabbarTrailingButton}
+            tune={ellipsisTune}
+            onCompactExpand={
+              ellipsisOnScroll && !footerVisible
+                ? () => expandCollapseRef.current?.()
+                : undefined
+            }
           />
         ) : sandbox?.id === "staged" ? (
           <StagedTabBar

@@ -30,7 +30,7 @@ export type ScrollCollapseOptions = {
   delayMs?: number;
   /** У низа страницы — вернуть expanded (progress → 0) */
   expandAtEnd?: boolean;
-  /** Ссылка на принудительное раскрытие (троеточие / кнопка «⋯») */
+  /** Ссылка на принудительное раскрытие (шеврон / компактный островок) */
   expandRef?: MutableRefObject<(() => void) | null>;
 };
 

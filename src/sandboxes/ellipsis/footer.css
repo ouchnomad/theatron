@@ -31,9 +31,9 @@
 }
 
 /*
- * Только Primary: кнопка ⋯ в потоке с шириной 0 при --p: 0, но gap: 4px
+ * Только Primary: кнопка-шеврон в потоке с шириной 0 при --p: 0, но gap: 4px
  * всё равно оставлял лишний отступ слева (8px vs 4px справа/сверху).
- * Как в dock-demo — зазор растёт вместе с появлением ⋯.
+ * Как в dock-demo — зазор растёт вместе с появлением шеврона.
  */
 .sticky-footer--ellipsis:not([data-ellipsis-pair])
   .sticky-footer__buttons-shell:has(.sticky-footer__more) {

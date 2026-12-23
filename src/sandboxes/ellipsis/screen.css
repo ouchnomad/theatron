@@ -4,7 +4,13 @@
 
 .mobile-screen[data-ellipsis] {
   --p: var(--tabbar-collapse, 0);
-  --ellipsis-drop: var(--p);
+  /*
+   * Разъезд и посадка футера начинаются ещё во время коллапса (~22%),
+   * чтобы этапы сливались в один непрерывный жест.
+   */
+  --ellipsis-exit: clamp(0, calc((var(--p) - 0.22) / 0.78), 1);
+  --ellipsis-handoff: var(--ellipsis-exit);
+  --ellipsis-drop: var(--ellipsis-handoff);
 }
 
 .mobile-screen[data-ellipsis] .mobile-screen__footer {
@@ -22,29 +28,28 @@
   overflow: visible;
 }
 
+/* Handoff: островок уезжает влево, футер садится на место таббара */
+.mobile-screen[data-ellipsis-handoff] {
+  overflow-x: clip;
+}
+
 /*
- * Не вешаем opacity на корень таббара: это ломает backdrop-filter стекла
- * на всём морфе (в т.ч. при обратном скролле). Scale — только на время морфа;
- * fade — на вкладки и FAB, underlay остаётся непрозрачным.
+ * Не ставим opacity на корень таббара: это ломает backdrop-filter стекла.
+ * Островок уезжает за край; клики отключаем уже «за кадром».
  */
-.mobile-screen[data-ellipsis] .superapp-tabbar--concept-ellipsis[data-shrink-morph] {
-  transform: scale(calc(1 - var(--p) * 0.32));
-  transform-origin: 50% 100%;
-  will-change: transform;
-}
-
-.mobile-screen[data-ellipsis] .superapp-tabbar--concept-ellipsis[data-shrink-morph] [role="tab"],
-.mobile-screen[data-ellipsis] .superapp-tabbar--concept-ellipsis[data-shrink-morph] .superapp-tabbar__fab {
-  opacity: max(0, 1 - var(--p) * 2.5);
-}
-
-.mobile-screen[data-ellipsis][data-ellipsis-away] .superapp-tabbar--concept-ellipsis {
+.mobile-screen[data-ellipsis-away] .superapp-tabbar--concept-ellipsis {
   pointer-events: none;
   visibility: hidden;
 }
 
-/* Футер садится на место таббара */
-.mobile-screen[data-ellipsis] .mobile-screen__footer {
+.mobile-screen[data-ellipsis-handoff] .superapp-tabbar--concept-ellipsis [role="tablist"],
+.mobile-screen[data-ellipsis-handoff] .superapp-tabbar--concept-ellipsis .superapp-tabbar__fab {
+  transform: translateX(
+    calc(-1 * (var(--dock-row-h, 48px) + var(--ellipsis-exit-extra, 96px)) * var(--ellipsis-exit))
+  );
+}
+
+.mobile-screen[data-ellipsis-handoff] .mobile-screen__footer {
   bottom: calc(
     var(--footer-bottom, 0px) * (1 - var(--ellipsis-drop)) +
       (
@@ -54,6 +59,6 @@
   will-change: bottom;
 }
 
-.mobile-screen[data-ellipsis] .mobile-screen__tabbar[hidden] {
+.mobile-screen[data-ellipsis-handoff] .mobile-screen__tabbar[hidden] {
   display: none !important;
 }

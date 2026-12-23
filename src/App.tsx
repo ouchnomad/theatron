@@ -1047,7 +1047,7 @@ export function App() {
               </button>
             </AnimationConcept>
             <AnimationConcept
-              title="Вариант 4. Многоточие"
+              title="Вариант 4. Многоточие+"
               enabled={tabbarEllipsisOnScroll}
               onEnabledChange={(next) => {
                 setTabbarEllipsisOnScroll(next);
@@ -1080,6 +1080,33 @@ export function App() {
                 onChange={(expandMs) => updateEllipsisTune({ expandMs })}
               />
               <RangeControl
+                label="Компактный таб"
+                value={ellipsisTune.compactTab}
+                min={36}
+                max={62}
+                unit="px"
+                disabled={!tabbarEllipsisActive}
+                onChange={(compactTab) => updateEllipsisTune({ compactTab })}
+              />
+              <RangeControl
+                label="Зазор в доке"
+                value={ellipsisTune.gap}
+                min={0}
+                max={20}
+                unit="px"
+                disabled={!tabbarEllipsisActive}
+                onChange={(gap) => updateEllipsisTune({ gap })}
+              />
+              <RangeControl
+                label="Запас уезда островка"
+                value={ellipsisTune.exitExtra}
+                min={24}
+                max={160}
+                unit="px"
+                disabled={!tabbarEllipsisActive}
+                onChange={(exitExtra) => updateEllipsisTune({ exitExtra })}
+              />
+              <RangeControl
                 label="Высота кнопок"
                 value={ellipsisTune.buttonCompactHeight}
                 min={36}
@@ -1089,7 +1116,7 @@ export function App() {
                 onChange={(buttonCompactHeight) => updateEllipsisTune({ buttonCompactHeight })}
               />
               <RangeControl
-                label="Размер троеточия"
+                label="Размер шеврона"
                 value={ellipsisTune.moreSize}
                 min={40}
                 max={64}

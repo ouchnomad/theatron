@@ -1,4 +1,174 @@
-/* Вариант 4: таббар уходит целиком (fade+scale в screen.css), без морфа островка */
+/*
+ * Вариант 4. Многоточие+: док-коллапс по --ellipsis-collapse.
+ * Трейл не остаётся справа — сжимается и вливается в левый островок.
+ * Компакт: активный таб — круг без заливки-пилюли.
+ */
 .superapp-tabbar--concept-ellipsis {
+  max-width: 100%;
+  overflow-x: clip;
+  --p: var(--tabbar-collapse, 0);
+  /* Коллапс чуть опережает, чтобы к handoff островок уже был компактным */
+  --ellipsis-collapse: min(1, calc(var(--p) * 1.35));
+  --dock-row-h: 48px;
+  --dock-tab-h-expanded: 54px;
+  --dock-compact-tab: 48px;
+  --dock-expanded-tab: 96px;
+  --dock-gap: 8px;
+  --dock-fab-expanded: 62px;
+  --dock-icon-inset-compact: 12px;
+  --dock-list-pad: calc(4px * (1 - var(--ellipsis-collapse)));
+  /* FAB → 0: вливается в островок, не остаётся кругом справа */
+  --dock-fab-size: calc(var(--dock-fab-expanded) * (1 - var(--ellipsis-collapse)));
+  --dock-fab-opacity: calc(1 - var(--ellipsis-collapse));
+  --dock-gap-live: calc(var(--dock-gap) * (1 - var(--ellipsis-collapse)));
+  /* 40px → круг (половина компактного таба) */
+  --dock-island-radius: calc(
+    40px * (1 - var(--ellipsis-collapse)) +
+      (var(--dock-compact-tab) * 0.5) * var(--ellipsis-collapse)
+  );
+  --tab-bar-island-border-radius: var(--dock-island-radius);
+  --dock-tab-h: calc(
+    var(--dock-tab-h-expanded) * (1 - var(--ellipsis-collapse)) +
+      var(--dock-compact-tab) * var(--ellipsis-collapse)
+  );
+  --dock-tab-size: calc(
+    var(--dock-expanded-tab) * (1 - var(--ellipsis-collapse)) +
+      var(--dock-compact-tab) * var(--ellipsis-collapse)
+  );
+  --dock-inactive-w: calc(var(--dock-expanded-tab) * (1 - var(--ellipsis-collapse)));
+  --dock-tab-grow: calc(1 - var(--ellipsis-collapse));
+  --dock-label-opacity: calc(1 - var(--ellipsis-collapse));
+  --dock-label-h: calc(12px * (1 - var(--ellipsis-collapse)));
+  --dock-label-mb: calc(8px * (1 - var(--ellipsis-collapse)));
+  --dock-label-mx: calc(12px * (1 - var(--ellipsis-collapse)));
+  --dock-tab-gap: calc(-12px * (1 - var(--ellipsis-collapse)));
+  --dock-icon-mt: calc(
+    8px * (1 - var(--ellipsis-collapse)) + var(--dock-icon-inset-compact) * var(--ellipsis-collapse)
+  );
+  --dock-icon-mb: calc(
+    2px * (1 - var(--ellipsis-collapse)) + var(--dock-icon-inset-compact) * var(--ellipsis-collapse)
+  );
+  --dock-icon-mx: calc(
+    12px * (1 - var(--ellipsis-collapse)) + var(--dock-icon-inset-compact) * var(--ellipsis-collapse)
+  );
+}
+
+.superapp-tabbar--concept-ellipsis .superapp-tabbar__root {
+  align-items: flex-end;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: calc(var(--dock-row-h) * var(--ellipsis-collapse));
+  /* Зазор таббар↔FAB схлопывается — трейл подъезжает к островку */
+  gap: var(--dock-gap-live);
+}
+
+.superapp-tabbar--concept-ellipsis [role="tablist"] {
+  flex-grow: var(--dock-tab-grow);
+  flex-shrink: 1;
+  flex-basis: auto;
+  width: auto;
+  max-width: calc(100% - (var(--dock-fab-size) + var(--dock-gap-live)));
+  min-width: min(var(--dock-compact-tab), 100%);
+  height: calc(var(--dock-tab-h) + var(--dock-list-pad) * 2);
+  max-height: calc(var(--dock-tab-h) + var(--dock-list-pad) * 2);
+  padding: var(--dock-list-pad) !important;
+  box-sizing: border-box;
   overflow: visible;
+  border-radius: var(--dock-island-radius);
+}
+
+.superapp-tabbar--concept-ellipsis [role="tablist"] [class*="underlay"] {
+  padding: var(--dock-list-pad) !important;
+  box-sizing: border-box;
+  border-radius: var(--dock-island-radius);
+}
+
+.superapp-tabbar--concept-ellipsis [role="tab"] {
+  box-sizing: border-box;
+  height: var(--dock-tab-h);
+  min-height: var(--dock-tab-h);
+  overflow: hidden;
+  border-radius: var(--dock-island-radius);
+}
+
+.superapp-tabbar--concept-ellipsis [role="tab"]:not(:first-child) {
+  margin-left: var(--dock-tab-gap) !important;
+}
+
+.superapp-tabbar--concept-ellipsis[data-dock-sized] [role="tab"][aria-selected="true"] {
+  flex-grow: var(--dock-tab-grow);
+  flex-shrink: 0;
+  flex-basis: var(--dock-tab-size);
+  width: var(--dock-tab-size);
+  max-width: var(--dock-tab-size);
+  min-width: var(--dock-tab-size);
+  justify-content: center;
+}
+
+.superapp-tabbar--concept-ellipsis[data-dock-sized] [role="tab"]:not([aria-selected="true"]) {
+  flex-grow: var(--dock-tab-grow);
+  flex-shrink: 1;
+  flex-basis: var(--dock-inactive-w);
+  width: var(--dock-inactive-w);
+  max-width: var(--dock-inactive-w);
+  min-width: 0;
+  opacity: var(--dock-label-opacity);
+}
+
+.superapp-tabbar--concept-ellipsis [class*="tab-bar-island__frame"] {
+  min-width: var(--dock-tab-size);
+  width: var(--dock-tab-size);
+  height: var(--dock-tab-h);
+  max-height: var(--dock-tab-h);
+  border-radius: var(--dock-island-radius);
+}
+
+/* В компакте пилюля-заливка уходит — активный таб только иконкой */
+.superapp-tabbar--concept-ellipsis [class*="tracker"] {
+  border-radius: var(--dock-island-radius);
+  opacity: clamp(0, calc((1 - var(--ellipsis-collapse)) / 0.12), 1);
+}
+
+.superapp-tabbar--concept-ellipsis [class*="tab-bar-island__icon"] {
+  margin-top: var(--dock-icon-mt) !important;
+  margin-bottom: var(--dock-icon-mb) !important;
+  margin-left: var(--dock-icon-mx) !important;
+  margin-right: var(--dock-icon-mx) !important;
+}
+
+.superapp-tabbar--concept-ellipsis [class*="tab-bar-island__label"] {
+  opacity: var(--dock-label-opacity);
+  max-height: var(--dock-label-h);
+  margin-top: 0 !important;
+  margin-bottom: var(--dock-label-mb) !important;
+  margin-left: var(--dock-label-mx) !important;
+  margin-right: var(--dock-label-mx) !important;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/*
+ * Без margin-left: auto — tablist с flex-grow толкает FAB вправо в развёрнутом виде,
+ * а при коллапсе FAB подъезжает к островку и схлопывается в него.
+ */
+.superapp-tabbar--concept-ellipsis .superapp-tabbar__fab {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  flex-shrink: 0;
+  width: var(--dock-fab-size);
+  height: var(--dock-fab-size);
+  min-width: var(--dock-fab-size);
+  min-height: var(--dock-fab-size);
+  max-width: var(--dock-fab-size);
+  opacity: var(--dock-fab-opacity);
+  overflow: hidden;
+}
+
+.superapp-tabbar--concept-ellipsis[data-shrink-morph] .superapp-tabbar__fab {
+  pointer-events: none;
+}
+
+/* Компакт без футера: тап по островку разворачивает */
+.superapp-tabbar--concept-ellipsis[data-compact-tap][data-shrink-morph] {
+  cursor: pointer;
 }
