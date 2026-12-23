@@ -1,0 +1,68 @@
+.mobile-screen--figma[data-staged] {
+  overflow: visible;
+}
+
+.mobile-screen[data-staged] {
+  --p: var(--tabbar-collapse, 0);
+  /*
+   * Разъезд и посадка футера начинаются ещё во время коллапса (~22%),
+   * чтобы этапы сливались в один непрерывный жест.
+   */
+  --staged-exit: clamp(0, calc((var(--p) - 0.22) / 0.78), 1);
+  --staged-handoff: var(--staged-exit);
+}
+
+.mobile-screen[data-staged] .mobile-screen__footer {
+  z-index: 41;
+  overflow: visible;
+}
+
+.mobile-screen[data-staged] .sticky-footer {
+  position: relative;
+  z-index: 2;
+}
+
+.mobile-screen[data-staged] .mobile-screen__tabbar,
+.mobile-screen[data-staged] .superapp-tabbar {
+  overflow: visible;
+}
+
+/* Handoff: куски уезжают за край, футер садится на место таббара */
+.mobile-screen[data-staged-handoff] {
+  overflow-x: clip;
+}
+
+/*
+ * Не ставим opacity на корень таббара: это ломает backdrop-filter стекла.
+ * Куски просто уезжают за край; клики отключаем уже «за кадром».
+ */
+.mobile-screen[data-staged-away] .superapp-tabbar--concept-staged {
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.mobile-screen[data-staged-handoff] .superapp-tabbar--concept-staged [role="tablist"] {
+  transform: translateX(
+    calc(-1 * (var(--dock-row-h, 62px) + var(--staged-exit-extra, 96px)) * var(--staged-exit))
+  );
+}
+
+.mobile-screen[data-staged-handoff] .superapp-tabbar--concept-staged .superapp-tabbar__fab {
+  transform: translateX(
+    calc((var(--dock-row-h, 62px) + var(--staged-exit-extra, 96px)) * var(--staged-exit))
+  );
+}
+
+.mobile-screen[data-staged-handoff] .mobile-screen__footer {
+  bottom: calc(
+    var(--footer-bottom, 0px) * (1 - var(--staged-handoff)) +
+      (
+        var(--tabbar-bottom, 0px) + var(--tabbar-base-padding-bottom, 20px)
+      ) * var(--staged-handoff)
+  );
+  will-change: bottom;
+}
+
+.mobile-screen[data-staged-handoff] .mobile-screen__tabbar[hidden] {
+  display: none !important;
+}

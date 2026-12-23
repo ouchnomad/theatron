@@ -1,0 +1,139 @@
+.sticky-footer--replace {
+  --footer-island-radius: 32px;
+}
+
+.sticky-footer--replace .sticky-footer__island[data-background="glass"] {
+  --tab-bar-island-border-radius: var(--footer-island-radius);
+  border-radius: var(--footer-island-radius);
+}
+
+.sticky-footer--replace .sticky-footer__island {
+  overflow: visible;
+}
+
+.sticky-footer--replace .sticky-footer__glass {
+  border-radius: var(--footer-island-radius);
+}
+
+.sticky-footer--replace .sticky-footer__buttons-shell {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: stretch;
+  gap: 4px;
+  min-width: 0;
+  width: 100%;
+}
+
+.sticky-footer--replace .sticky-footer__buttons {
+  gap: 0;
+}
+
+/* Концепт 3: кнопки 56px → 48px при замене таббара */
+.sticky-footer--replace {
+  --p: var(--footer-collapse, 0);
+  box-sizing: border-box;
+  padding: var(--footer-top-gap) 12px 0;
+}
+
+.sticky-footer--replace .sticky-footer__island {
+  padding: 4px;
+}
+
+.sticky-footer--replace .sticky-footer__buttons-shell {
+  overflow: visible;
+}
+
+.sticky-footer--replace .sticky-footer__primary,
+.sticky-footer--replace .sticky-footer__secondary {
+  min-width: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: 4px 24px;
+  min-height: calc(
+    var(--replace-btn-h-expanded, 56px) * (1 - var(--p)) +
+      var(--replace-btn-h-compact, 48px) * var(--p)
+  );
+  max-height: calc(var(--replace-btn-h-compact, 48px) + 1000px * (1 - var(--p)));
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.sticky-footer--replace .sticky-footer__btn-label {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.sticky-footer--replace .sticky-footer__btn-label[data-fade] {
+  --marquee-edge-fade: 18px;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--marquee-edge-fade),
+    #000 calc(100% - var(--marquee-edge-fade)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--marquee-edge-fade),
+    #000 calc(100% - var(--marquee-edge-fade)),
+    transparent
+  );
+}
+
+.sticky-footer--replace .sticky-footer__btn-label-track {
+  display: inline-flex;
+  justify-content: center;
+  width: 100%;
+  white-space: nowrap;
+}
+
+.sticky-footer--replace .sticky-footer__btn-label-track[data-marquee] {
+  justify-content: flex-start;
+  width: max-content;
+  gap: var(--marquee-gap, 32px);
+  animation: sticky-footer-btn-marquee var(--marquee-duration, 8s) linear infinite;
+}
+
+.sticky-footer--replace .sticky-footer__btn-label-chunk {
+  flex-shrink: 0;
+}
+
+.sticky-footer--replace .sticky-footer__btn-label--multiline {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  white-space: normal;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.sticky-footer--replace[data-replace-label-mode="multiline"] .sticky-footer__primary,
+.sticky-footer--replace[data-replace-label-mode="multiline"] .sticky-footer__secondary {
+  align-items: center;
+}
+
+@keyframes sticky-footer-btn-marquee {
+  0% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(calc(-1 * (var(--marquee-shift, 0px) + var(--marquee-gap, 32px))));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sticky-footer--replace .sticky-footer__btn-label-track[data-marquee] {
+    animation: none;
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

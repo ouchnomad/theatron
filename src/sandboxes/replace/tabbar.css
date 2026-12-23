@@ -1,0 +1,4 @@
+/* Концепт 3: таббар уезжает целиком (.mobile-screen__tabbar), без морфа островка */
+.superapp-tabbar--concept-replace {
+  overflow: visible;
+}

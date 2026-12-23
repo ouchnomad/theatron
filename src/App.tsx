@@ -6,7 +6,7 @@ import { Checkbox } from "@alfalab/core-components-checkbox";
 import { Tag } from "@alfalab/core-components-tag";
 import { NumericControl, px } from "./components/NumericControl";
 import { InsetLegend, type InsetMetrics } from "./components/InsetLegend";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { MobileFrame } from "./components/MobileFrame";
 import { DEFAULT_SUBTITLE, type ReplaceFooterButtonLabelMode, type StickyFooterBackground, type StickyFooterPart } from "./components/StickyFooter";
 import { DummyScreen } from "./screens/DummyScreen";
@@ -14,6 +14,20 @@ import { MobileScreen } from "./screens/MobileScreen";
 import { SduiScreen } from "./screens/SduiScreen";
 import { Dashboard } from "./screens/Dashboard";
 import { BankScreen, CarScreen, ConfirmationScreen, InternationalScreen, PolicyScreen } from "./screens/ExampleScreens";
+import {
+  DEFAULT_DOCK_TUNE,
+  type TabBarDockTune,
+} from "./sandboxes/dock/params";
+import {
+  DEFAULT_REPLACE_TUNE,
+  REPLACE_BTN_H_COMPACT,
+  type TabBarReplaceTune,
+} from "./sandboxes/replace/params";
+import {
+  DEFAULT_STAGED_TUNE,
+  STAGED_BTN_H_COMPACT,
+  type TabBarStagedTune,
+} from "./sandboxes/staged/params";
 import {
   FOOTER_TABBAR_GAP,
   FOOTER_TOP_GAP,
@@ -118,7 +132,7 @@ const VISIBILITY_OPTIONS = [
   { id: "show", label: "Показать" },
   { id: "hide", label: "Скрыть" },
 ] as const;
-const REPLACE_FOOTER_LABEL_MODES: readonly {
+const FOOTER_BUTTON_LABEL_MODES: readonly {
   id: ReplaceFooterButtonLabelMode;
   label: string;
 }[] = [
@@ -152,10 +166,10 @@ const defaults: Scenario = {
   tabbarGradient: true,
   tabbarShrinkOnScroll: false,
   tabbarTabCount: "4", tabbarTrailingButton: true,
-  tabbarDockOnScroll: false, tabbarReplaceOnScroll: false,
-  replaceScrollPrimaryLabel: "Оплатить 12 990 ₽ за год",
-  replaceScrollSecondaryLabel: "Изменить способ оплаты",
-  replaceScrollLabelMode: "fade",
+  tabbarDockOnScroll: false, tabbarReplaceOnScroll: false, tabbarStagedOnScroll: false,
+  scrollCollapseDelayMs: 0,
+  scrollExpandAtEnd: false,
+  footerButtonLabelMode: "fade",
   chromePositions: { ios: "top", android: "bottom" },
   homeIndicatorVisible: true,
   androidHomeHeightInput: "23",
@@ -230,13 +244,38 @@ export function App() {
   const [tabbarTrailingButton, setTabbarTrailingButton] = field("tabbarTrailingButton");
   const [tabbarDockOnScroll, setTabbarDockOnScroll] = field("tabbarDockOnScroll");
   const [tabbarReplaceOnScroll, setTabbarReplaceOnScroll] = field("tabbarReplaceOnScroll");
-  const [replaceScrollPrimaryLabel, setReplaceScrollPrimaryLabel] = field("replaceScrollPrimaryLabel");
-  const [replaceScrollSecondaryLabel, setReplaceScrollSecondaryLabel] = field("replaceScrollSecondaryLabel");
-  const [replaceScrollLabelMode, setReplaceScrollLabelMode] = field("replaceScrollLabelMode");
+  const [tabbarStagedOnScroll, setTabbarStagedOnScroll] = field("tabbarStagedOnScroll");
+  const [scrollCollapseDelayMs, setScrollCollapseDelayMs] = field("scrollCollapseDelayMs");
+  const [scrollExpandAtEnd, setScrollExpandAtEnd] = field("scrollExpandAtEnd");
+  const [footerButtonLabelMode, setFooterButtonLabelMode] = field("footerButtonLabelMode");
   const [chromePositions, setChromePositions] = field("chromePositions");
   const tabbarTabCountOptions = tabbarTrailingButton
     ? TABBAR_TAB_COUNTS
     : TABBAR_TAB_COUNTS.filter((option) => option.id !== "0");
+  const [dockTune, setDockTune] = useState<TabBarDockTune>(DEFAULT_DOCK_TUNE);
+  const dockLiveProgressRef = useRef(0);
+  const updateDockTune = (patch: Partial<TabBarDockTune>) => {
+    setDockTune((current) => ({ ...current, ...patch }));
+  };
+  const rememberDockProgress = useCallback((progress: number) => {
+    dockLiveProgressRef.current = progress;
+  }, []);
+  const [replaceTune, setReplaceTune] = useState<TabBarReplaceTune>(DEFAULT_REPLACE_TUNE);
+  const replaceLiveProgressRef = useRef(0);
+  const updateReplaceTune = (patch: Partial<TabBarReplaceTune>) => {
+    setReplaceTune((current) => ({ ...current, ...patch }));
+  };
+  const rememberReplaceProgress = useCallback((progress: number) => {
+    replaceLiveProgressRef.current = progress;
+  }, []);
+  const [stagedTune, setStagedTune] = useState<TabBarStagedTune>(DEFAULT_STAGED_TUNE);
+  const stagedLiveProgressRef = useRef(0);
+  const updateStagedTune = (patch: Partial<TabBarStagedTune>) => {
+    setStagedTune((current) => ({ ...current, ...patch }));
+  };
+  const rememberStagedProgress = useCallback((progress: number) => {
+    stagedLiveProgressRef.current = progress;
+  }, []);
   const gapKey = gapKeyFor(buildVersion);
   const scenario = useMemo<PreviewScenario>(() => ({
     version: buildVersion,
@@ -247,13 +286,19 @@ export function App() {
     addSafeAreaInsets,
   }), [buildVersion, platformSystem, platformMode, technology, useBottomSafeArea, addSafeAreaInsets]);
   const future = buildVersion === "to-be";
+  const tabbarShrinkActive = future && tabbarShrinkOnScroll;
+  const tabbarDockActive = future && tabbarDockOnScroll;
   const tabbarReplaceActive = future && tabbarReplaceOnScroll;
+  const tabbarStagedActive = future && tabbarStagedOnScroll;
+  const scrollConceptActive =
+    tabbarShrinkActive || tabbarDockActive || tabbarReplaceActive || tabbarStagedActive;
 
   useEffect(() => {
     if (future) return;
     setTabbarShrinkOnScroll(false);
     setTabbarDockOnScroll(false);
     setTabbarReplaceOnScroll(false);
+    setTabbarStagedOnScroll(false);
   }, [future]);
   useEffect(() => {
     if (tabbarTrailingButton || tabbarTabCount !== "0") return;
@@ -478,10 +523,7 @@ export function App() {
         </section>
 
         <section className="workspace__controls" aria-labelledby="footer-title">
-          <div className="workspace__concept-head workspace__concept-head--section">
-            <h2 className="workspace__controls-label" id="footer-title">Футер</h2>
-            {future && <span className="workspace__concept-badge">Эксперимент</span>}
-          </div>
+          <h2 className="workspace__controls-label" id="footer-title">Футер</h2>
           <SegmentedControl
             label="Видимость футера"
             name="footer-visibility"
@@ -522,6 +564,17 @@ export function App() {
                     </div>
                   );
                 })}
+                {(footerContent.includes("primary") || footerContent.includes("secondary")) && (
+                  <div className="workspace__footer-options">
+                    <SegmentedControl
+                      label="Длинный текст в кнопках"
+                      name="footer-button-label-mode"
+                      options={FOOTER_BUTTON_LABEL_MODES}
+                      value={footerButtonLabelMode}
+                      onChange={setFooterButtonLabelMode}
+                    />
+                  </div>
+                )}
               </fieldset>
 
               <div className="workspace__footer-background">
@@ -605,103 +658,336 @@ export function App() {
                 onLabel="Трейл-кнопка"
                 offLabel="Трейл-кнопка скрыта"
               />
-              {future && (
-                <div className="workspace__concept">
-                  <div className="workspace__concept-head">
-                    <p className="workspace__concept-title">Сжатие при скролле</p>
-                    <span className="workspace__concept-badge">Эксперимент</span>
-                  </div>
-                  <p className="workspace__concept-desc">
-                    Как в iOS: скролл вниз — таб 44×36 с пилюлей, трейл 36, отступы 20px.
-                    До скролла — как в Storybook DS. Тайминг зависит от числа табов.
-                  </p>
-                  <Toggle
-                    checked={tabbarShrinkOnScroll}
-                    onChange={(next) => {
-                      setTabbarShrinkOnScroll(next);
-                      if (next) {
-                        setTabbarDockOnScroll(false);
-                        setTabbarReplaceOnScroll(false);
-                      }
-                    }}
-                    onLabel="Включён"
-                    offLabel="Выключен"
-                  />
-                </div>
-              )}
-              {future && (
-                <div className="workspace__concept">
-                  <div className="workspace__concept-head">
-                    <p className="workspace__concept-title">Сжатие при скролле 2</p>
-                    <span className="workspace__concept-badge">Эксперимент</span>
-                  </div>
-                  <p className="workspace__concept-desc">
-                    Скролл вниз — табы схлопываются к активному слева, трейл справа,
-                    кнопки футера встают в промежуток, подписи и экшены — отдельным
-                    островком сверху.
-                  </p>
-                  <Toggle
-                    checked={tabbarDockOnScroll}
-                    onChange={(next) => {
-                      setTabbarDockOnScroll(next);
-                      if (next) {
-                        setTabbarShrinkOnScroll(false);
-                        setTabbarReplaceOnScroll(false);
-                      }
-                    }}
-                    onLabel="Включён"
-                    offLabel="Выключен"
-                  />
-                </div>
-              )}
-              {future && (
-                <div className="workspace__concept">
-                  <div className="workspace__concept-head">
-                    <p className="workspace__concept-title">Сжатие при скролле 3</p>
-                    <span className="workspace__concept-badge">Эксперимент</span>
-                  </div>
-                  <p className="workspace__concept-desc">
-                    Скролл вниз — таббар уезжает вниз, футер занимает его место, кнопки
-                    primary и secondary сжимаются до 48px.
-                  </p>
-                  <Toggle
-                    checked={tabbarReplaceOnScroll}
-                    onChange={(next) => {
-                      setTabbarReplaceOnScroll(next);
-                      if (next) {
-                        setTabbarShrinkOnScroll(false);
-                        setTabbarDockOnScroll(false);
-                      }
-                    }}
-                    onLabel="Включён"
-                    offLabel="Выключен"
-                  />
-                  <div className="workspace__concept-fields">
-                    <TextControl
-                      label="Primary"
-                      value={replaceScrollPrimaryLabel}
-                      onChange={setReplaceScrollPrimaryLabel}
-                      disabled={!tabbarReplaceActive}
-                    />
-                    <TextControl
-                      label="Secondary"
-                      value={replaceScrollSecondaryLabel}
-                      onChange={setReplaceScrollSecondaryLabel}
-                      disabled={!tabbarReplaceActive}
-                    />
-                    <SegmentedControl
-                      label="Длинный текст в кнопках"
-                      name="replace-footer-label-mode"
-                      options={REPLACE_FOOTER_LABEL_MODES}
-                      value={replaceScrollLabelMode}
-                      onChange={setReplaceScrollLabelMode}
-                    />
-                  </div>
-                </div>
-              )}
             </>
           )}
         </section>
+
+        {future && (
+          <section className="workspace__controls" aria-labelledby="scroll-params-title">
+            <h2 className="workspace__controls-label" id="scroll-params-title">Параметры</h2>
+            <div className="workspace__concept-fields">
+              <RangeControl
+                label="Задержка запуска"
+                value={scrollCollapseDelayMs}
+                min={0}
+                max={1000}
+                step={50}
+                unit="мс"
+                disabled={!scrollConceptActive}
+                onChange={setScrollCollapseDelayMs}
+              />
+              <Toggle
+                checked={scrollExpandAtEnd}
+                disabled={!scrollConceptActive}
+                onChange={setScrollExpandAtEnd}
+                onLabel="Раскрытие в конце страницы"
+                offLabel="Раскрытие в конце страницы выкл."
+              />
+            </div>
+          </section>
+        )}
+
+        {future && (
+          <section className="workspace__controls" aria-labelledby="animation-concepts-title">
+            <h2 className="workspace__controls-label" id="animation-concepts-title">
+              Концепты анимаций
+            </h2>
+            <AnimationConcept
+              title="Вариант 1. Компактный таббар"
+              enabled={tabbarShrinkOnScroll}
+              onEnabledChange={(next) => {
+                setTabbarShrinkOnScroll(next);
+                if (next) {
+                  setTabbarDockOnScroll(false);
+                  setTabbarReplaceOnScroll(false);
+                  setTabbarStagedOnScroll(false);
+                }
+              }}
+            />
+            <AnimationConcept
+              title="Вариант 2. iOS стиль"
+              enabled={tabbarDockOnScroll}
+              onEnabledChange={(next) => {
+                setTabbarDockOnScroll(next);
+                if (next) {
+                  setTabbarShrinkOnScroll(false);
+                  setTabbarReplaceOnScroll(false);
+                  setTabbarStagedOnScroll(false);
+                }
+              }}
+            >
+              <RangeControl
+                label="Длительность сжатия"
+                value={dockTune.collapseMs}
+                min={200}
+                max={1600}
+                step={20}
+                unit="мс"
+                disabled={!tabbarDockActive}
+                onChange={(collapseMs) => updateDockTune({ collapseMs })}
+              />
+              <RangeControl
+                label="Длительность раскрытия"
+                value={dockTune.expandMs}
+                min={200}
+                max={1600}
+                step={20}
+                unit="мс"
+                disabled={!tabbarDockActive}
+                onChange={(expandMs) => updateDockTune({ expandMs })}
+              />
+              <RangeControl
+                label="Компактный таб"
+                value={dockTune.compactTab}
+                min={36}
+                max={62}
+                unit="px"
+                disabled={!tabbarDockActive}
+                onChange={(compactTab) => updateDockTune({ compactTab })}
+              />
+              <RangeControl
+                label="Зазор в доке"
+                value={dockTune.gap}
+                min={0}
+                max={20}
+                unit="px"
+                disabled={!tabbarDockActive}
+                onChange={(gap) => updateDockTune({ gap })}
+              />
+              <RangeControl
+                label="Высота кнопок"
+                value={dockTune.buttonCompactHeight}
+                min={36}
+                max={62}
+                unit="px"
+                disabled={!tabbarDockActive}
+                onChange={(buttonCompactHeight) => updateDockTune({ buttonCompactHeight })}
+              />
+              <Toggle
+                checked={dockTune.progressLocked}
+                disabled={!tabbarDockActive}
+                onChange={(progressLocked) => updateDockTune({
+                  progressLocked,
+                  progress: progressLocked
+                    ? dockLiveProgressRef.current
+                    : dockTune.progress,
+                })}
+                onLabel="Кадр зафиксирован"
+                offLabel="Зафиксировать кадр"
+              />
+              {dockTune.progressLocked && (
+                <RangeControl
+                  label="Прогресс"
+                  value={Math.round(dockTune.progress * 100)}
+                  min={0}
+                  max={100}
+                  unit="%"
+                  disabled={!tabbarDockActive}
+                  onChange={(progress) => updateDockTune({ progress: progress / 100 })}
+                />
+              )}
+              <button
+                type="button"
+                className="workspace__concept-reset"
+                disabled={!tabbarDockActive}
+                onClick={() => setDockTune(DEFAULT_DOCK_TUNE)}
+              >
+                Сбросить анимацию
+              </button>
+            </AnimationConcept>
+            <AnimationConcept
+              title="Вариант 3. Скрытие таббара"
+              enabled={tabbarReplaceOnScroll}
+              onEnabledChange={(next) => {
+                setTabbarReplaceOnScroll(next);
+                if (next) {
+                  setTabbarShrinkOnScroll(false);
+                  setTabbarDockOnScroll(false);
+                  setTabbarStagedOnScroll(false);
+                }
+              }}
+            >
+              <RangeControl
+                label="Длительность сжатия"
+                value={replaceTune.collapseMs}
+                min={200}
+                max={1600}
+                step={20}
+                unit="мс"
+                disabled={!tabbarReplaceActive}
+                onChange={(collapseMs) => updateReplaceTune({ collapseMs })}
+              />
+              <RangeControl
+                label="Длительность раскрытия"
+                value={replaceTune.expandMs}
+                min={200}
+                max={1600}
+                step={20}
+                unit="мс"
+                disabled={!tabbarReplaceActive}
+                onChange={(expandMs) => updateReplaceTune({ expandMs })}
+              />
+              <RangeControl
+                label="Сжатие таббара"
+                value={replaceTune.tabbarScale}
+                min={0}
+                max={80}
+                unit="%"
+                disabled={!tabbarReplaceActive}
+                onChange={(tabbarScale) => updateReplaceTune({ tabbarScale })}
+              />
+              <RangeControl
+                label="Запас уезда таббара"
+                value={replaceTune.hideExtra}
+                min={0}
+                max={80}
+                unit="px"
+                disabled={!tabbarReplaceActive}
+                onChange={(hideExtra) => updateReplaceTune({ hideExtra })}
+              />
+              <RangeControl
+                label="Высота кнопок"
+                value={replaceTune.buttonCompactHeight}
+                min={36}
+                max={REPLACE_BTN_H_COMPACT + 8}
+                unit="px"
+                disabled={!tabbarReplaceActive}
+                onChange={(buttonCompactHeight) => updateReplaceTune({ buttonCompactHeight })}
+              />
+              <Toggle
+                checked={replaceTune.progressLocked}
+                disabled={!tabbarReplaceActive}
+                onChange={(progressLocked) => updateReplaceTune({
+                  progressLocked,
+                  progress: progressLocked
+                    ? replaceLiveProgressRef.current
+                    : replaceTune.progress,
+                })}
+                onLabel="Кадр зафиксирован"
+                offLabel="Зафиксировать кадр"
+              />
+              {replaceTune.progressLocked && (
+                <RangeControl
+                  label="Прогресс"
+                  value={Math.round(replaceTune.progress * 100)}
+                  min={0}
+                  max={100}
+                  unit="%"
+                  disabled={!tabbarReplaceActive}
+                  onChange={(progress) => updateReplaceTune({ progress: progress / 100 })}
+                />
+              )}
+              <button
+                type="button"
+                className="workspace__concept-reset"
+                disabled={!tabbarReplaceActive}
+                onClick={() => setReplaceTune(DEFAULT_REPLACE_TUNE)}
+              >
+                Сбросить анимацию
+              </button>
+            </AnimationConcept>
+            <AnimationConcept
+              title="Вариант 5. Поэтапный"
+              enabled={tabbarStagedOnScroll}
+              onEnabledChange={(next) => {
+                setTabbarStagedOnScroll(next);
+                if (next) {
+                  setTabbarShrinkOnScroll(false);
+                  setTabbarDockOnScroll(false);
+                  setTabbarReplaceOnScroll(false);
+                }
+              }}
+            >
+              <RangeControl
+                label="Длительность сжатия"
+                value={stagedTune.collapseMs}
+                min={200}
+                max={1600}
+                step={20}
+                unit="мс"
+                disabled={!tabbarStagedActive}
+                onChange={(collapseMs) => updateStagedTune({ collapseMs })}
+              />
+              <RangeControl
+                label="Длительность раскрытия"
+                value={stagedTune.expandMs}
+                min={200}
+                max={1600}
+                step={20}
+                unit="мс"
+                disabled={!tabbarStagedActive}
+                onChange={(expandMs) => updateStagedTune({ expandMs })}
+              />
+              <RangeControl
+                label="Компактный таб"
+                value={stagedTune.compactTab}
+                min={36}
+                max={62}
+                unit="px"
+                disabled={!tabbarStagedActive}
+                onChange={(compactTab) => updateStagedTune({ compactTab })}
+              />
+              <RangeControl
+                label="Зазор в доке"
+                value={stagedTune.gap}
+                min={0}
+                max={20}
+                unit="px"
+                disabled={!tabbarStagedActive}
+                onChange={(gap) => updateStagedTune({ gap })}
+              />
+              <RangeControl
+                label="Запас уезда кусков"
+                value={stagedTune.exitExtra}
+                min={24}
+                max={160}
+                unit="px"
+                disabled={!tabbarStagedActive}
+                onChange={(exitExtra) => updateStagedTune({ exitExtra })}
+              />
+              <RangeControl
+                label="Высота кнопок"
+                value={stagedTune.buttonCompactHeight}
+                min={36}
+                max={STAGED_BTN_H_COMPACT + 8}
+                unit="px"
+                disabled={!tabbarStagedActive}
+                onChange={(buttonCompactHeight) => updateStagedTune({ buttonCompactHeight })}
+              />
+              <Toggle
+                checked={stagedTune.progressLocked}
+                disabled={!tabbarStagedActive}
+                onChange={(progressLocked) => updateStagedTune({
+                  progressLocked,
+                  progress: progressLocked
+                    ? stagedLiveProgressRef.current
+                    : stagedTune.progress,
+                })}
+                onLabel="Кадр зафиксирован"
+                offLabel="Зафиксировать кадр"
+              />
+              {stagedTune.progressLocked && (
+                <RangeControl
+                  label="Прогресс"
+                  value={Math.round(stagedTune.progress * 100)}
+                  min={0}
+                  max={100}
+                  unit="%"
+                  disabled={!tabbarStagedActive}
+                  onChange={(progress) => updateStagedTune({ progress: progress / 100 })}
+                />
+              )}
+              <button
+                type="button"
+                className="workspace__concept-reset"
+                disabled={!tabbarStagedActive}
+                onClick={() => setStagedTune(DEFAULT_STAGED_TUNE)}
+              >
+                Сбросить анимацию
+              </button>
+            </AnimationConcept>
+          </section>
+        )}
 
         <section className="workspace__controls" aria-labelledby="home-indicator-title">
           <h2 className="workspace__controls-label" id="home-indicator-title">
@@ -731,6 +1017,7 @@ export function App() {
               ? footerBackground
               : multistep ? multistepBackground : legacyBackground;
             const replaceActive = isFuture && tabbarReplaceOnScroll;
+            const stagedActive = isFuture && tabbarStagedOnScroll;
             return (
               <div key={version} className="version-slide" data-active={active} data-version={version}
                 onPointerDown={() => setBuildVersion(version)}>
@@ -753,6 +1040,15 @@ export function App() {
                       tabbarShrinkOnScroll={isFuture && tabbarShrinkOnScroll}
                       tabbarDockOnScroll={isFuture && tabbarDockOnScroll}
                       tabbarReplaceOnScroll={replaceActive}
+                      tabbarStagedOnScroll={stagedActive}
+                      scrollCollapseDelayMs={isFuture ? scrollCollapseDelayMs : 0}
+                      scrollExpandAtEnd={isFuture && scrollExpandAtEnd}
+                      dockTune={dockTune}
+                      replaceTune={replaceTune}
+                      stagedTune={stagedTune}
+                      onDockProgress={active ? rememberDockProgress : undefined}
+                      onReplaceProgress={active ? rememberReplaceProgress : undefined}
+                      onStagedProgress={active ? rememberStagedProgress : undefined}
                       tabbarTabCount={Number(tabbarTabCount)}
                       tabbarTrailingButton={tabbarTrailingButton}
                       footer={footerVisible && footerContent.length > 0
@@ -762,13 +1058,7 @@ export function App() {
                             version,
                             topGap: isFuture ? FOOTER_TOP_GAP : footerTop,
                             bottomPadding: isFuture ? 0 : footerBottom,
-                            ...(replaceActive
-                              ? {
-                                  primaryLabel: replaceScrollPrimaryLabel,
-                                  secondaryLabel: replaceScrollSecondaryLabel,
-                                  replaceLabelMode: replaceScrollLabelMode,
-                                }
-                              : {}),
+                            replaceLabelMode: footerButtonLabelMode,
                           }
                         : null}
                       footerGap={footerGap}
@@ -801,25 +1091,39 @@ export function App() {
   );
 }
 
-function TextControl({
+function RangeControl({
   label,
   value,
+  min,
+  max,
+  step = 1,
+  unit,
   onChange,
   disabled = false,
 }: {
   label: string;
-  value: string;
-  onChange: (value: string) => void;
+  value: number;
+  min: number;
+  max: number;
+  step?: number;
+  unit: string;
+  onChange: (value: number) => void;
   disabled?: boolean;
 }) {
   return (
-    <label className="workspace__text-control">
-      {label}
+    <label className="workspace__range-control">
+      <span>{label}</span>
+      <span className="workspace__range-control-value">
+        {value} {unit}
+      </span>
       <input
-        type="text"
+        type="range"
+        min={min}
+        max={max}
+        step={step}
         value={value}
         disabled={disabled}
-        onChange={(event) => onChange(event.currentTarget.value)}
+        onChange={(event) => onChange(Number(event.currentTarget.value))}
       />
     </label>
   );
@@ -861,14 +1165,68 @@ function Toggle({
   onChange,
   onLabel,
   offLabel = onLabel,
+  disabled = false,
 }: {
   checked: boolean;
   onChange: (next: boolean) => void;
   onLabel: string;
   offLabel?: string;
+  disabled?: boolean;
 }) {
   return (
-    <Switch size={20} checked={checked}
+    <Switch size={20} checked={checked} disabled={disabled}
       label={checked ? onLabel : offLabel} onChange={(event) => onChange(event.target.checked)} />
+  );
+}
+
+function AnimationConcept({
+  title,
+  enabled,
+  onEnabledChange,
+  children,
+}: {
+  title: string;
+  enabled: boolean;
+  onEnabledChange: (next: boolean) => void;
+  children?: ReactNode;
+}) {
+  const hasSettings = children != null;
+  const [open, setOpen] = useState(enabled);
+
+  useEffect(() => {
+    if (enabled) setOpen(true);
+  }, [enabled]);
+
+  return (
+    <div className="workspace__concept" data-open={hasSettings && open ? "" : undefined}>
+      <div className="workspace__concept-head">
+        <p className="workspace__concept-title">{title}</p>
+        {hasSettings && (
+          <button
+            type="button"
+            className="workspace__concept-chevron"
+            aria-expanded={open}
+            aria-label={open ? "Скрыть настройки" : "Показать настройки"}
+            onClick={() => setOpen((current) => !current)}
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <path
+                d="M4.2 6.2a.75.75 0 0 1 1.06 0L8 8.94l2.74-2.74a.75.75 0 1 1 1.06 1.06l-3.27 3.27a.75.75 0 0 1-1.06 0L4.2 7.26a.75.75 0 0 1 0-1.06Z"
+                fill="currentColor"
+              />
+            </svg>
+          </button>
+        )}
+      </div>
+      <Toggle
+        checked={enabled}
+        onChange={onEnabledChange}
+        onLabel="Включён"
+        offLabel="Выключен"
+      />
+      {hasSettings && open && (
+        <div className="workspace__concept-fields">{children}</div>
+      )}
+    </div>
   );
 }

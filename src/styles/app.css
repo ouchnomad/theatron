@@ -90,9 +90,32 @@
 .workspace__numeric-group, .workspace__safe-area-flags { display: grid; gap: 8px; }
 .workspace__safe-area-flags { margin-top: 12px; font-size: 12px; overflow-wrap: anywhere; }
 .workspace__concept { margin-top: 16px; border-top: 1px solid #e8e8ed; padding-top: 14px; }
-.workspace__concept-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.workspace__concept-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 .workspace__concept-head > * { margin: 0; }
 .workspace__concept-title { font-size: 14px; }
+.workspace__concept-chevron {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: -4px -6px -4px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #676a73;
+  cursor: pointer;
+}
+.workspace__concept-chevron:hover { background: #f2f3f5; color: #212124; }
+.workspace__concept-chevron svg {
+  display: block;
+  transition: transform 0.18s ease;
+}
+.workspace__concept:not([data-open]) .workspace__concept-chevron svg {
+  transform: rotate(-90deg);
+}
 .workspace__concept-badge { font-size: 12px; background: #ff3158; color: white; font-weight: 600; border-radius: 14px; padding: 3px 9px; }
 .workspace__concept-desc { font-size: 13px; color: #6b6d76; margin-bottom: 10px; }
 .workspace__footer-label { color: #676a73; font-size: 13px; margin-bottom: 7px; }
@@ -110,6 +133,48 @@
   display: grid;
   gap: 8px;
   margin-top: 10px;
+}
+
+.workspace__range-control {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 8px;
+  align-items: center;
+  font-size: 13px;
+  color: #676a73;
+}
+
+.workspace__range-control input[type="range"] {
+  grid-column: 1 / -1;
+  width: 100%;
+  accent-color: #212124;
+}
+
+.workspace__range-control-value {
+  font-variant-numeric: tabular-nums;
+  color: #212124;
+}
+
+.workspace__range-control:has(input:disabled) {
+  opacity: 0.55;
+}
+
+.workspace__concept-reset {
+  justify-self: start;
+  margin-top: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #676a73;
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.workspace__concept-reset:disabled {
+  opacity: 0.55;
+  text-decoration: none;
 }
 
 .workspace__text-control {

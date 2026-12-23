@@ -1,0 +1,124 @@
+.sticky-footer--staged {
+  --footer-island-radius: 32px;
+  --p: var(--footer-collapse, var(--tabbar-collapse, 0));
+  --staged-exit: clamp(0, calc((var(--p) - 0.22) / 0.78), 1);
+  box-sizing: border-box;
+  padding: var(--footer-top-gap) 12px 0;
+}
+
+.sticky-footer--staged .sticky-footer__island[data-background="glass"] {
+  --tab-bar-island-border-radius: var(--footer-island-radius);
+  border-radius: var(--footer-island-radius);
+}
+
+.sticky-footer--staged .sticky-footer__island {
+  overflow: visible;
+}
+
+.sticky-footer--staged .sticky-footer__glass {
+  border-radius: var(--footer-island-radius);
+}
+
+.sticky-footer--staged .sticky-footer__buttons-shell {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: stretch;
+  gap: 4px;
+  min-width: 0;
+  width: 100%;
+  overflow: visible;
+}
+
+.sticky-footer--staged .sticky-footer__buttons {
+  gap: 0;
+}
+
+.sticky-footer--staged .sticky-footer__island {
+  padding: 4px;
+}
+
+/* Кнопки чуть компактнее по мере посадки на место таббара */
+.sticky-footer--staged .sticky-footer__primary,
+.sticky-footer--staged .sticky-footer__secondary {
+  min-width: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: 4px 24px;
+  min-height: calc(
+    var(--staged-btn-h-expanded, 56px) * (1 - var(--staged-exit)) +
+      var(--staged-btn-h-compact, 48px) * var(--staged-exit)
+  );
+  max-height: calc(var(--staged-btn-h-compact, 48px) + 1000px * (1 - var(--staged-exit)));
+  font-size: calc(16px - 2px * var(--staged-exit));
+  line-height: calc(20px - 2px * var(--staged-exit));
+}
+
+.sticky-footer--staged .sticky-footer__btn-label {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.sticky-footer--staged .sticky-footer__btn-label[data-fade] {
+  --marquee-edge-fade: 18px;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--marquee-edge-fade),
+    #000 calc(100% - var(--marquee-edge-fade)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--marquee-edge-fade),
+    #000 calc(100% - var(--marquee-edge-fade)),
+    transparent
+  );
+}
+
+.sticky-footer--staged .sticky-footer__btn-label-track {
+  display: inline-flex;
+  justify-content: center;
+  width: 100%;
+  white-space: nowrap;
+}
+
+.sticky-footer--staged .sticky-footer__btn-label-track[data-marquee] {
+  justify-content: flex-start;
+  width: max-content;
+  gap: var(--marquee-gap, 32px);
+  animation: sticky-footer-btn-marquee var(--marquee-duration, 8s) linear infinite;
+}
+
+.sticky-footer--staged .sticky-footer__btn-label-chunk {
+  flex-shrink: 0;
+}
+
+.sticky-footer--staged .sticky-footer__btn-label--multiline {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  white-space: normal;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.sticky-footer--staged[data-replace-label-mode="multiline"] .sticky-footer__primary,
+.sticky-footer--staged[data-replace-label-mode="multiline"] .sticky-footer__secondary {
+  align-items: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sticky-footer--staged .sticky-footer__btn-label-track[data-marquee] {
+    animation: none;
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
