@@ -192,6 +192,9 @@ export function App() {
   const transition = screen.id === "transition";
   const [transitionColors, setTransitionColors] = field("transitionColors");
   const [theme, setTheme] = field("theme");
+  const firstHeader = theme === "dark"
+    ? transitionColors.firstDarkHeader ?? transitionColors.first.header
+    : transitionColors.first.header;
   const secondSheet = theme === "dark"
     ? { ...transitionColors.second, header: transitionColors.darkHeader ??
         (transitionColors.gradient === false ? transitionColors.second.header : "gradient") }
@@ -468,16 +471,18 @@ export function App() {
           <section className="workspace__controls" key={page} aria-labelledby={page}>
             <h2 className="workspace__controls-label" id={page}>Шторка экран {index + 1}</h2>
             {(["header", "body"] as const).map(part => {
-              const darkHeader = theme === "dark" && page === "second" && part === "header";
+              const darkHeader = theme === "dark" && part === "header";
+              const headerKey = page === "first" ? "firstDarkHeader" : "darkHeader";
+              const selectedHeader = page === "first" ? firstHeader : secondSheet.header;
               const label = part === "header" ? "Фон хедера" : "Фон контента";
               return (
                 <div className="workspace__footer-options" key={part}>
                   <div className="workspace__footer-label">{label}</div>
                   <Select block size={40} aria-label={label} options={darkHeader ? DARK_HEADERS : SURFACES}
-                    selected={darkHeader ? secondSheet.header : transitionColors[page][part]} onChange={({ selected }) => {
+                    selected={part === "header" ? selectedHeader : transitionColors[page].body} onChange={({ selected }) => {
                       if (!selected) return;
                       if (darkHeader) {
-                        setTransitionColors(current => ({ ...current, darkHeader: String(selected.key) }));
+                        setTransitionColors(current => ({ ...current, [headerKey]: String(selected.key) }));
                         return;
                       }
                       setTransitionColors(current => ({
@@ -784,7 +789,7 @@ export function App() {
                       main={transition || screen.id === "main"}
                       sheetMode={transition ? "minimized" : sheetModes[version]}
                       theme={theme}
-                      headerColor={transition ? transitionColors.first.header : headerColor}
+                      headerColor={transition ? firstHeader : headerColor}
                       bodyColor={transition ? transitionColors.first.body : bodyColor ?? (screen.id === "main" ? "surface" : "base")}
                       onMetrics={active ? setMetrics : undefined}
                       contractOverride={contractInput === undefined ? undefined : px(contractInput, MAX_FOOTER_GAP)}

@@ -40,6 +40,7 @@
   transition: transform 300ms cubic-bezier(.22,.75,.22,1);
 }
 .transition-overlay[data-header-color="surface"] { --header-bg: var(--surface); }
+.mobile-screen[data-theme="dark"][data-header-color="gradient"],
 [data-theme="dark"] .transition-overlay[data-header-color="gradient"] {
   --header-bg: linear-gradient(to bottom, #151517 0%, #121213 100%);
 }

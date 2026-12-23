@@ -5,10 +5,17 @@ import { preview } from "../lib/scenario";
 export function Share({ link }: { link: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [copied, setCopied] = useState(false);
-  const url = new URL(link);
-  if (["localhost","127.0.0.1","[::1]"].includes(url.hostname) && import.meta.env.VITE_PREVIEW_HOST)
-    url.hostname = import.meta.env.VITE_PREVIEW_HOST;
-  const local = ["localhost","127.0.0.1","[::1]"].includes(url.hostname);
+  const source = new URL(link);
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(source.hostname);
+  const lanHost = local && import.meta.env.VITE_PREVIEW_HOST;
+  const published = local && !lanHost;
+  const url = published ? new URL("https://ouchnomad.github.io/theatron/") : source;
+  if (published) {
+    url.search = source.search;
+    url.hash = source.hash;
+  } else if (lanHost) {
+    url.hostname = lanHost;
+  }
   return <>
     <button className="preview-action" onClick={() => { setCopied(false); dialog.current?.showModal(); }}>
       {preview ? "Поделиться превью" : "Открыть на устройстве"}
@@ -16,16 +23,17 @@ export function Share({ link }: { link: string }) {
     <dialog ref={dialog} className="share-card" aria-label="Открыть на устройстве">
       <button className="share-close" aria-label="Закрыть" onClick={() => dialog.current?.close()}>×</button>
       <strong>Открыть на устройстве</strong>
-      {local ? <p>Для QR-кода откройте Театрон по сетевому адресу компьютера.</p> :
-        url.href.length < 2800 ? <QRCodeSVG value={url.href} size={280} level="L" marginSize={4}/> :
+      {url.href.length < 2800 ? <QRCodeSVG value={url.href} size={280} level="L" marginSize={4}/> :
         <p>Сценарий слишком большой для QR-кода. Скопируйте ссылку.</p>}
+      {published && <p>На телефоне откроется опубликованная версия с текущими настройками.</p>}
+      {lanHost && <p>Подключите телефон к той же сети Wi-Fi, что и компьютер.</p>}
       <p>Для настроек удерживайте два пальца на экране.</p>
       <input aria-label="Ссылка на превью" readOnly value={url.href} onFocus={e => e.target.select()} />
       <button className="preview-action" onClick={async () => {
         try { await navigator.clipboard.writeText(url.href); setCopied(true); }
         catch { dialog.current?.querySelector("input")?.select(); setCopied(document.execCommand("copy")); }
       }}>{copied ? "Скопировано" : "Скопировать ссылку"}</button>
-      <a href={link} target="_blank" rel="noopener">Открыть в новой вкладке ↗</a>
+      <a href={url.href} target="_blank" rel="noopener">Открыть в новой вкладке ↗</a>
     </dialog>
   </>;
 }

@@ -24,6 +24,7 @@ export const scenarioSchema = z.object({
   screenId: z.string(), theme, headerColor: z.string(), bodyColor: z.string().optional(),
   transitionColors: z.object({
     gradient: z.boolean().optional(),
+    firstDarkHeader: z.string().optional(),
     darkHeader: z.string().optional(),
     first: z.object({ header: z.string(), body: z.string() }),
     second: z.object({ header: z.string(), body: z.string() }),
