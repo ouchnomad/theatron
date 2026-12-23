@@ -179,3 +179,8 @@
   font-size: calc(16px - 2px * var(--p));
   line-height: calc(20px - 2px * var(--p));
 }
+
+.sticky-footer--dock[data-replace-label-mode="multiline"] .sticky-footer__primary,
+.sticky-footer--dock[data-replace-label-mode="multiline"] .sticky-footer__secondary {
+  padding-inline: calc(12px - 4px * var(--p));
+}

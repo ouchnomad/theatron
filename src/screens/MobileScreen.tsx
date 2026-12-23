@@ -8,18 +8,24 @@ import { SuperAppTabBarIsland } from "../components/SuperAppTabBarIsland";
 import { useSuperAppScrollLayout } from "../hooks/useSuperAppScrollLayout";
 import {
   DEFAULT_DOCK_TUNE,
+  DEFAULT_ELLIPSIS_TUNE,
   DEFAULT_REPLACE_TUNE,
+  DEFAULT_SHRINK_TUNE,
   DEFAULT_STAGED_TUNE,
   DockTabBar,
+  EllipsisTabBar,
   ReplaceTabBar,
   resolveScrollSandbox,
   ShrinkTabBar,
   StagedTabBar,
   type TabBarDockTune,
+  type TabBarEllipsisTune,
   type TabBarReplaceTune,
+  type TabBarShrinkTune,
   type TabBarStagedTune,
 } from "../sandboxes";
 import { tabBarDockCssVars } from "../sandboxes/dock/params";
+import { tabBarEllipsisCssVars } from "../sandboxes/ellipsis/params";
 import { tabBarStagedCssVars } from "../sandboxes/staged/params";
 import { useScrollCollapse } from "../sandboxes/shared/useScrollCollapse";
 import {
@@ -52,14 +58,19 @@ type Props = {
   tabbarShrinkOnScroll: boolean;
   tabbarDockOnScroll: boolean;
   tabbarReplaceOnScroll: boolean;
+  tabbarEllipsisOnScroll: boolean;
   tabbarStagedOnScroll: boolean;
   scrollCollapseDelayMs?: number;
   scrollExpandAtEnd?: boolean;
+  shrinkTune?: TabBarShrinkTune;
   dockTune?: TabBarDockTune;
   replaceTune?: TabBarReplaceTune;
+  ellipsisTune?: TabBarEllipsisTune;
   stagedTune?: TabBarStagedTune;
+  onShrinkProgress?: (progress: number) => void;
   onDockProgress?: (progress: number) => void;
   onReplaceProgress?: (progress: number) => void;
+  onEllipsisProgress?: (progress: number) => void;
   onStagedProgress?: (progress: number) => void;
   tabbarTabCount: number;
   tabbarTrailingButton: boolean;
@@ -89,14 +100,19 @@ export function MobileScreen({
   tabbarShrinkOnScroll,
   tabbarDockOnScroll,
   tabbarReplaceOnScroll,
+  tabbarEllipsisOnScroll,
   tabbarStagedOnScroll,
   scrollCollapseDelayMs = 0,
   scrollExpandAtEnd = false,
+  shrinkTune = DEFAULT_SHRINK_TUNE,
   dockTune = DEFAULT_DOCK_TUNE,
   replaceTune = DEFAULT_REPLACE_TUNE,
+  ellipsisTune = DEFAULT_ELLIPSIS_TUNE,
   stagedTune = DEFAULT_STAGED_TUNE,
+  onShrinkProgress,
   onDockProgress,
   onReplaceProgress,
+  onEllipsisProgress,
   onStagedProgress,
   tabbarTabCount,
   tabbarTrailingButton,
@@ -128,32 +144,45 @@ export function MobileScreen({
     shrink: tabbarShrinkOnScroll,
     dock: toBe && tabbarDockOnScroll,
     replace: toBe && tabbarReplaceOnScroll,
+    ellipsis: toBe && tabbarEllipsisOnScroll,
     staged: toBe && tabbarStagedOnScroll,
+    shrinkTune,
     dockTune,
     replaceTune,
+    ellipsisTune,
     stagedTune,
   });
   const replaceOnScroll = sandbox?.id === "replace" && tabbarVisible;
   const dockOnScroll = sandbox?.id === "dock" && tabbarVisible;
+  const ellipsisOnScroll = sandbox?.id === "ellipsis" && tabbarVisible;
   const stagedOnScroll = sandbox?.id === "staged" && tabbarVisible;
   const stagedHandoff = stagedOnScroll && footerVisible;
-  const shrinkOnScroll = sandbox?.id === "shrink";
+  const ellipsisHandoff = ellipsisOnScroll && footerVisible;
+  const shrinkOnScroll = sandbox?.id === "shrink" && tabbarVisible;
   const scrollCollapseEnabled =
     tabbarVisible &&
     (sandbox?.id === "shrink" ||
       sandbox?.id === "dock" ||
       sandbox?.id === "replace" ||
+      sandbox?.id === "ellipsis" ||
       sandbox?.id === "staged");
   const collapseProgressRef = useRef(0);
+  const expandCollapseRef = useRef<(() => void) | null>(null);
   const tabbarLayoutHeightRef = useRef(0);
   const replaceProgressLocked = replaceOnScroll && replaceTune.progressLocked;
+  const shrinkProgressLocked = shrinkOnScroll && shrinkTune.progressLocked;
   const dockProgressLocked = dockOnScroll && dockTune.progressLocked;
+  const ellipsisProgressLocked = ellipsisOnScroll && ellipsisTune.progressLocked;
   const stagedProgressLocked = stagedOnScroll && stagedTune.progressLocked;
-  const holdProgress = dockProgressLocked
-    ? dockTune.progress
-    : stagedProgressLocked
-      ? stagedTune.progress
-      : null;
+  const holdProgress = shrinkProgressLocked
+    ? shrinkTune.progress
+    : dockProgressLocked
+      ? dockTune.progress
+      : ellipsisProgressLocked
+        ? ellipsisTune.progress
+        : stagedProgressLocked
+          ? stagedTune.progress
+          : null;
   const liveCollapseProgress = useScrollCollapse(
     scrollCollapseEnabled && !replaceProgressLocked,
     viewportRef,
@@ -167,9 +196,14 @@ export function MobileScreen({
       holdProgress,
       delayMs: scrollCollapseDelayMs,
       expandAtEnd: scrollExpandAtEnd,
+      expandRef: ellipsisOnScroll ? expandCollapseRef : undefined,
     },
   );
   const collapseProgress = replaceProgressLocked ? replaceTune.progress : liveCollapseProgress;
+  useLayoutEffect(() => {
+    if (!shrinkOnScroll) return;
+    onShrinkProgress?.(collapseProgress);
+  }, [collapseProgress, onShrinkProgress, shrinkOnScroll]);
   useLayoutEffect(() => {
     if (!replaceOnScroll) return;
     onReplaceProgress?.(collapseProgress);
@@ -178,6 +212,10 @@ export function MobileScreen({
     if (!dockOnScroll) return;
     onDockProgress?.(collapseProgress);
   }, [collapseProgress, dockOnScroll, onDockProgress]);
+  useLayoutEffect(() => {
+    if (!ellipsisOnScroll) return;
+    onEllipsisProgress?.(collapseProgress);
+  }, [collapseProgress, ellipsisOnScroll, onEllipsisProgress]);
   useLayoutEffect(() => {
     if (!stagedOnScroll) return;
     onStagedProgress?.(collapseProgress);
@@ -360,22 +398,36 @@ export function MobileScreen({
   const shrinkScrollLayout = shrinkOnScroll && scrollCollapseEnabled;
   const cssMorphLayout = Boolean(sandbox?.motion.cssDrive) && scrollCollapseEnabled;
 
+  /*
+   * Sync layout на каждом кадре морфа. Не завязывать на collapseProgress:
+   * React шлёт его шагами ~0.04 и перезапуск RAF рвал анимацию.
+   * progressRef обновляется каждый кадр из useScrollCollapse.
+   */
   useLayoutEffect(() => {
     if (!cssMorphLayout) return;
     let raf = 0;
     const tick = () => {
-      syncLayoutRef.current?.();
-      const morph = tabbarMorphRef.current;
-      const collapse = morph
-        ? parseFloat(getComputedStyle(morph).getPropertyValue("--tabbar-collapse").trim()) || 0
-        : 0;
+      const collapse = collapseProgressRef.current;
       if (collapse > 0.0005 && collapse < 0.9995) {
+        syncLayoutRef.current?.();
         raf = requestAnimationFrame(tick);
+        return;
       }
+      raf = 0;
     };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [cssMorphLayout, collapseProgress]);
+    const kick = () => {
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    kick();
+    const scrollTarget = viewportRef.current?.querySelector<HTMLElement>(
+      ".mobile-screen__scroll-target",
+    );
+    scrollTarget?.addEventListener("scroll", kick, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      scrollTarget?.removeEventListener("scroll", kick);
+    };
+  }, [cssMorphLayout]);
 
   useLayoutEffect(() => {
     const body = viewportRef.current?.querySelector<HTMLElement>(".mobile-screen__scroll-target");
@@ -458,6 +510,8 @@ export function MobileScreen({
       className={["mobile-screen", "mobile-screen--figma"].join(" ")}
       data-dock={sandbox?.screenAttr === "dock" || undefined}
       data-replace={replaceOnScroll || undefined}
+      data-ellipsis={ellipsisHandoff || undefined}
+      data-ellipsis-away={ellipsisHandoff && collapseProgress > 0.55 ? "" : undefined}
       data-staged={stagedOnScroll || undefined}
       data-staged-handoff={stagedHandoff || undefined}
       data-staged-away={stagedHandoff && collapseProgress > 0.55 ? "" : undefined}
@@ -473,12 +527,14 @@ export function MobileScreen({
                 { tabCount: tabbarTabCount, hasTrailing: tabbarTrailingButton },
                 dockTune,
               ) as CSSProperties)
-            : sandbox?.id === "staged"
-              ? (tabBarStagedCssVars(
-                  { tabCount: tabbarTabCount, hasTrailing: tabbarTrailingButton },
-                  stagedTune,
-                ) as CSSProperties)
-              : undefined
+            : sandbox?.id === "ellipsis"
+              ? (tabBarEllipsisCssVars(ellipsisTune) as CSSProperties)
+              : sandbox?.id === "staged"
+                ? (tabBarStagedCssVars(
+                    { tabCount: tabbarTabCount, hasTrailing: tabbarTrailingButton },
+                    stagedTune,
+                  ) as CSSProperties)
+                : undefined
       }
     >
       <StatusBar system={system} />
@@ -505,9 +561,19 @@ export function MobileScreen({
             replaceButtonCompactHeight={
               sandbox?.footerMorph === "staged"
                 ? stagedTune.buttonCompactHeight
-                : replaceTune.buttonCompactHeight
+                : sandbox?.footerMorph === "ellipsis"
+                  ? ellipsisTune.buttonCompactHeight
+                  : replaceTune.buttonCompactHeight
             }
-            collapseProgress={sandbox?.footerMorph === "replace" ? collapseProgress : 0}
+            collapseProgress={
+              sandbox?.footerMorph === "replace" || sandbox?.footerMorph === "ellipsis"
+                ? collapseProgress
+                : 0
+            }
+            ellipsisMoreSize={ellipsisTune.moreSize}
+            onEllipsisExpand={
+              ellipsisHandoff ? () => expandCollapseRef.current?.() : undefined
+            }
           />
         </div>
       )}
@@ -519,6 +585,7 @@ export function MobileScreen({
             gradient={tabbarGradient}
             tabCount={tabbarTabCount}
             trailingButton={tabbarTrailingButton}
+            tune={shrinkTune}
           />
         ) : sandbox?.id === "dock" ? (
           <DockTabBar
@@ -531,6 +598,14 @@ export function MobileScreen({
           />
         ) : sandbox?.id === "replace" ? (
           <ReplaceTabBar
+            ref={tabbarMorphRef}
+            visible={tabbarVisible}
+            gradient={tabbarGradient}
+            tabCount={tabbarTabCount}
+            trailingButton={tabbarTrailingButton}
+          />
+        ) : sandbox?.id === "ellipsis" ? (
+          <EllipsisTabBar
             ref={tabbarMorphRef}
             visible={tabbarVisible}
             gradient={tabbarGradient}

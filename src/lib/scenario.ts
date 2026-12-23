@@ -18,6 +18,7 @@ export type FooterSettings = z.infer<typeof footer>;
 export const scenarioSchema = z.object({
   tabbarTabCount: z.enum(["0","2","3","4"]), tabbarTrailingButton: z.boolean(),
   tabbarDockOnScroll: z.boolean(), tabbarReplaceOnScroll: z.boolean(),
+  tabbarEllipsisOnScroll: z.boolean(),
   tabbarStagedOnScroll: z.boolean(),
   scrollCollapseDelayMs: z.number().int().min(0).max(1000),
   scrollExpandAtEnd: z.boolean(),

@@ -111,6 +111,7 @@
 .sticky-footer--staged[data-replace-label-mode="multiline"] .sticky-footer__primary,
 .sticky-footer--staged[data-replace-label-mode="multiline"] .sticky-footer__secondary {
   align-items: center;
+  padding-inline: 12px;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -3,7 +3,6 @@
     var(--tabbar-shrink-tab-h-expanded, 54px) - var(--tabbar-shrink-tab-h-delta, 10px) *
       var(--tabbar-collapse)
   );
-  --tabbar-tab-grow: calc(1 - var(--tabbar-collapse));
   --tabbar-fab-size: calc(62px - var(--tabbar-shrink-fab-delta, 26px) * var(--tabbar-collapse));
   --tabbar-shrink-list-pad: calc(
     4px * (1 - var(--tabbar-collapse)) + 2px * var(--tabbar-collapse) *
@@ -14,10 +13,10 @@
       var(--tabbar-shrink-root-pb-compact, 20px) * var(--tabbar-collapse)
   );
   /*
-   * Подпись — в последнюю очередь: при раскрытии видна только когда слот уже широкий
-   * (collapse < ~16%). При сжатии скрывается раньше ширины — без «День…» на хвосте.
+   * Подпись — в последнюю очередь: видна при широком слоте, гаснет раньше ширины.
+   * Окно шире (~28%), чтобы фейд не щёлкал; без обрезки «День…» на хвосте.
    */
-  --tabbar-shrink-label-show: 0.16;
+  --tabbar-shrink-label-show: 0.28;
   --tabbar-label-opacity: clamp(
     0,
     calc(
@@ -47,7 +46,10 @@
   );
 }
 
-/* Концепт 1: переменные морфа; layout — только при data-shrink-morph (progress > 0). */
+/*
+ * Layout-морф только при data-shrink-morph (progress > 0).
+ * В покое стили DS — иначе иконка/текст съезжают относительно пилюли.
+ */
 .superapp-tabbar--concept-shrink[data-shrink-morph] .superapp-tabbar__root {
   align-items: flex-end;
   justify-content: center;
@@ -75,7 +77,6 @@
       (var(--tabbar-tab-h) + 4px * (1 - var(--tabbar-collapse))) * var(--tabbar-collapse)
   );
   padding: var(--tabbar-shrink-list-pad) !important;
-  /* visible: иначе box-shadow underlay обрезается при сжатии */
   overflow: visible;
   box-sizing: border-box;
 }
@@ -95,40 +96,38 @@
 
 .superapp-tabbar--concept-shrink[data-shrink-morph] [role="tab"] {
   box-sizing: border-box;
-  flex-grow: var(--tabbar-tab-grow);
-  flex-shrink: 1;
-  flex-basis: calc(
-    var(--tabbar-slot-width, 96px) * (1 - var(--tabbar-collapse)) +
-      var(--tabbar-shrink-compact-slot, 44px) * var(--tabbar-collapse)
-  );
-  width: auto;
+  flex: 1 1 0%;
+  width: var(--tab-bar-island-tab-base-size, 96px);
   min-width: calc(
     var(--tabbar-shrink-frame-min-expanded, 54px) * (1 - var(--tabbar-collapse)) +
       var(--tabbar-shrink-frame-min-compact, 44px) * var(--tabbar-collapse)
   );
   max-width: calc(
-    1000px * (1 - var(--tabbar-collapse)) + var(--tabbar-shrink-compact-slot, 44px) *
-      var(--tabbar-collapse)
+    var(--tab-bar-island-tab-base-size, 96px) * (1 - var(--tabbar-collapse)) +
+      var(--tabbar-shrink-compact-slot, 44px) * var(--tabbar-collapse)
   );
   height: var(--tabbar-tab-h);
   min-height: var(--tabbar-tab-h);
-  justify-content: center;
-  overflow: hidden;
+  align-items: center;
+  overflow: visible;
 }
 
 .superapp-tabbar--concept-shrink[data-shrink-morph] [role="tab"] ~ [role="tab"] {
-  /* gap уже интерполирован в --tabbar-shrink-tab-gap; не умножать на collapse ещё раз */
   margin-left: var(--tabbar-shrink-tab-gap) !important;
 }
 
 .superapp-tabbar--concept-shrink[data-shrink-morph] [class*="tab-bar-island__frame"] {
+  width: calc(
+    var(--tabbar-slot-width, 96px) * (1 - var(--tabbar-collapse)) +
+      var(--tabbar-shrink-compact-slot, 44px) * var(--tabbar-collapse)
+  ) !important;
   min-width: calc(
     var(--tabbar-shrink-frame-min-expanded, 54px) * (1 - var(--tabbar-collapse)) +
       var(--tabbar-shrink-frame-min-compact, 44px) * var(--tabbar-collapse)
   );
   max-width: calc(
-    1000px * (1 - var(--tabbar-collapse)) + var(--tabbar-shrink-compact-slot, 44px) *
-      var(--tabbar-collapse)
+    var(--tab-bar-island-tab-base-size, 96px) * (1 - var(--tabbar-collapse)) +
+      var(--tabbar-shrink-compact-slot, 44px) * var(--tabbar-collapse)
   );
   height: calc(100% * (1 - var(--tabbar-collapse)) + var(--tabbar-tab-h) * var(--tabbar-collapse));
 }
@@ -137,10 +136,7 @@
   width: 100%;
   height: 100%;
   border-radius: var(--tab-bar-island-border-radius, 40px);
-  /*
-   * В компакте пилюля уходит, активный таб — только цвет иконки (.active на табе).
-   */
-  opacity: clamp(0, calc((1 - var(--tabbar-collapse)) / 0.08), 1);
+  opacity: clamp(0, calc((1 - var(--tabbar-collapse)) / 0.22), 1);
 }
 
 .superapp-tabbar--concept-shrink[data-shrink-morph][data-tab-fill] [role="tablist"] [class*="wrapper"] {
@@ -151,8 +147,9 @@
 .superapp-tabbar--concept-shrink[data-shrink-morph] [class*="tab-bar-island__icon"] {
   margin-top: var(--tabbar-icon-mt) !important;
   margin-bottom: var(--tabbar-icon-mb) !important;
-  margin-left: var(--tabbar-icon-mx) !important;
-  margin-right: var(--tabbar-icon-mx) !important;
+  /* Горизонталь auto — иконка не уезжает, пока слот сужается */
+  margin-left: auto !important;
+  margin-right: auto !important;
 }
 
 .superapp-tabbar--concept-shrink[data-shrink-morph] [class*="tab-bar-island__label"] {
@@ -160,11 +157,12 @@
   max-height: var(--tabbar-label-h);
   margin-top: 0 !important;
   margin-bottom: var(--tabbar-label-mb) !important;
-  margin-left: var(--tabbar-label-mx) !important;
-  margin-right: var(--tabbar-label-mx) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
   overflow: hidden;
   pointer-events: none;
   text-overflow: clip;
+  text-align: center;
 }
 
 .superapp-tabbar--concept-shrink[data-shrink-morph] .superapp-tabbar__fab {

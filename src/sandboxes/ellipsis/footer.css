@@ -1,0 +1,202 @@
+.sticky-footer--ellipsis {
+  --footer-island-radius: 32px;
+  --p: var(--footer-collapse, var(--tabbar-collapse, 0));
+  --ellipsis-more: var(--ellipsis-more-size, 56px);
+  box-sizing: border-box;
+  padding: var(--footer-top-gap) 12px 0;
+}
+
+.sticky-footer--ellipsis .sticky-footer__island[data-background="glass"] {
+  --tab-bar-island-border-radius: var(--footer-island-radius);
+  border-radius: var(--footer-island-radius);
+}
+
+.sticky-footer--ellipsis .sticky-footer__island {
+  overflow: visible;
+  padding: 4px;
+}
+
+.sticky-footer--ellipsis .sticky-footer__glass {
+  border-radius: var(--footer-island-radius);
+}
+
+.sticky-footer--ellipsis .sticky-footer__buttons-shell {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: stretch;
+  gap: 4px;
+  min-width: 0;
+  width: 100%;
+  overflow: visible;
+}
+
+/*
+ * Только Primary: кнопка ⋯ в потоке с шириной 0 при --p: 0, но gap: 4px
+ * всё равно оставлял лишний отступ слева (8px vs 4px справа/сверху).
+ * Как в dock-demo — зазор растёт вместе с появлением ⋯.
+ */
+.sticky-footer--ellipsis:not([data-ellipsis-pair])
+  .sticky-footer__buttons-shell:has(.sticky-footer__more) {
+  gap: calc(4px * var(--p));
+}
+
+.sticky-footer--ellipsis .sticky-footer__buttons {
+  gap: 0;
+}
+
+/* Подпись и actions сжимаются вместе с коллапсом */
+.sticky-footer--ellipsis .sticky-footer__subtitle,
+.sticky-footer--ellipsis .sticky-footer__actions {
+  opacity: clamp(0, 1 - var(--p) * 1.6, 1);
+  max-height: calc(200px * (1 - var(--p)));
+  overflow: hidden;
+  margin: 0;
+  padding-top: calc(8px * (1 - var(--p)));
+  padding-bottom: calc(4px * (1 - var(--p)));
+}
+
+.sticky-footer--ellipsis .sticky-footer__buttons[data-pad] {
+  padding-top: calc(4px * (1 - var(--p)));
+}
+
+.sticky-footer--ellipsis .sticky-footer__primary,
+.sticky-footer--ellipsis .sticky-footer__secondary {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: 4px 24px;
+  min-height: calc(
+    var(--ellipsis-btn-h-expanded, 56px) * (1 - var(--p)) +
+      var(--ellipsis-btn-h-compact, 56px) * var(--p)
+  );
+  max-height: calc(var(--ellipsis-btn-h-compact, 56px) + 1000px * (1 - var(--p)));
+  font-size: 16px;
+  line-height: 20px;
+}
+
+/* Secondary → круг с троеточием */
+.sticky-footer--ellipsis[data-ellipsis-pair] .sticky-footer__secondary {
+  flex: 0 0 calc(50% - 2px - (50% - (var(--ellipsis-more) + 2px)) * var(--p));
+  padding-inline: calc(24px * (1 - var(--p)));
+}
+
+.sticky-footer--ellipsis[data-ellipsis-pair] .sticky-footer__secondary > span,
+.sticky-footer--ellipsis[data-ellipsis-pair] .sticky-footer__secondary .sticky-footer__btn-label {
+  opacity: max(0, 1 - var(--p) * 2.5);
+}
+
+.sticky-footer--ellipsis .sticky-footer__expand-icon {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  color: currentColor;
+  opacity: calc(2 * var(--p) - 1);
+  scale: calc(0.6 + 0.4 * var(--p));
+  pointer-events: none;
+}
+
+.sticky-footer--ellipsis .sticky-footer__more {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 calc(var(--ellipsis-more) * var(--p));
+  width: calc(var(--ellipsis-more) * var(--p));
+  min-width: 0;
+  height: var(--ellipsis-btn-h-compact, 56px);
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  color: rgba(3, 3, 6, 0.88);
+  background: rgba(38, 55, 88, 0.06);
+  cursor: pointer;
+  opacity: clamp(0, (var(--p) - 0.55) / 0.45, 1);
+  scale: calc(0.5 + 0.5 * var(--p));
+  overflow: hidden;
+}
+
+.sticky-footer--ellipsis .sticky-footer__more .sticky-footer__expand-icon {
+  opacity: 1;
+  scale: 1;
+}
+
+.sticky-footer--ellipsis .sticky-footer__more:focus-visible {
+  outline: 2px solid #5b8def;
+  outline-offset: 2px;
+}
+
+.sticky-footer--ellipsis .sticky-footer__btn-label {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.sticky-footer--ellipsis .sticky-footer__btn-label[data-fade] {
+  --marquee-edge-fade: 18px;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--marquee-edge-fade),
+    #000 calc(100% - var(--marquee-edge-fade)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--marquee-edge-fade),
+    #000 calc(100% - var(--marquee-edge-fade)),
+    transparent
+  );
+}
+
+.sticky-footer--ellipsis .sticky-footer__btn-label-track {
+  display: inline-flex;
+  justify-content: center;
+  width: 100%;
+  white-space: nowrap;
+}
+
+.sticky-footer--ellipsis .sticky-footer__btn-label-track[data-marquee] {
+  justify-content: flex-start;
+  width: max-content;
+  gap: var(--marquee-gap, 32px);
+  animation: sticky-footer-btn-marquee var(--marquee-duration, 8s) linear infinite;
+}
+
+.sticky-footer--ellipsis .sticky-footer__btn-label-chunk {
+  flex-shrink: 0;
+}
+
+.sticky-footer--ellipsis .sticky-footer__btn-label--multiline {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  white-space: normal;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.sticky-footer--ellipsis[data-replace-label-mode="multiline"] .sticky-footer__primary,
+.sticky-footer--ellipsis[data-replace-label-mode="multiline"] .sticky-footer__secondary {
+  align-items: center;
+  padding-inline: 12px;
+}
+
+.sticky-footer--ellipsis[data-ellipsis-pair][data-replace-label-mode="multiline"]
+  .sticky-footer__secondary {
+  padding-inline: calc(12px * (1 - var(--p)));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sticky-footer--ellipsis .sticky-footer__btn-label-track[data-marquee] {
+    animation: none;
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

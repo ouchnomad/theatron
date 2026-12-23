@@ -30,6 +30,8 @@ export type ScrollCollapseOptions = {
   delayMs?: number;
   /** У низа страницы — вернуть expanded (progress → 0) */
   expandAtEnd?: boolean;
+  /** Ссылка на принудительное раскрытие (троеточие / кнопка «⋯») */
+  expandRef?: MutableRefObject<(() => void) | null>;
 };
 
 function applyCssMorph(
@@ -75,15 +77,17 @@ export function useScrollCollapse(
   const expandAtEnd = options.expandAtEnd ?? false;
   const [progress, setProgress] = useState(0);
 
-  const { progressRef, morphRef, hostRef } = {
+  const { progressRef, morphRef, hostRef, expandRef } = {
     progressRef: options.progressRef,
     morphRef: options.morphRef,
     hostRef: options.hostRef,
+    expandRef: options.expandRef,
   };
 
   useEffect(() => {
     if (!enabled) {
       resetCssMorph(progressRef, cssDrive, morphRef, hostRef);
+      if (expandRef) expandRef.current = null;
       setProgress(0);
       return;
     }
@@ -123,9 +127,11 @@ export function useScrollCollapse(
     let target = 0;
     let visual = progressRef?.current ?? 0;
     let raf = 0;
+    let lastTs = 0;
     let delayTimer = 0;
     let pendingTarget: 0 | 1 | null = null;
     let scrollEl: HTMLElement | null = null;
+    const frameMs = 1000 / 60;
 
     const findScrollEl = () =>
       root.querySelector<HTMLElement>(".mobile-screen__scroll-target") ??
@@ -139,23 +145,31 @@ export function useScrollCollapse(
       pendingTarget = null;
     };
 
-    const tick = () => {
+    const tick = (now: number) => {
+      const dt = lastTs ? Math.min(48, now - lastTs) : frameMs;
+      lastTs = now;
       const delta = target - visual;
       const snap = cssDrive ? 0.002 : 0.001;
       if (Math.abs(delta) < snap) {
         visual = target;
         publish(visual, true);
         raf = 0;
+        lastTs = 0;
         return;
       }
+      /* Per-frame lerp → time-based: одинаковый ход при просадке FPS */
       const step = target < visual ? expandLerp : lerp;
-      visual += delta * step;
+      const alpha = 1 - (1 - step) ** (dt / frameMs);
+      visual += delta * alpha;
       publish(visual);
       raf = requestAnimationFrame(tick);
     };
 
     const kick = () => {
-      if (!raf) raf = requestAnimationFrame(tick);
+      if (!raf) {
+        lastTs = 0;
+        raf = requestAnimationFrame(tick);
+      }
     };
 
     const applyTarget = (next: 0 | 1) => {
@@ -186,6 +200,10 @@ export function useScrollCollapse(
         applyTarget(next);
       }, delayMs);
     };
+
+    if (expandRef) {
+      expandRef.current = () => setTarget(0);
+    }
 
     const onScroll = () => {
       const el = scrollEl ?? findScrollEl();
@@ -255,6 +273,7 @@ export function useScrollCollapse(
 
     return () => {
       clearDelay();
+      if (expandRef) expandRef.current = null;
       if (raf) cancelAnimationFrame(raf);
       observer.disconnect();
       scrollEl?.removeEventListener("scroll", onScroll);
@@ -265,6 +284,7 @@ export function useScrollCollapse(
     enabled,
     expandAtEnd,
     expandLerp,
+    expandRef,
     holdProgress,
     hostRef,
     lerp,

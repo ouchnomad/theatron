@@ -116,6 +116,7 @@
 .sticky-footer--replace[data-replace-label-mode="multiline"] .sticky-footer__primary,
 .sticky-footer--replace[data-replace-label-mode="multiline"] .sticky-footer__secondary {
   align-items: center;
+  padding-inline: 12px;
 }
 
 @keyframes sticky-footer-btn-marquee {

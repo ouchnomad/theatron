@@ -171,6 +171,11 @@
   cursor: pointer;
 }
 
+.sticky-footer[data-replace-label-mode="multiline"] .sticky-footer__primary,
+.sticky-footer[data-replace-label-mode="multiline"] .sticky-footer__secondary {
+  padding-inline: 12px;
+}
+
 .sticky-footer[data-version="as-is"] .sticky-footer__buttons > button {
   border-radius: 16px;
 }

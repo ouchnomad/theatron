@@ -2,6 +2,7 @@
  * Вариант 5: док-коллапс по --staged-collapse.
  * При handoff куски разъезжаются по --staged-exit — кривые перекрываются,
  * чтобы не было заметной «стыковки» этапов.
+ * Компакт: активный таб — круг 48×48 без заливки-пилюли.
  */
 .superapp-tabbar--concept-staged {
   max-width: 100%;
@@ -9,12 +10,24 @@
   --p: var(--tabbar-collapse, 0);
   /* Коллапс чуть опережает, но не заканчивается резко до разъезда */
   --staged-collapse: min(1, calc(var(--p) * 1.35));
-  --dock-row-h: 62px;
+  --dock-row-h: 48px;
   --dock-tab-h-expanded: 54px;
-  --dock-compact-tab: 54px;
+  --dock-compact-tab: 48px;
   --dock-expanded-tab: 96px;
   --dock-gap: 8px;
-  --dock-icon-inset-compact: 15px;
+  --dock-fab-expanded: 62px;
+  --dock-icon-inset-compact: 12px;
+  --dock-list-pad: calc(4px * (1 - var(--staged-collapse)));
+  --dock-fab-size: calc(
+    var(--dock-fab-expanded) * (1 - var(--staged-collapse)) +
+      var(--dock-row-h) * var(--staged-collapse)
+  );
+  /* 40px → круг (половина компактного таба) */
+  --dock-island-radius: calc(
+    40px * (1 - var(--staged-collapse)) +
+      (var(--dock-compact-tab) * 0.5) * var(--staged-collapse)
+  );
+  --tab-bar-island-border-radius: var(--dock-island-radius);
   --dock-tab-h: calc(
     var(--dock-tab-h-expanded) * (1 - var(--staged-collapse)) +
       var(--dock-compact-tab) * var(--staged-collapse)
@@ -54,11 +67,20 @@
   flex-shrink: 1;
   flex-basis: auto;
   width: auto;
-  max-width: calc(100% - (var(--dock-row-h) + var(--dock-gap)) * var(--staged-collapse));
-  min-width: min(calc(var(--dock-compact-tab) + var(--dock-gap)), 100%);
-  height: var(--dock-row-h);
-  max-height: var(--dock-row-h);
+  max-width: calc(100% - (var(--dock-fab-size) + var(--dock-gap)) * var(--staged-collapse));
+  min-width: min(var(--dock-compact-tab), 100%);
+  height: calc(var(--dock-tab-h) + var(--dock-list-pad) * 2);
+  max-height: calc(var(--dock-tab-h) + var(--dock-list-pad) * 2);
+  padding: var(--dock-list-pad) !important;
+  box-sizing: border-box;
   overflow: visible;
+  border-radius: var(--dock-island-radius);
+}
+
+.superapp-tabbar--concept-staged [role="tablist"] [class*="underlay"] {
+  padding: var(--dock-list-pad) !important;
+  box-sizing: border-box;
+  border-radius: var(--dock-island-radius);
 }
 
 .superapp-tabbar--concept-staged [role="tab"] {
@@ -66,6 +88,7 @@
   height: var(--dock-tab-h);
   min-height: var(--dock-tab-h);
   overflow: hidden;
+  border-radius: var(--dock-island-radius);
 }
 
 .superapp-tabbar--concept-staged [role="tab"]:not(:first-child) {
@@ -92,6 +115,20 @@
   opacity: var(--dock-label-opacity);
 }
 
+.superapp-tabbar--concept-staged [class*="tab-bar-island__frame"] {
+  min-width: var(--dock-tab-size);
+  width: var(--dock-tab-size);
+  height: var(--dock-tab-h);
+  max-height: var(--dock-tab-h);
+  border-radius: var(--dock-island-radius);
+}
+
+/* В компакте пилюля-заливка уходит — активный таб только иконкой */
+.superapp-tabbar--concept-staged [class*="tracker"] {
+  border-radius: var(--dock-island-radius);
+  opacity: clamp(0, calc((1 - var(--staged-collapse)) / 0.12), 1);
+}
+
 .superapp-tabbar--concept-staged [class*="tab-bar-island__icon"] {
   margin-top: var(--dock-icon-mt) !important;
   margin-bottom: var(--dock-icon-mb) !important;
@@ -113,8 +150,8 @@
 .superapp-tabbar--concept-staged .superapp-tabbar__fab {
   margin-left: auto !important;
   margin-right: 0 !important;
-  width: var(--dock-row-h);
-  height: var(--dock-row-h);
-  min-width: var(--dock-row-h);
-  min-height: var(--dock-row-h);
+  width: var(--dock-fab-size);
+  height: var(--dock-fab-size);
+  min-width: var(--dock-fab-size);
+  min-height: var(--dock-fab-size);
 }

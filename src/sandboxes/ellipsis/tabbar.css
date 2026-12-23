@@ -1,0 +1,4 @@
+/* Вариант 4: таббар уходит целиком (fade+scale в screen.css), без морфа островка */
+.superapp-tabbar--concept-ellipsis {
+  overflow: visible;
+}

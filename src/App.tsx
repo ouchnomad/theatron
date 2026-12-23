@@ -16,6 +16,10 @@ import { MobileTransition } from "./screens/MobileTransition";
 import { Dashboard } from "./screens/Dashboard";
 import { BankScreen, CarScreen, ConfirmationScreen, InternationalScreen, PolicyScreen } from "./screens/ExampleScreens";
 import {
+  DEFAULT_SHRINK_TUNE,
+  type TabBarShrinkTune,
+} from "./sandboxes/shrink/params";
+import {
   DEFAULT_DOCK_TUNE,
   type TabBarDockTune,
 } from "./sandboxes/dock/params";
@@ -24,6 +28,11 @@ import {
   REPLACE_BTN_H_COMPACT,
   type TabBarReplaceTune,
 } from "./sandboxes/replace/params";
+import {
+  DEFAULT_ELLIPSIS_TUNE,
+  ELLIPSIS_BTN_H_COMPACT,
+  type TabBarEllipsisTune,
+} from "./sandboxes/ellipsis/params";
 import {
   DEFAULT_STAGED_TUNE,
   STAGED_BTN_H_COMPACT,
@@ -173,7 +182,8 @@ const defaults: Scenario = {
   tabbarGradient: true,
   tabbarShrinkOnScroll: false,
   tabbarTabCount: "4", tabbarTrailingButton: true,
-  tabbarDockOnScroll: false, tabbarReplaceOnScroll: false, tabbarStagedOnScroll: false,
+  tabbarDockOnScroll: false, tabbarReplaceOnScroll: false,
+  tabbarEllipsisOnScroll: false, tabbarStagedOnScroll: false,
   scrollCollapseDelayMs: 0,
   scrollExpandAtEnd: false,
   footerButtonLabelMode: "fade",
@@ -260,6 +270,7 @@ export function App() {
   const [tabbarTrailingButton, setTabbarTrailingButton] = field("tabbarTrailingButton");
   const [tabbarDockOnScroll, setTabbarDockOnScroll] = field("tabbarDockOnScroll");
   const [tabbarReplaceOnScroll, setTabbarReplaceOnScroll] = field("tabbarReplaceOnScroll");
+  const [tabbarEllipsisOnScroll, setTabbarEllipsisOnScroll] = field("tabbarEllipsisOnScroll");
   const [tabbarStagedOnScroll, setTabbarStagedOnScroll] = field("tabbarStagedOnScroll");
   const [scrollCollapseDelayMs, setScrollCollapseDelayMs] = field("scrollCollapseDelayMs");
   const [scrollExpandAtEnd, setScrollExpandAtEnd] = field("scrollExpandAtEnd");
@@ -268,6 +279,14 @@ export function App() {
   const tabbarTabCountOptions = tabbarTrailingButton
     ? TABBAR_TAB_COUNTS
     : TABBAR_TAB_COUNTS.filter((option) => option.id !== "0");
+  const [shrinkTune, setShrinkTune] = useState<TabBarShrinkTune>(DEFAULT_SHRINK_TUNE);
+  const shrinkLiveProgressRef = useRef(0);
+  const updateShrinkTune = (patch: Partial<TabBarShrinkTune>) => {
+    setShrinkTune((current) => ({ ...current, ...patch }));
+  };
+  const rememberShrinkProgress = useCallback((progress: number) => {
+    shrinkLiveProgressRef.current = progress;
+  }, []);
   const [dockTune, setDockTune] = useState<TabBarDockTune>(DEFAULT_DOCK_TUNE);
   const dockLiveProgressRef = useRef(0);
   const updateDockTune = (patch: Partial<TabBarDockTune>) => {
@@ -283,6 +302,14 @@ export function App() {
   };
   const rememberReplaceProgress = useCallback((progress: number) => {
     replaceLiveProgressRef.current = progress;
+  }, []);
+  const [ellipsisTune, setEllipsisTune] = useState<TabBarEllipsisTune>(DEFAULT_ELLIPSIS_TUNE);
+  const ellipsisLiveProgressRef = useRef(0);
+  const updateEllipsisTune = (patch: Partial<TabBarEllipsisTune>) => {
+    setEllipsisTune((current) => ({ ...current, ...patch }));
+  };
+  const rememberEllipsisProgress = useCallback((progress: number) => {
+    ellipsisLiveProgressRef.current = progress;
   }, []);
   const [stagedTune, setStagedTune] = useState<TabBarStagedTune>(DEFAULT_STAGED_TUNE);
   const stagedLiveProgressRef = useRef(0);
@@ -305,15 +332,21 @@ export function App() {
   const tabbarShrinkActive = future && tabbarShrinkOnScroll;
   const tabbarDockActive = future && tabbarDockOnScroll;
   const tabbarReplaceActive = future && tabbarReplaceOnScroll;
+  const tabbarEllipsisActive = future && tabbarEllipsisOnScroll;
   const tabbarStagedActive = future && tabbarStagedOnScroll;
   const scrollConceptActive =
-    tabbarShrinkActive || tabbarDockActive || tabbarReplaceActive || tabbarStagedActive;
+    tabbarShrinkActive ||
+    tabbarDockActive ||
+    tabbarReplaceActive ||
+    tabbarEllipsisActive ||
+    tabbarStagedActive;
 
   useEffect(() => {
     if (future) return;
     setTabbarShrinkOnScroll(false);
     setTabbarDockOnScroll(false);
     setTabbarReplaceOnScroll(false);
+    setTabbarEllipsisOnScroll(false);
     setTabbarStagedOnScroll(false);
   }, [future]);
   useEffect(() => {
@@ -747,10 +780,90 @@ export function App() {
                 if (next) {
                   setTabbarDockOnScroll(false);
                   setTabbarReplaceOnScroll(false);
+                  setTabbarEllipsisOnScroll(false);
                   setTabbarStagedOnScroll(false);
                 }
               }}
-            />
+            >
+              <RangeControl
+                label="Длительность сжатия"
+                value={shrinkTune.collapseMs}
+                min={200}
+                max={1600}
+                step={20}
+                unit="мс"
+                disabled={!tabbarShrinkActive}
+                onChange={(collapseMs) => updateShrinkTune({ collapseMs })}
+              />
+              <RangeControl
+                label="Длительность раскрытия"
+                value={shrinkTune.expandMs}
+                min={200}
+                max={1600}
+                step={20}
+                unit="мс"
+                disabled={!tabbarShrinkActive}
+                onChange={(expandMs) => updateShrinkTune({ expandMs })}
+              />
+              <RangeControl
+                label="Компактный таб"
+                value={shrinkTune.compactTab}
+                min={28}
+                max={54}
+                unit="px"
+                disabled={!tabbarShrinkActive}
+                onChange={(compactTab) => updateShrinkTune({ compactTab })}
+              />
+              <RangeControl
+                label="Ширина слота"
+                value={shrinkTune.compactSlot}
+                min={36}
+                max={64}
+                unit="px"
+                disabled={!tabbarShrinkActive}
+                onChange={(compactSlot) => updateShrinkTune({ compactSlot })}
+              />
+              <RangeControl
+                label="Компактный FAB"
+                value={shrinkTune.compactFab}
+                min={28}
+                max={62}
+                unit="px"
+                disabled={!tabbarShrinkActive}
+                onChange={(compactFab) => updateShrinkTune({ compactFab })}
+              />
+              <Toggle
+                checked={shrinkTune.progressLocked}
+                disabled={!tabbarShrinkActive}
+                onChange={(progressLocked) => updateShrinkTune({
+                  progressLocked,
+                  progress: progressLocked
+                    ? shrinkLiveProgressRef.current
+                    : shrinkTune.progress,
+                })}
+                onLabel="Кадр зафиксирован"
+                offLabel="Зафиксировать кадр"
+              />
+              {shrinkTune.progressLocked && (
+                <RangeControl
+                  label="Прогресс"
+                  value={Math.round(shrinkTune.progress * 100)}
+                  min={0}
+                  max={100}
+                  unit="%"
+                  disabled={!tabbarShrinkActive}
+                  onChange={(progress) => updateShrinkTune({ progress: progress / 100 })}
+                />
+              )}
+              <button
+                type="button"
+                className="workspace__concept-reset"
+                disabled={!tabbarShrinkActive}
+                onClick={() => setShrinkTune(DEFAULT_SHRINK_TUNE)}
+              >
+                Сбросить анимацию
+              </button>
+            </AnimationConcept>
             <AnimationConcept
               title="Вариант 2. iOS стиль"
               enabled={tabbarDockOnScroll}
@@ -759,6 +872,7 @@ export function App() {
                 if (next) {
                   setTabbarShrinkOnScroll(false);
                   setTabbarReplaceOnScroll(false);
+                  setTabbarEllipsisOnScroll(false);
                   setTabbarStagedOnScroll(false);
                 }
               }}
@@ -850,6 +964,7 @@ export function App() {
                 if (next) {
                   setTabbarShrinkOnScroll(false);
                   setTabbarDockOnScroll(false);
+                  setTabbarEllipsisOnScroll(false);
                   setTabbarStagedOnScroll(false);
                 }
               }}
@@ -934,6 +1049,89 @@ export function App() {
               </button>
             </AnimationConcept>
             <AnimationConcept
+              title="Вариант 4. Многоточие"
+              enabled={tabbarEllipsisOnScroll}
+              onEnabledChange={(next) => {
+                setTabbarEllipsisOnScroll(next);
+                if (next) {
+                  setTabbarShrinkOnScroll(false);
+                  setTabbarDockOnScroll(false);
+                  setTabbarReplaceOnScroll(false);
+                  setTabbarStagedOnScroll(false);
+                }
+              }}
+            >
+              <RangeControl
+                label="Длительность сжатия"
+                value={ellipsisTune.collapseMs}
+                min={200}
+                max={1600}
+                step={20}
+                unit="мс"
+                disabled={!tabbarEllipsisActive}
+                onChange={(collapseMs) => updateEllipsisTune({ collapseMs })}
+              />
+              <RangeControl
+                label="Длительность раскрытия"
+                value={ellipsisTune.expandMs}
+                min={200}
+                max={1600}
+                step={20}
+                unit="мс"
+                disabled={!tabbarEllipsisActive}
+                onChange={(expandMs) => updateEllipsisTune({ expandMs })}
+              />
+              <RangeControl
+                label="Высота кнопок"
+                value={ellipsisTune.buttonCompactHeight}
+                min={36}
+                max={ELLIPSIS_BTN_H_COMPACT + 8}
+                unit="px"
+                disabled={!tabbarEllipsisActive}
+                onChange={(buttonCompactHeight) => updateEllipsisTune({ buttonCompactHeight })}
+              />
+              <RangeControl
+                label="Размер троеточия"
+                value={ellipsisTune.moreSize}
+                min={40}
+                max={64}
+                unit="px"
+                disabled={!tabbarEllipsisActive}
+                onChange={(moreSize) => updateEllipsisTune({ moreSize })}
+              />
+              <Toggle
+                checked={ellipsisTune.progressLocked}
+                disabled={!tabbarEllipsisActive}
+                onChange={(progressLocked) => updateEllipsisTune({
+                  progressLocked,
+                  progress: progressLocked
+                    ? ellipsisLiveProgressRef.current
+                    : ellipsisTune.progress,
+                })}
+                onLabel="Кадр зафиксирован"
+                offLabel="Зафиксировать кадр"
+              />
+              {ellipsisTune.progressLocked && (
+                <RangeControl
+                  label="Прогресс"
+                  value={Math.round(ellipsisTune.progress * 100)}
+                  min={0}
+                  max={100}
+                  unit="%"
+                  disabled={!tabbarEllipsisActive}
+                  onChange={(progress) => updateEllipsisTune({ progress: progress / 100 })}
+                />
+              )}
+              <button
+                type="button"
+                className="workspace__concept-reset"
+                disabled={!tabbarEllipsisActive}
+                onClick={() => setEllipsisTune(DEFAULT_ELLIPSIS_TUNE)}
+              >
+                Сбросить анимацию
+              </button>
+            </AnimationConcept>
+            <AnimationConcept
               title="Вариант 5. Поэтапный"
               enabled={tabbarStagedOnScroll}
               onEnabledChange={(next) => {
@@ -942,6 +1140,7 @@ export function App() {
                   setTabbarShrinkOnScroll(false);
                   setTabbarDockOnScroll(false);
                   setTabbarReplaceOnScroll(false);
+                  setTabbarEllipsisOnScroll(false);
                 }
               }}
             >
@@ -1065,6 +1264,7 @@ export function App() {
               ? footerBackground
               : multistep ? multistepBackground : legacyBackground;
             const replaceActive = !transition && isFuture && tabbarReplaceOnScroll;
+            const ellipsisActive = !transition && isFuture && tabbarEllipsisOnScroll;
             const stagedActive = !transition && isFuture && tabbarStagedOnScroll;
             return (
               <div key={version} className="version-slide" data-active={active} data-version={version}
@@ -1088,14 +1288,19 @@ export function App() {
                       tabbarShrinkOnScroll={!transition && isFuture && tabbarShrinkOnScroll}
                       tabbarDockOnScroll={!transition && isFuture && tabbarDockOnScroll}
                       tabbarReplaceOnScroll={replaceActive}
+                      tabbarEllipsisOnScroll={ellipsisActive}
                       tabbarStagedOnScroll={stagedActive}
                       scrollCollapseDelayMs={isFuture ? scrollCollapseDelayMs : 0}
                       scrollExpandAtEnd={isFuture && scrollExpandAtEnd}
+                      shrinkTune={shrinkTune}
                       dockTune={dockTune}
                       replaceTune={replaceTune}
+                      ellipsisTune={ellipsisTune}
                       stagedTune={stagedTune}
+                      onShrinkProgress={active ? rememberShrinkProgress : undefined}
                       onDockProgress={active ? rememberDockProgress : undefined}
                       onReplaceProgress={active ? rememberReplaceProgress : undefined}
+                      onEllipsisProgress={active ? rememberEllipsisProgress : undefined}
                       onStagedProgress={active ? rememberStagedProgress : undefined}
                       tabbarTabCount={Number(tabbarTabCount)}
                       tabbarTrailingButton={tabbarTrailingButton}

@@ -1,0 +1,55 @@
+.mobile-screen--figma[data-ellipsis] {
+  overflow: visible;
+}
+
+.mobile-screen[data-ellipsis] {
+  --p: var(--tabbar-collapse, 0);
+  --ellipsis-drop: var(--p);
+}
+
+.mobile-screen[data-ellipsis] .mobile-screen__footer {
+  z-index: 41;
+  overflow: visible;
+}
+
+.mobile-screen[data-ellipsis] .sticky-footer {
+  position: relative;
+  z-index: 2;
+}
+
+.mobile-screen[data-ellipsis] .mobile-screen__tabbar,
+.mobile-screen[data-ellipsis] .superapp-tabbar {
+  overflow: visible;
+}
+
+/*
+ * Не вешаем opacity/transform на таббар в покое:
+ * иначе backdrop-filter стекла не работает даже при --p: 0.
+ * Fade+scale только пока идёт морф (data-shrink-morph).
+ */
+.mobile-screen[data-ellipsis] .superapp-tabbar--concept-ellipsis[data-shrink-morph] {
+  opacity: max(0, 1 - var(--p) * 2.5);
+  transform: scale(calc(1 - var(--p) * 0.32));
+  transform-origin: 50% 100%;
+  will-change: opacity, transform;
+}
+
+.mobile-screen[data-ellipsis][data-ellipsis-away] .superapp-tabbar--concept-ellipsis {
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/* Футер садится на место таббара */
+.mobile-screen[data-ellipsis] .mobile-screen__footer {
+  bottom: calc(
+    var(--footer-bottom, 0px) * (1 - var(--ellipsis-drop)) +
+      (
+        var(--tabbar-bottom, 0px) + var(--tabbar-base-padding-bottom, 20px)
+      ) * var(--ellipsis-drop)
+  );
+  will-change: bottom;
+}
+
+.mobile-screen[data-ellipsis] .mobile-screen__tabbar[hidden] {
+  display: none !important;
+}

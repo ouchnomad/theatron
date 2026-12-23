@@ -2,13 +2,14 @@ import { getTabSlotWidth } from "../shared/tabBarLayout";
 import { lerpFromDurationMs } from "../shared/motion";
 
 /** Параметры «Вариант 5. Поэтапный»: док-коллапс + разъезд при футере. */
-export const STAGED_ROW_H = 62;
+export const STAGED_ROW_H = 48;
 export const STAGED_GAP = 8;
-export const STAGED_COMPACT_TAB = 54;
+export const STAGED_COMPACT_TAB = 48;
 export const STAGED_TAB_H_EXPANDED = 54;
 export const STAGED_BTN_H_EXPANDED = 56;
 export const STAGED_BTN_H_COMPACT = 48;
-export const STAGED_ISLAND_PAD = 8;
+/** Без запаса: при скролле таб и трейл одинаково 48px */
+export const STAGED_ISLAND_PAD = 0;
 export const STAGED_COLLAPSE_MS = 900;
 export const STAGED_EXPAND_MS = 960;
 /** Запас уезда оставшихся кусков за край экрана */

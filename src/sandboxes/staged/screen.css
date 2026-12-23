@@ -43,13 +43,13 @@
 
 .mobile-screen[data-staged-handoff] .superapp-tabbar--concept-staged [role="tablist"] {
   transform: translateX(
-    calc(-1 * (var(--dock-row-h, 62px) + var(--staged-exit-extra, 96px)) * var(--staged-exit))
+    calc(-1 * (var(--dock-row-h, 48px) + var(--staged-exit-extra, 96px)) * var(--staged-exit))
   );
 }
 
 .mobile-screen[data-staged-handoff] .superapp-tabbar--concept-staged .superapp-tabbar__fab {
   transform: translateX(
-    calc((var(--dock-row-h, 62px) + var(--staged-exit-extra, 96px)) * var(--staged-exit))
+    calc((var(--dock-row-h, 48px) + var(--staged-exit-extra, 96px)) * var(--staged-exit))
   );
 }
 
