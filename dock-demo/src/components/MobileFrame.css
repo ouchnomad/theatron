@@ -1,0 +1,47 @@
+.mobile-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.mobile-frame__device {
+  position: relative;
+  --frame-padding: 10px;
+  width: var(--frame-w);
+  height: var(--frame-h);
+  border-radius: 52px;
+  padding: var(--frame-padding);
+  background: linear-gradient(145deg, #3d3d45 0%, #1e1e22 100%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 24px 80px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+.mobile-frame__device[data-auto-inset]::after {
+  content: "";
+  position: absolute;
+  inset-inline: -12px;
+  bottom: calc(var(--frame-padding) + var(--auto-inset));
+  transform: translateY(50%);
+  border-top: 3px dashed #ffdf00;
+  z-index: 70;
+  pointer-events: none;
+}
+
+.mobile-frame__screen {
+  width: 100%;
+  height: 100%;
+  border-radius: 44px;
+  overflow: hidden;
+  background: #000;
+  position: relative;
+}
+
+.mobile-frame__caption {
+  margin: 0;
+  font-size: 0.75rem;
+  color: #6e6e78;
+  letter-spacing: 0.02em;
+}
