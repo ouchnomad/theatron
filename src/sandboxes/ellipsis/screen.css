@@ -23,15 +23,19 @@
 }
 
 /*
- * Не вешаем opacity/transform на таббар в покое:
- * иначе backdrop-filter стекла не работает даже при --p: 0.
- * Fade+scale только пока идёт морф (data-shrink-morph).
+ * Не вешаем opacity на корень таббара: это ломает backdrop-filter стекла
+ * на всём морфе (в т.ч. при обратном скролле). Scale — только на время морфа;
+ * fade — на вкладки и FAB, underlay остаётся непрозрачным.
  */
 .mobile-screen[data-ellipsis] .superapp-tabbar--concept-ellipsis[data-shrink-morph] {
-  opacity: max(0, 1 - var(--p) * 2.5);
   transform: scale(calc(1 - var(--p) * 0.32));
   transform-origin: 50% 100%;
-  will-change: opacity, transform;
+  will-change: transform;
+}
+
+.mobile-screen[data-ellipsis] .superapp-tabbar--concept-ellipsis[data-shrink-morph] [role="tab"],
+.mobile-screen[data-ellipsis] .superapp-tabbar--concept-ellipsis[data-shrink-morph] .superapp-tabbar__fab {
+  opacity: max(0, 1 - var(--p) * 2.5);
 }
 
 .mobile-screen[data-ellipsis][data-ellipsis-away] .superapp-tabbar--concept-ellipsis {

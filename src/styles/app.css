@@ -77,6 +77,26 @@
   margin-bottom: 10px;
 }
 
+.workspace__controls-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.workspace__controls-head .workspace__controls-label {
+  margin-bottom: 0;
+}
+
+.workspace__controls:not([data-open]) .workspace__controls-head {
+  margin-bottom: 0;
+}
+
+.workspace__controls:not([data-open]) .workspace__concept-chevron svg {
+  transform: rotate(-90deg);
+}
+
 .workspace__controls > :last-child { margin-bottom: 0; }
 .workspace__sidebar button { cursor: pointer; }
 .workspace__sidebar button:disabled { cursor: default; }

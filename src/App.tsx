@@ -546,8 +546,7 @@ export function App() {
         aria-label="Настройки элементов экрана"
       >
         {transition ? (["first", "second"] as const).map((page, index) => (
-          <section className="workspace__controls" key={page} aria-labelledby={page}>
-            <h2 className="workspace__controls-label" id={page}>Шторка экран {index + 1}</h2>
+          <ControlsSection key={page} id={page} title={`Шторка экран ${index + 1}`} defaultOpen={false}>
             {(["header", "body"] as const).map(part => {
               const darkHeader = theme === "dark" && part === "header";
               const headerKey = page === "first" ? "firstDarkHeader" : "darkHeader";
@@ -571,10 +570,9 @@ export function App() {
                 </div>
               );
             })}
-          </section>
+          </ControlsSection>
         )) : <>
-        <section className="workspace__controls" aria-labelledby="sheet-title">
-          <h2 className="workspace__controls-label" id="sheet-title">Шторка</h2>
+        <ControlsSection id="sheet-title" title="Шторка" defaultOpen={false}>
           <SegmentedControl label="Положение шторки" name="sheet-position" options={SHEET_POSITIONS}
             value={sheetModes[buildVersion]}
             onChange={(mode) => setSheetModes((current) => ({ ...current, [buildVersion]: mode }))} />
@@ -600,7 +598,7 @@ export function App() {
                 onChange={({ selected }) => { if (selected) set(String(selected.key)); }} />
             </div>
           ))}
-        </section>
+        </ControlsSection>
 
         <section className="workspace__controls" aria-labelledby="footer-title">
           <h2 className="workspace__controls-label" id="footer-title">Футер</h2>
@@ -1412,6 +1410,53 @@ function SegmentedControl<Value extends string>({
         {options.map(({ id, label }) => <Segment key={id} id={id} title={label} />)}
       </CoreSegments>
     </div>
+  );
+}
+
+function ControlsChevron() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+      <path
+        d="M4.2 6.2a.75.75 0 0 1 1.06 0L8 8.94l2.74-2.74a.75.75 0 1 1 1.06 1.06l-3.27 3.27a.75.75 0 0 1-1.06 0L4.2 7.26a.75.75 0 0 1 0-1.06Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+function ControlsSection({
+  id,
+  title,
+  children,
+  defaultOpen = true,
+}: {
+  id: string;
+  title: string;
+  children: ReactNode;
+  defaultOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+
+  return (
+    <section
+      className="workspace__controls"
+      aria-labelledby={id}
+      data-open={open ? "" : undefined}
+    >
+      <div className="workspace__controls-head">
+        <h2 className="workspace__controls-label" id={id}>{title}</h2>
+        <button
+          type="button"
+          className="workspace__concept-chevron"
+          aria-expanded={open}
+          aria-label={open ? "Скрыть настройки" : "Показать настройки"}
+          onClick={() => setOpen((current) => !current)}
+        >
+          <ControlsChevron />
+        </button>
+      </div>
+      {open ? children : null}
+    </section>
   );
 }
 
