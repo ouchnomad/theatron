@@ -22,6 +22,12 @@ export const scenarioSchema = z.object({
   replaceScrollLabelMode: z.enum(["fade","multiline"]),
   chromePositions: z.record(z.enum(["ios","android"]), z.enum(["top","bottom"])),
   screenId: z.string(), theme, headerColor: z.string(), bodyColor: z.string().optional(),
+  transitionColors: z.object({
+    gradient: z.boolean().optional(),
+    darkHeader: z.string().optional(),
+    first: z.object({ header: z.string(), body: z.string() }),
+    second: z.object({ header: z.string(), body: z.string() }),
+  }),
   sheetModes: z.record(version, z.enum(["auto","fullsize","minimized"])),
   headers: z.record(z.string(), z.enum(["home","inner"])),
   buildVersion: version, technology, useBottomSafeArea: z.boolean(), addSafeAreaInsets: z.boolean(),

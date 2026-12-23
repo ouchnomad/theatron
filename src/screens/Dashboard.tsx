@@ -27,7 +27,7 @@ const groups: [string, string[][]][] = [
   ["Инвестиции", [["Заработайте больше", "Инвестиции от 100 ₽", "invest-earn-more-mobile"], ["Открыть брокерский счёт", "", "invest-open-ba-mobile"], ["Цифровые активы", "Инвестиции будущего", "invest-dfa-mobile"], ["Альфа-инвестиции", "Торгуйте в браузере", "invest-alfa-investments-mobile"], ["Акции на выбор", "от 250 ₽", "invest-stocks-mobile"], ["Будьте в курсе событий", "Новости и аналитика", "invest-be-in-mobile"]]],
 ];
 
-export function Dashboard() {
+export function Dashboard({ onMobile }: { onMobile?: () => void } = {}) {
   return (
     <div className="example dashboard" data-name="📱 SuperApp">
       <div data-name="Sheet">
@@ -44,7 +44,13 @@ export function Dashboard() {
               <span><ClockLine24Icon />История</span><span><DiamondsLine24Icon />Открыть</span>
             </div>
             <div className="services">
-              {services.map(([name, tag, color]) => <div key={name} style={{ backgroundColor: color }}>{name}<span>{tag}</span></div>)}
+              {services.map(([name, tag, color]) => (
+                <div key={name} style={{ backgroundColor: color }}>
+                  {name}{name === "Мобайл" && onMobile && (
+                    <button className="open-mobile" type="button" aria-label="Мобайл" onClick={onMobile} />
+                  )}<span>{tag}</span>
+                </div>
+              ))}
               <strong>Все сервисы</strong>
             </div>
             {groups.map(([heading, items]) => (

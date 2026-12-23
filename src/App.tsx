@@ -12,6 +12,7 @@ import { DEFAULT_SUBTITLE, type ReplaceFooterButtonLabelMode, type StickyFooterB
 import { DummyScreen } from "./screens/DummyScreen";
 import { MobileScreen } from "./screens/MobileScreen";
 import { SduiScreen } from "./screens/SduiScreen";
+import { MobileTransition } from "./screens/MobileTransition";
 import { Dashboard } from "./screens/Dashboard";
 import { BankScreen, CarScreen, ConfirmationScreen, InternationalScreen, PolicyScreen } from "./screens/ExampleScreens";
 import {
@@ -35,6 +36,7 @@ const DEFAULT_SCREEN = { id: "dummy", label: "Dummy", Component: DummyScreen } a
 const SCREENS = [
   DEFAULT_SCREEN,
   { id: "main", label: "Главный", Component: Dashboard },
+  { id: "transition", label: "Переход с Главного", Component: Dashboard },
   { id: "car", label: "Ваш авто", Component: CarScreen },
   { id: "policy", label: "Защита от мошенников 1", Component: PolicyScreen },
   { id: "confirmation", label: "Защита от мошенников 2", Component: ConfirmationScreen },
@@ -96,6 +98,7 @@ const SURFACES = [
   { key: "surface", content: "SuperApp-Surface-Bg-Primary" },
   { key: "base", content: "Base-BG-Primary" },
 ];
+const DARK_HEADERS = [...SURFACES, { key: "gradient", content: "Градиент" }];
 const BROWSER_THEMES = [
   { id: "light", label: "Светлая" },
   { id: "dark", label: "Тёмная" },
@@ -140,6 +143,10 @@ const defaults: Scenario = {
   theme: "light",
   headerColor: "surface",
   bodyColor: undefined,
+  transitionColors: {
+    first: { header: "surface", body: "surface" },
+    second: { header: "base", body: "base" },
+  },
   sheetModes: {
     "as-is": "auto", "to-be": "auto",
   },
@@ -182,7 +189,13 @@ export function App() {
   const device = preview && !simulate;
   const [screenId, setScreen] = field("screenId");
   const screen = SCREENS.find(item => item.id === screenId) ?? DEFAULT_SCREEN;
+  const transition = screen.id === "transition";
+  const [transitionColors, setTransitionColors] = field("transitionColors");
   const [theme, setTheme] = field("theme");
+  const secondSheet = theme === "dark"
+    ? { ...transitionColors.second, header: transitionColors.darkHeader ??
+        (transitionColors.gradient === false ? transitionColors.second.header : "gradient") }
+    : transitionColors.second;
   const [headerColor, setHeaderColor] = field("headerColor");
   const [bodyColor, setBodyColor] = field("bodyColor");
   const [sheetModes, setSheetModes] = field("sheetModes");
@@ -451,19 +464,48 @@ export function App() {
         className="workspace__sidebar workspace__sidebar--right"
         aria-label="Настройки элементов экрана"
       >
+        {transition ? (["first", "second"] as const).map((page, index) => (
+          <section className="workspace__controls" key={page} aria-labelledby={page}>
+            <h2 className="workspace__controls-label" id={page}>Шторка экран {index + 1}</h2>
+            {(["header", "body"] as const).map(part => {
+              const darkHeader = theme === "dark" && page === "second" && part === "header";
+              const label = part === "header" ? "Фон хедера" : "Фон контента";
+              return (
+                <div className="workspace__footer-options" key={part}>
+                  <div className="workspace__footer-label">{label}</div>
+                  <Select block size={40} aria-label={label} options={darkHeader ? DARK_HEADERS : SURFACES}
+                    selected={darkHeader ? secondSheet.header : transitionColors[page][part]} onChange={({ selected }) => {
+                      if (!selected) return;
+                      if (darkHeader) {
+                        setTransitionColors(current => ({ ...current, darkHeader: String(selected.key) }));
+                        return;
+                      }
+                      setTransitionColors(current => ({
+                        ...current,
+                        [page]: { ...current[page], [part]: String(selected.key) },
+                      }));
+                    }} />
+                </div>
+              );
+            })}
+          </section>
+        )) : <>
         <section className="workspace__controls" aria-labelledby="sheet-title">
           <h2 className="workspace__controls-label" id="sheet-title">Шторка</h2>
           <SegmentedControl label="Положение шторки" name="sheet-position" options={SHEET_POSITIONS}
             value={sheetModes[buildVersion]}
             onChange={(mode) => setSheetModes((current) => ({ ...current, [buildVersion]: mode }))} />
           {screen.id !== "main" && (
-            <Select block size={40} aria-label="Тип хедера миниапа" options={HEADER_TYPES}
+            <div className="workspace__footer-options">
+              <div className="workspace__footer-label">Контент хедера</div>
+              <Select block size={40} aria-label="Контент хедера" options={HEADER_TYPES}
               selected={(headers[screen.id] ?? "inner")} onChange={({ selected }) => {
                 const kind = selected?.key;
                 if (kind === "home" || kind === "inner") {
                   setHeaders((current) => ({ ...current, [screen.id]: kind }));
                 }
               }} />
+            </div>
           )}
           {[
             { label: "Фон хедера", value: headerColor, set: setHeaderColor },
@@ -719,6 +761,7 @@ export function App() {
               max={MAX_ANDROID_HOME_HEIGHT} onChange={setAndroidHomeHeightInput} />
           )}
         </section>
+        </>}
       </aside>
       </div>
       <main inert={preview && viewer.open} className="workspace__preview" data-visible-insets={visibleInsets.join(" ")} data-show-layer={showLayer}>
@@ -730,7 +773,7 @@ export function App() {
             const background: StickyFooterBackground = isFuture
               ? footerBackground
               : multistep ? multistepBackground : legacyBackground;
-            const replaceActive = isFuture && tabbarReplaceOnScroll;
+            const replaceActive = !transition && isFuture && tabbarReplaceOnScroll;
             return (
               <div key={version} className="version-slide" data-active={active} data-version={version}
                 onPointerDown={() => setBuildVersion(version)}>
@@ -738,24 +781,24 @@ export function App() {
                   <MobileFrame deviceLabel={platformSystem === "android" ? "Android" : "iPhone 15"}>
                     <MobileScreen
                       key={screen.id}
-                      main={screen.id === "main"}
-                      sheetMode={sheetModes[version]}
+                      main={transition || screen.id === "main"}
+                      sheetMode={transition ? "minimized" : sheetModes[version]}
                       theme={theme}
-                      headerColor={headerColor}
-                      bodyColor={bodyColor ?? (screen.id === "main" ? "surface" : "base")}
+                      headerColor={transition ? transitionColors.first.header : headerColor}
+                      bodyColor={transition ? transitionColors.first.body : bodyColor ?? (screen.id === "main" ? "surface" : "base")}
                       onMetrics={active ? setMetrics : undefined}
                       contractOverride={contractInput === undefined ? undefined : px(contractInput, MAX_FOOTER_GAP)}
                       screenLabel={screen.label}
                       startAtEnd={screen.id === "dummy"}
                       scenario={active ? scenario : { ...scenario, version }}
-                      tabbarVisible={tabbarVisible}
+                      tabbarVisible={!transition && tabbarVisible}
                       tabbarGradient={tabbarGradient}
-                      tabbarShrinkOnScroll={isFuture && tabbarShrinkOnScroll}
-                      tabbarDockOnScroll={isFuture && tabbarDockOnScroll}
+                      tabbarShrinkOnScroll={!transition && isFuture && tabbarShrinkOnScroll}
+                      tabbarDockOnScroll={!transition && isFuture && tabbarDockOnScroll}
                       tabbarReplaceOnScroll={replaceActive}
                       tabbarTabCount={Number(tabbarTabCount)}
                       tabbarTrailingButton={tabbarTrailingButton}
-                      footer={footerVisible && footerContent.length > 0
+                      footer={!transition && footerVisible && footerContent.length > 0
                         ? {
                             content: footerContent, primaryLabel, secondaryLabel, subtitleText,
                             background,
@@ -778,11 +821,13 @@ export function App() {
                       contentGapOverride={overrideFor(version)}
                       contentSideGap={HOST_SIDE_GAP}
                       homeIndicator={{
-                        visible: !device && homeIndicatorVisible,
-                        height: device ? viewer.bottom : platformSystem === "ios" ? IOS_HOME_HEIGHT : px(androidHomeHeightInput, MAX_ANDROID_HOME_HEIGHT),
+                        visible: !transition && !device && homeIndicatorVisible,
+                        height: transition ? 0 : device ? viewer.bottom : platformSystem === "ios" ? IOS_HOME_HEIGHT : px(androidHomeHeightInput, MAX_ANDROID_HOME_HEIGHT),
                       }}
                     >
-                      <PreviewScreen headerKind={(headers[screen.id] ?? "inner")} />
+                      {transition
+                        ? <MobileTransition colors={secondSheet} />
+                        : <PreviewScreen headerKind={headers[screen.id] ?? "inner"} />}
                     </MobileScreen>
                   </MobileFrame>
                 </div>

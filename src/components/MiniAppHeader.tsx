@@ -1,11 +1,11 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { NavigationQrScanLine24Icon } from "@alfalab/icons-glyph-26/NavigationQrScanLine24Icon";
 import { ChevronLeftLine24Icon } from "@alfalab/icons-glyph-26/ChevronLeftLine24Icon";
-import { CrossLine20Icon } from "@alfalab/icons-glyph-26/CrossLine20Icon";
+import { CrossLine24Icon } from "@alfalab/icons-glyph-26/CrossLine24Icon";
 
 export type HeaderKind = "home" | "inner";
 
-export function MiniAppHeader({ kind, title = "Обзор", bank }: { kind: HeaderKind; title?: string; bank?: boolean }) {
+export function MiniAppHeader({ kind, title = "Обзор", bank, onClose }: { kind: HeaderKind; title?: string; bank?: boolean; onClose?: () => void }) {
   const header = useRef<HTMLElement>(null);
   const [compactTitle, setCompactTitle] = useState("");
 
@@ -26,9 +26,13 @@ export function MiniAppHeader({ kind, title = "Обзор", bank }: { kind: Head
     <header ref={header} className="mini-header" data-name="Navbar" data-kind={kind}>
       <div className="mini-header__handle" aria-hidden="true" />
       {kind === "home" && <h2>{title}</h2>}
-      <span className="mini-header__action" aria-hidden="true">
-        {kind === "home" ? <CrossLine20Icon /> : <ChevronLeftLine24Icon />}
-      </span>
+      {onClose ? (
+        <button type="button" className="mini-header__action" aria-label="Закрыть Мобайл" onClick={onClose}>
+          <CrossLine24Icon />
+        </button>
+      ) : <span className="mini-header__action" aria-hidden="true">
+        {kind === "home" ? <CrossLine24Icon /> : <ChevronLeftLine24Icon />}
+      </span>}
       {kind === "inner" && !bank && (
         <div className="mini-header__title" aria-hidden="true">{compactTitle}</div>
       )}
