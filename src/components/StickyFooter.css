@@ -194,266 +194,136 @@
   outline-offset: 2px;
 }
 
-/* TOBE: концепты 2–3 — общие токены островка и оболочка кнопок. */
-.sticky-footer--dock,
-.sticky-footer--replace {
-  --footer-island-radius: 32px;
-}
-
-.sticky-footer--dock .sticky-footer__island[data-background="glass"],
-.sticky-footer--replace .sticky-footer__island[data-background="glass"] {
-  --tab-bar-island-border-radius: var(--footer-island-radius);
-  border-radius: var(--footer-island-radius);
-}
-
-.sticky-footer--replace .sticky-footer__island {
-  overflow: visible;
-}
-
-.sticky-footer--dock .sticky-footer__glass,
-.sticky-footer--replace .sticky-footer__glass {
-  border-radius: var(--footer-island-radius);
-}
-
-.sticky-footer--dock .sticky-footer__buttons-shell,
-.sticky-footer--replace .sticky-footer__buttons-shell {
-  display: flex;
-  flex: 1 1 auto;
-  align-items: stretch;
-  gap: 4px;
-  min-width: 0;
-  width: 100%;
-}
-
-.sticky-footer--dock .sticky-footer__buttons,
-.sticky-footer--replace .sticky-footer__buttons {
-  gap: 0;
-}
-
-/* Концепт 2: футер делится — кнопки в док, подписи/экшены остаются островком. */
-.sticky-footer--dock {
-  --p: var(--footer-collapse, 0);
-  box-sizing: border-box;
-  padding: calc(var(--footer-top-gap, 20px) * (1 - var(--p))) 12px 0;
-  --dock-row-h: 62px;
-  --dock-gap: 8px;
-  /* Слот активного таба в таблисте: 54px таб + 8px padding островка */
-  --dock-tab-slot: 62px;
-  /*
-   * Зазор до ряда таббара + 4px на пэддинг островка кнопок (выровнять с tablist/FAB 62px).
-   */
-  --dock-drop: calc(
-    var(--footer-dock-drop, var(--footer-outer-gap, 8px)) + 4px * var(--p)
-  );
-  --dock-inset-start: calc((var(--dock-tab-slot) + var(--dock-gap)) * var(--p));
-  --dock-inset-end: calc((var(--dock-row-h) + var(--dock-gap)) * var(--p));
-}
-
-.sticky-footer--dock .sticky-footer__island {
-  overflow: visible;
-}
-
-.sticky-footer--dock .sticky-footer__island[data-background="glass"] {
-  overflow: visible;
-}
-
-.sticky-footer--dock .sticky-footer__island:not([data-meta]) {
-  padding: calc(4px * (1 - var(--p)));
-}
-
-.sticky-footer--dock .sticky-footer__island[data-background="solid"]:not([data-meta]) {
-  background: color-mix(in srgb, #fff calc((1 - var(--p)) * 100%), transparent);
-  box-shadow: 0 4px 16px rgba(3, 3, 6, calc(0.08 * (1 - var(--p))));
-}
-
-.sticky-footer--dock .sticky-footer__island:not([data-meta]) .sticky-footer__glass {
-  opacity: calc(1 - var(--p));
-}
-
-.sticky-footer--dock .sticky-footer__island[data-meta] {
-  border-radius: var(--footer-island-radius);
-  overflow: visible;
-  /* Горизонтальные отступы островка убираем при сжатии — кнопки в доке как без meta */
-  padding-top: 4px;
-  padding-inline: calc(4px * (1 - var(--p)));
-  /* До скролла — те же 4px снизу, что у островка без meta */
-  padding-bottom: calc(4px * (1 - var(--p)));
-}
-
-.sticky-footer--dock .sticky-footer__island[data-meta] .sticky-footer__glass {
-  border-radius: inherit;
-  overflow: hidden;
-}
-
-/* Лейаут дока интерполируем по --p: бинарный флаг даёт скачок отступов при обратном скролле. */
-.sticky-footer--dock .sticky-footer__buttons {
+/* Both layouts share the same button nodes, including during reversal. */
+.sticky-footer[data-version="to-be"] .sticky-footer__buttons {
   position: relative;
-  z-index: 2;
-  box-sizing: border-box;
-  display: flex;
-  align-items: flex-end;
-  width: 100%;
-  transform: translateY(calc(var(--dock-drop) * var(--p)));
-  margin-bottom: calc(var(--dock-row-h) * var(--p) * -1);
-  padding-left: var(--dock-inset-start);
-  padding-right: var(--dock-inset-end);
+  justify-content: flex-end;
 }
-
-.sticky-footer--dock .sticky-footer__buttons-shell {
-  position: relative;
-  isolation: isolate;
-  align-items: stretch;
-  align-self: flex-end;
-  box-sizing: border-box;
-  width: 100%;
-  min-height: calc(var(--dock-row-h) * var(--p));
-  padding: calc(4px * var(--p));
-  border-radius: calc(var(--footer-island-radius) * var(--p));
-  overflow: visible;
-}
-
-.sticky-footer--dock .sticky-footer__buttons-shell[data-background="solid"] {
-  background: color-mix(in srgb, #fff calc(var(--p) * 100%), transparent);
-  box-shadow: 0 4px 16px rgba(3, 3, 6, calc(0.08 * var(--p)));
-}
-
-.sticky-footer--dock .sticky-footer__buttons-shell[data-background="glass"] {
-  box-shadow: 0 4px 16px rgba(3, 3, 6, calc(0.08 * var(--p)));
-}
-
-.sticky-footer--dock .sticky-footer__buttons-glass {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  border-radius: inherit;
-  opacity: var(--p);
-  overflow: visible;
-}
-
-.sticky-footer--dock .sticky-footer__buttons-shell .sticky-footer__buttons-glass > [data-position="start"]::before {
-  border-right-width: 0;
-}
-
-.sticky-footer--dock .sticky-footer__buttons-shell .sticky-footer__buttons-glass > [data-position="end"]::before {
-  border-left-width: 0;
-}
-
-/* Концепт 3: кнопки 56px → 48px при замене таббара */
-.sticky-footer--replace {
-  --p: var(--footer-collapse, 0);
-  box-sizing: border-box;
-  padding: var(--footer-top-gap) 12px 0;
-}
-
-.sticky-footer--replace .sticky-footer__island {
-  padding: 4px;
-}
-
-.sticky-footer--replace .sticky-footer__buttons-shell {
-  overflow: visible;
-}
-
-.sticky-footer--replace .sticky-footer__primary,
-.sticky-footer--replace .sticky-footer__secondary {
+.sticky-footer[data-version="to-be"] .sticky-footer__buttons button {
   min-width: 0;
-  overflow: hidden;
-  box-sizing: border-box;
-  padding: 4px 24px;
-  min-height: calc(56px - 8px * var(--p));
-  max-height: calc(48px + 1000px * (1 - var(--p)));
-  font-size: 14px;
-  line-height: 18px;
-}
-
-.sticky-footer--replace .sticky-footer__btn-label {
-  display: block;
-  flex: 1 1 auto;
-  min-width: 0;
-  max-width: 100%;
-  overflow: hidden;
-}
-
-.sticky-footer--replace .sticky-footer__btn-label[data-fade] {
-  --marquee-edge-fade: 18px;
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 var(--marquee-edge-fade),
-    #000 calc(100% - var(--marquee-edge-fade)),
-    transparent
-  );
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 var(--marquee-edge-fade),
-    #000 calc(100% - var(--marquee-edge-fade)),
-    transparent
-  );
-}
-
-.sticky-footer--replace .sticky-footer__btn-label-track {
-  display: inline-flex;
-  justify-content: center;
+  padding-inline: 8px;
+  flex: none;
   width: 100%;
-  white-space: nowrap;
+  min-height: var(--button-h);
+  transition: width var(--motion), min-height var(--motion), height var(--motion);
 }
-
-.sticky-footer--replace .sticky-footer__btn-label-track[data-marquee] {
-  justify-content: flex-start;
-  width: max-content;
-  gap: var(--marquee-gap, 32px);
-  animation: sticky-footer-btn-marquee var(--marquee-duration, 8s) linear infinite;
-}
-
-.sticky-footer--replace .sticky-footer__btn-label-chunk {
-  flex-shrink: 0;
-}
-
-.sticky-footer--replace .sticky-footer__btn-label--multiline {
+.sticky-footer[data-version="to-be"] .sticky-footer__buttons button span {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  line-clamp: 2;
   overflow: hidden;
-  white-space: normal;
-  text-align: center;
   overflow-wrap: anywhere;
 }
+.sticky-footer[data-version="to-be"] .sticky-footer__buttons button:not(:only-child) {
+  width: calc(50% - 2px);
+}
+.sticky-footer[data-version="to-be"] .sticky-footer__secondary:not(:only-child) {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+}
+.sticky-footer[data-version="to-be"]:not([data-stack])[data-folded] button.sticky-footer__secondary { width: var(--more-size); }
+.sticky-footer[data-version="to-be"]:not([data-stack])[data-folded] button.sticky-footer__primary { width: calc(100% - var(--more-size) - 4px); }
 
-.sticky-footer--replace[data-replace-label-mode="multiline"] .sticky-footer__primary,
-.sticky-footer--replace[data-replace-label-mode="multiline"] .sticky-footer__secondary {
+/* Dock demo: the full-width secondary fades out, then a separate restore button appears. */
+@property --stack-progress {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+.sticky-footer[data-stack] {
+  --stack-progress: 0;
+  transition: --stack-progress var(--motion), padding var(--motion);
+}
+.sticky-footer[data-stack][data-folded] { --stack-progress: 1; }
+.sticky-footer[data-stack] .sticky-footer__buttons {
+  --t: min(1, calc(var(--stack-progress) / .72));
+  --row: calc(var(--t) * var(--t) * (3 - 2 * var(--t)));
+  height: calc(120px + (var(--row-h) - 120px) * var(--stack-progress));
+}
+.sticky-footer[data-stack] .sticky-footer__buttons[data-pad] { margin-top: 4px; padding-top: 0; }
+.sticky-footer[data-version="to-be"][data-stack] .sticky-footer__buttons button:not(:only-child) {
+  position: absolute;
+  height: calc(56px + (var(--button-h) - 56px) * var(--stack-progress));
+  min-height: 0;
+  transition: none;
+  width: 100%;
+}
+.sticky-footer[data-version="to-be"][data-stack] .sticky-footer__buttons button.sticky-footer__primary {
+  top: 0;
+  right: 0;
+  width: calc(100% - (var(--more-size) + 4px) * var(--row));
+}
+.sticky-footer[data-stack] .sticky-footer__secondary:not(.sticky-footer__expand) {
+  opacity: clamp(0, 1 - 4 * var(--stack-progress), 1);
+}
+.sticky-footer[data-version="to-be"][data-stack] .sticky-footer__buttons button.sticky-footer__expand {
+  width: var(--more-size);
+  height: var(--more-size);
+  opacity: clamp(0, (var(--stack-progress) - .55) / .45, 1);
+  scale: calc(.5 + .5 * var(--stack-progress));
+}
+.sticky-footer__extra {
+  display: grid;
+  width: 100%;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--motion), padding var(--motion);
+}
+.sticky-footer__extra[data-small] { grid-template-rows: 0fr; padding-top: 32px; }
+.sticky-footer__action-list { overflow: hidden; min-height: 0; transition: opacity var(--motion); }
+.sticky-footer__extra[data-small] .sticky-footer__action-list { opacity: 0; }
+.sticky-footer__more { position: absolute; top: 4px; left: 0; width: 100%; text-align: center; color: var(--ink, #212124); font: 500 14px/32px "Alfa Interface Sans", sans-serif; }
+.sticky-footer__more summary { list-style: none; cursor: pointer; }
+.sticky-footer__more summary::-webkit-details-marker { display:none; }
+.sticky-footer__more .sticky-footer__actions {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 240px;
+  border-radius: 20px;
+  background: var(--panel, white);
+  box-shadow: 0 4px 24px #0002;
+  z-index: 3;
+}
+
+.sticky-footer[data-version="to-be"] .sticky-footer__secondary span { transition: opacity calc(var(--duration) * 0.375); }
+.sticky-footer:not([data-stack])[data-folded] .sticky-footer__secondary span { opacity: 0; }
+.sticky-footer[data-version="to-be"] .sticky-footer__secondary:not(:only-child)::after {
+  content: "";
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: -8px 0, 8px 0;
+  opacity: 0;
+  transform: scale(.6);
+  transition: opacity calc(var(--duration) * 0.375), transform var(--motion);
+}
+.sticky-footer[data-version="to-be"]:not([data-stack])[data-folded] .sticky-footer__secondary:not(:only-child)::after {
+  opacity: 1;
+  transform: scale(1);
+  transition-delay: calc(var(--duration) * 0.375), 0ms;
+}
+.sticky-footer[data-version="to-be"][data-stack] .sticky-footer__expand:not(:only-child)::after {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+.sticky-footer[data-folded]:not([data-stack]) .sticky-footer__buttons {
+  min-height: var(--row-h);
   align-items: center;
 }
-
-@keyframes sticky-footer-btn-marquee {
-  0% {
-    transform: translateX(0);
-  }
-
-  100% {
-    transform: translateX(calc(-1 * (var(--marquee-shift, 0px) + var(--marquee-gap, 32px))));
-  }
+.sticky-footer[data-version="to-be"][data-folded]:not([data-stack]) button.sticky-footer__secondary {
+  height: var(--more-size);
+  min-height: var(--more-size);
+  bottom: calc((var(--row-h) - var(--more-size)) / 2);
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .sticky-footer--replace .sticky-footer__btn-label-track[data-marquee] {
-    animation: none;
-    display: block;
-    width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
+.sticky-footer[data-stack] .sticky-footer__buttons button.sticky-footer__primary {
+  top: calc((var(--row-h) - var(--button-h)) * var(--stack-progress) / 2);
 }
-
-.sticky-footer--dock .sticky-footer__primary,
-.sticky-footer--dock .sticky-footer__secondary {
-  flex: 1 1 0;
-  align-self: center;
-  min-width: 0;
-  min-height: calc(56px - 2px * var(--p));
-  max-height: calc(54px + 1000px * (1 - var(--p)));
-  padding-inline: calc(24px - 8px * var(--p));
-  font-size: calc(16px - 2px * var(--p));
-  line-height: calc(20px - 2px * var(--p));
+.sticky-footer[data-stack] .sticky-footer__buttons button.sticky-footer__expand {
+  bottom: calc((var(--row-h) - var(--more-size)) / 2);
 }

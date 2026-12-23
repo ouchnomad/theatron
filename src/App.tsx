@@ -1,3 +1,4 @@
+import { defaultMotion, ranges, type Parameter, type AnimationSettings } from "./lib/animation";
 import { Segment, SegmentedControl as CoreSegments } from "@alfalab/core-components-segmented-control";
 import { Input } from "@alfalab/core-components-input";
 import { Select } from "@alfalab/core-components-select";
@@ -8,7 +9,7 @@ import { NumericControl, px } from "./components/NumericControl";
 import { InsetLegend, type InsetMetrics } from "./components/InsetLegend";
 import { useEffect, useMemo, useState } from "react";
 import { MobileFrame } from "./components/MobileFrame";
-import { DEFAULT_SUBTITLE, type ReplaceFooterButtonLabelMode, type StickyFooterBackground, type StickyFooterPart } from "./components/StickyFooter";
+import { DEFAULT_SUBTITLE, type StickyFooterBackground, type StickyFooterPart } from "./components/StickyFooter";
 import { DummyScreen } from "./screens/DummyScreen";
 import { MobileScreen } from "./screens/MobileScreen";
 import { SduiScreen } from "./screens/SduiScreen";
@@ -121,16 +122,16 @@ const VISIBILITY_OPTIONS = [
   { id: "show", label: "Показать" },
   { id: "hide", label: "Скрыть" },
 ] as const;
-const REPLACE_FOOTER_LABEL_MODES: readonly {
-  id: ReplaceFooterButtonLabelMode;
-  label: string;
-}[] = [
-  { id: "fade", label: "Фейд" },
-  { id: "multiline", label: "2 строки" },
+const SCROLL_MODES = [
+  { key: "none", content: "Без изменений" },
+  { key: "minimize", content: "Минимизировать" },
+  { key: "hide", content: "Скрыть вниз" },
+  { key: "staged", content: "Поэтапный" },
+  { key: "shrink", content: "Сжать вкладки" },
 ];
 
 const DEFAULT_FOOTERS: Record<Technology, FooterSettings> = {
-  host: { content: ["primary"], background: "solid", legacyBackground: "transparent" },
+  host: { content: ["primary", "secondary", "subtitle"], background: "solid", legacyBackground: "transparent" },
   multistep: { content: ["primary", "subtitle"], background: "solid", legacyBackground: "screen" },
   sdui: { content: ["primary"], background: "solid", legacyBackground: "screen" },
   "multistep-sdui": { content: ["primary"], background: "solid", legacyBackground: "screen" },
@@ -151,18 +152,16 @@ const defaults: Scenario = {
     "as-is": "auto", "to-be": "auto",
   },
   headers: { dummy: "home", sdui: "inner" },
-  buildVersion: "as-is",
+  buildVersion: "to-be",
   technology: "host",
   useBottomSafeArea: true,
   addSafeAreaInsets: true,
   tabbarVisible: true,
   tabbarGradient: true,
-  tabbarShrinkOnScroll: false,
+  animations: {},
+  scrollMode: "none", separateTrail: true, unifiedFooter: false, verticalButtons: false, keepBoth: false,
   tabbarTabCount: "4", tabbarTrailingButton: true,
-  tabbarDockOnScroll: false, tabbarReplaceOnScroll: false,
-  replaceScrollPrimaryLabel: "Оплатить 12 990 ₽ за год",
-  replaceScrollSecondaryLabel: "Изменить способ оплаты",
-  replaceScrollLabelMode: "fade",
+
   chromePositions: { ios: "top", android: "bottom" },
   homeIndicatorVisible: true,
   androidHomeHeightInput: "23",
@@ -222,7 +221,6 @@ export function App() {
   }
 
   const [tabbarGradient, setTabbarGradient] = field("tabbarGradient");
-  const [tabbarShrinkOnScroll, setTabbarShrinkOnScroll] = field("tabbarShrinkOnScroll");
   const [homeIndicatorVisible, setHomeIndicatorVisible] = field("homeIndicatorVisible");
   const [androidHomeHeightInput, setAndroidHomeHeightInput] = field("androidHomeHeightInput");
   const [footerVisible, setFooterVisible] = field("footerVisible");
@@ -244,11 +242,6 @@ export function App() {
   const gapKeyFor = (version: BuildVersion) => [screen.id, version, platformSystem, platformMode, technology, absoluteFooter].join("/");
   const [tabbarTabCount, setTabbarTabCount] = field("tabbarTabCount");
   const [tabbarTrailingButton, setTabbarTrailingButton] = field("tabbarTrailingButton");
-  const [tabbarDockOnScroll, setTabbarDockOnScroll] = field("tabbarDockOnScroll");
-  const [tabbarReplaceOnScroll, setTabbarReplaceOnScroll] = field("tabbarReplaceOnScroll");
-  const [replaceScrollPrimaryLabel, setReplaceScrollPrimaryLabel] = field("replaceScrollPrimaryLabel");
-  const [replaceScrollSecondaryLabel, setReplaceScrollSecondaryLabel] = field("replaceScrollSecondaryLabel");
-  const [replaceScrollLabelMode, setReplaceScrollLabelMode] = field("replaceScrollLabelMode");
   const [chromePositions, setChromePositions] = field("chromePositions");
   const tabbarTabCountOptions = tabbarTrailingButton
     ? TABBAR_TAB_COUNTS
@@ -263,14 +256,54 @@ export function App() {
     addSafeAreaInsets,
   }), [buildVersion, platformSystem, platformMode, technology, useBottomSafeArea, addSafeAreaInsets]);
   const future = buildVersion === "to-be";
-  const tabbarReplaceActive = future && tabbarReplaceOnScroll;
+  const [animations, setAnimations] = field("animations");
+  const [scrollMode, setScrollMode] = field("scrollMode");
+  const [separateTrail, setSeparateTrail] = field("separateTrail");
+  const [unifiedFooter, setUnifiedFooter] = field("unifiedFooter");
+  const [verticalButtons, setVerticalButtons] = field("verticalButtons");
+  const [keepBoth, setKeepBoth] = field("keepBoth");
+  const pair = footerContent.includes("primary") && footerContent.includes("secondary");
+  const foldSecondary = pair && (verticalButtons || !keepBoth);
+  const dots = footerVisible && foldSecondary;
+  const motionKey = scrollMode === "minimize" && dots ? "ellipsis" : scrollMode;
+  const motion = animations[motionKey] ?? defaultMotion;
+  const updateMotion = (patch: Partial<AnimationSettings>) => setAnimations(prev => ({
+    ...prev, [motionKey]: { ...(prev[motionKey] ?? defaultMotion), ...patch },
+  }));
+  const parameters: Parameter[] = ["delay", "collapseMs", "expandMs"];
+  if (scrollMode === "shrink") {
+    if (tabbarTabCount !== "0") parameters.push("tabHeight", "compactSlot");
+    if (tabbarTrailingButton) parameters.push("compactFab");
+  } else {
+    if (scrollMode === "staged") {
+      parameters.push("compactTab", "gap");
+      if (footerVisible && footerContent.length) parameters.push("exitExtra");
+    }
+    if (scrollMode === "hide") parameters.push("tabbarScale", "hideExtra");
+    if (scrollMode === "minimize") {
+      const hasSlot = !dots || (tabbarTrailingButton && (separateTrail || tabbarTabCount === "0"));
+      if (hasSlot) parameters.push("compactTab");
+      if (hasSlot && footerVisible && footerContent.length) parameters.push("gap");
+      if (dots && tabbarTabCount !== "0") parameters.push("exitExtra");
+    }
+    if (footerVisible && footerContent.some(part => part === "primary" || part === "secondary")) parameters.push("buttonHeight");
+    if (dots) parameters.push("moreSize");
+  }
+  const slider = (key: Parameter) => {
+    const [title, min, limit, step, unit] = ranges[key];
+    const label = key === "exitExtra" && scrollMode === "staged" ? "Запас уезда кусков" : title;
+    const max = key === "buttonHeight" && (scrollMode === "hide" || scrollMode === "staged") ? 56 : limit;
+    return (
+      <label key={key} className="workspace__slider">
+        {label}<span>{motion[key]} {unit}</span>
+        <input type="range" min={min} max={max} step={step} value={motion[key]}
+          aria-label={label} aria-valuetext={motion[key] + " " + unit}
+          onChange={event => updateMotion({ [key]: event.currentTarget.valueAsNumber })} />
+      </label>
+    );
+  };
+  const compact = tabbarVisible && (scrollMode === "minimize" || scrollMode === "hide" || scrollMode === "staged");
 
-  useEffect(() => {
-    if (future) return;
-    setTabbarShrinkOnScroll(false);
-    setTabbarDockOnScroll(false);
-    setTabbarReplaceOnScroll(false);
-  }, [future]);
   useEffect(() => {
     if (tabbarTrailingButton || tabbarTabCount !== "0") return;
     setTabbarTabCount("4");
@@ -344,7 +377,7 @@ export function App() {
           <h2 className="workspace__controls-label">
             Экран
           </h2>
-          <Select
+          <Select preventFlip={false}
             block
             size={40}
             aria-label="Экран"
@@ -412,7 +445,7 @@ export function App() {
           <h2 className="workspace__controls-label" id="technology-title">
             Технология
           </h2>
-          <Select
+          <Select preventFlip={false}
             block
             size={40}
             aria-label="Технология"
@@ -478,7 +511,7 @@ export function App() {
               return (
                 <div className="workspace__footer-options" key={part}>
                   <div className="workspace__footer-label">{label}</div>
-                  <Select block size={40} aria-label={label} options={darkHeader ? DARK_HEADERS : SURFACES}
+                  <Select preventFlip={false} block size={40} aria-label={label} options={darkHeader ? DARK_HEADERS : SURFACES}
                     selected={part === "header" ? selectedHeader : transitionColors[page].body} onChange={({ selected }) => {
                       if (!selected) return;
                       if (darkHeader) {
@@ -503,7 +536,7 @@ export function App() {
           {screen.id !== "main" && (
             <div className="workspace__footer-options">
               <div className="workspace__footer-label">Контент хедера</div>
-              <Select block size={40} aria-label="Контент хедера" options={HEADER_TYPES}
+              <Select preventFlip={false} block size={40} aria-label="Контент хедера" options={HEADER_TYPES}
               selected={(headers[screen.id] ?? "inner")} onChange={({ selected }) => {
                 const kind = selected?.key;
                 if (kind === "home" || kind === "inner") {
@@ -518,11 +551,67 @@ export function App() {
           ].map(({ label, value, set }) => (
             <div className="workspace__footer-options" key={label}>
               <div className="workspace__footer-label">{label}</div>
-              <Select block size={40} aria-label={label} options={SURFACES} selected={value}
+              <Select preventFlip={false} block size={40} aria-label={label} options={SURFACES} selected={value}
                 onChange={({ selected }) => { if (selected) set(String(selected.key)); }} />
             </div>
           ))}
         </section>
+
+        {future && tabbarVisible && (
+          <section className="workspace__controls" aria-labelledby="scroll-title">
+            <h2 className="workspace__controls-label" id="scroll-title">При скролле</h2>
+            <div className="workspace__footer-label">Таббар</div>
+            <Select preventFlip={false} block size={40} aria-label="Таббар при скролле" options={SCROLL_MODES}
+              selected={scrollMode} onChange={({ selected }) => {
+                const key = selected?.key;
+                if (key === "none" || key === "staged" || key === "shrink" || key === "minimize" || key === "hide") setScrollMode(key);
+              }} />
+            {scrollMode === "minimize" && tabbarTrailingButton && tabbarTabCount !== "0" && (
+              <div className="workspace__footer-options">
+                <div className="workspace__footer-label">Трейл-кнопка</div>
+                <SegmentedControl label="Трейл при минимизации" name="trail-mode"
+                  options={[{ id: "one", label: "В одну кнопку" }, { id: "two", label: "Справа" }]}
+                  value={separateTrail ? "two" : "one"} onChange={v => setSeparateTrail(v === "two")} />
+              </div>
+            )}
+            {compact && footerVisible && footerContent.length > 0 && (
+              <>
+                {scrollMode === "minimize" && (!foldSecondary || (tabbarTrailingButton && (separateTrail || tabbarTabCount === "0"))) && (
+                  <div className="workspace__footer-options">
+                    <div className="workspace__footer-label">Подложка футера и таббара</div>
+                    <SegmentedControl label="Подложка при скролле" name="footer-group"
+                      options={[{ id: "split", label: "Раздельная" }, { id: "joined", label: "Общая" }]}
+                      value={unifiedFooter ? "joined" : "split"} onChange={v => setUnifiedFooter(v === "joined")} />
+                  </div>
+                )}
+                {pair && (
+                  <div className="workspace__footer-options">
+                    <div className="workspace__footer-label">Кнопки футера</div>
+                    {verticalButtons ? (
+                      <p className="workspace__fixed-option">Кнопки встанут в ряд, Secondary свернётся в кружок.</p>
+                    ) : (
+                      <SegmentedControl label="Кнопки при скролле" name="buttons-scroll"
+                        options={[{ id: "fold", label: "Secondary → …" }, { id: "both", label: "Оставить обе" }]}
+                        value={keepBoth ? "both" : "fold"} onChange={v => setKeepBoth(v === "both")} />
+                    )}
+                  </div>
+                )}
+              </>
+            )}
+            {scrollMode !== "none" && (
+              <details className="workspace__animation">
+                <summary>Параметры анимации</summary>
+                {parameters.map(slider)}
+                <Toggle checked={motion.expandAtEnd} onLabel="Раскрытие в конце страницы"
+                  onChange={expandAtEnd => updateMotion({ expandAtEnd })} />
+                <Toggle checked={motion.locked} onLabel="Кадр зафиксирован" offLabel="Зафиксировать кадр"
+                  onChange={locked => updateMotion({ locked })} />
+                {motion.locked && slider("progress")}
+                <button type="button" onClick={() => updateMotion(defaultMotion)}>Сбросить анимацию</button>
+              </details>
+            )}
+          </section>
+        )}
 
         <section className="workspace__controls" aria-labelledby="footer-title">
           <div className="workspace__concept-head workspace__concept-head--section">
@@ -571,6 +660,12 @@ export function App() {
                 })}
               </fieldset>
 
+              {future && pair && <div className="workspace__footer-options">
+                <div className="workspace__footer-label">Расположение кнопок</div>
+                <SegmentedControl label="Расположение кнопок" name="buttons-direction"
+                  options={[{id:"row",label:"В ряд"},{id:"column",label:"В столбец"}]}
+                  value={verticalButtons ? "column" : "row"} onChange={v => setVerticalButtons(v === "column")} />
+              </div>}
               <div className="workspace__footer-background">
                 <p className="workspace__footer-label">Фон</p>
                 {future ? (
@@ -652,100 +747,6 @@ export function App() {
                 onLabel="Трейл-кнопка"
                 offLabel="Трейл-кнопка скрыта"
               />
-              {future && (
-                <div className="workspace__concept">
-                  <div className="workspace__concept-head">
-                    <p className="workspace__concept-title">Сжатие при скролле</p>
-                    <span className="workspace__concept-badge">Эксперимент</span>
-                  </div>
-                  <p className="workspace__concept-desc">
-                    Как в iOS: скролл вниз — таб 44×36 с пилюлей, трейл 36, отступы 20px.
-                    До скролла — как в Storybook DS. Тайминг зависит от числа табов.
-                  </p>
-                  <Toggle
-                    checked={tabbarShrinkOnScroll}
-                    onChange={(next) => {
-                      setTabbarShrinkOnScroll(next);
-                      if (next) {
-                        setTabbarDockOnScroll(false);
-                        setTabbarReplaceOnScroll(false);
-                      }
-                    }}
-                    onLabel="Включён"
-                    offLabel="Выключен"
-                  />
-                </div>
-              )}
-              {future && (
-                <div className="workspace__concept">
-                  <div className="workspace__concept-head">
-                    <p className="workspace__concept-title">Сжатие при скролле 2</p>
-                    <span className="workspace__concept-badge">Эксперимент</span>
-                  </div>
-                  <p className="workspace__concept-desc">
-                    Скролл вниз — табы схлопываются к активному слева, трейл справа,
-                    кнопки футера встают в промежуток, подписи и экшены — отдельным
-                    островком сверху.
-                  </p>
-                  <Toggle
-                    checked={tabbarDockOnScroll}
-                    onChange={(next) => {
-                      setTabbarDockOnScroll(next);
-                      if (next) {
-                        setTabbarShrinkOnScroll(false);
-                        setTabbarReplaceOnScroll(false);
-                      }
-                    }}
-                    onLabel="Включён"
-                    offLabel="Выключен"
-                  />
-                </div>
-              )}
-              {future && (
-                <div className="workspace__concept">
-                  <div className="workspace__concept-head">
-                    <p className="workspace__concept-title">Сжатие при скролле 3</p>
-                    <span className="workspace__concept-badge">Эксперимент</span>
-                  </div>
-                  <p className="workspace__concept-desc">
-                    Скролл вниз — таббар уезжает вниз, футер занимает его место, кнопки
-                    primary и secondary сжимаются до 48px.
-                  </p>
-                  <Toggle
-                    checked={tabbarReplaceOnScroll}
-                    onChange={(next) => {
-                      setTabbarReplaceOnScroll(next);
-                      if (next) {
-                        setTabbarShrinkOnScroll(false);
-                        setTabbarDockOnScroll(false);
-                      }
-                    }}
-                    onLabel="Включён"
-                    offLabel="Выключен"
-                  />
-                  <div className="workspace__concept-fields">
-                    <TextControl
-                      label="Primary"
-                      value={replaceScrollPrimaryLabel}
-                      onChange={setReplaceScrollPrimaryLabel}
-                      disabled={!tabbarReplaceActive}
-                    />
-                    <TextControl
-                      label="Secondary"
-                      value={replaceScrollSecondaryLabel}
-                      onChange={setReplaceScrollSecondaryLabel}
-                      disabled={!tabbarReplaceActive}
-                    />
-                    <SegmentedControl
-                      label="Длинный текст в кнопках"
-                      name="replace-footer-label-mode"
-                      options={REPLACE_FOOTER_LABEL_MODES}
-                      value={replaceScrollLabelMode}
-                      onChange={setReplaceScrollLabelMode}
-                    />
-                  </div>
-                </div>
-              )}
             </>
           )}
         </section>
@@ -778,7 +779,7 @@ export function App() {
             const background: StickyFooterBackground = isFuture
               ? footerBackground
               : multistep ? multistepBackground : legacyBackground;
-            const replaceActive = !transition && isFuture && tabbarReplaceOnScroll;
+
             return (
               <div key={version} className="version-slide" data-active={active} data-version={version}
                 onPointerDown={() => setBuildVersion(version)}>
@@ -798,9 +799,10 @@ export function App() {
                       scenario={active ? scenario : { ...scenario, version }}
                       tabbarVisible={!transition && tabbarVisible}
                       tabbarGradient={tabbarGradient}
-                      tabbarShrinkOnScroll={!transition && isFuture && tabbarShrinkOnScroll}
-                      tabbarDockOnScroll={!transition && isFuture && tabbarDockOnScroll}
-                      tabbarReplaceOnScroll={replaceActive}
+                      motion={motion}
+                      scrollMode={!transition && isFuture && tabbarVisible ? scrollMode : "none"}
+                      separateTrail={separateTrail}
+                      unifiedFooter={unifiedFooter}
                       tabbarTabCount={Number(tabbarTabCount)}
                       tabbarTrailingButton={tabbarTrailingButton}
                       footer={!transition && footerVisible && footerContent.length > 0
@@ -810,13 +812,8 @@ export function App() {
                             version,
                             topGap: isFuture ? FOOTER_TOP_GAP : footerTop,
                             bottomPadding: isFuture ? 0 : footerBottom,
-                            ...(replaceActive
-                              ? {
-                                  primaryLabel: replaceScrollPrimaryLabel,
-                                  secondaryLabel: replaceScrollSecondaryLabel,
-                                  replaceLabelMode: replaceScrollLabelMode,
-                                }
-                              : {}),
+                            verticalButtons: isFuture && verticalButtons,
+                            foldSecondary,
                           }
                         : null}
                       footerGap={footerGap}
@@ -848,30 +845,6 @@ export function App() {
         </div>
       </main>
     </div>
-  );
-}
-
-function TextControl({
-  label,
-  value,
-  onChange,
-  disabled = false,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  disabled?: boolean;
-}) {
-  return (
-    <label className="workspace__text-control">
-      {label}
-      <input
-        type="text"
-        value={value}
-        disabled={disabled}
-        onChange={(event) => onChange(event.currentTarget.value)}
-      />
-    </label>
   );
 }
 

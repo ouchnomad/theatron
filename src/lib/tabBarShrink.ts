@@ -1,3 +1,4 @@
+import type { AnimationSettings } from "./animation";
 import { getTabSlotWidth, TAB_BAR_GAP } from "./tabBarDock";
 
 /** Высота пилюли таба: развёрнуто (DS) → компакт */
@@ -59,18 +60,18 @@ function getShrinkPreset({ tabCount, hasTrailing }: TabBarShrinkChrome): ShrinkP
 }
 
 /** CSS-переменные морфа «сжатие при скролле 1» для конкретной конфигурации табов */
-export function tabBarShrinkCssVars(chrome: TabBarShrinkChrome) {
+export function tabBarShrinkCssVars(chrome: TabBarShrinkChrome, tune: AnimationSettings) {
   const preset = getShrinkPreset(chrome);
-  const tabDelta = SHRINK_EXPANDED_TAB_H - SHRINK_COMPACT_TAB_H;
-  const fabDelta = SHRINK_EXPANDED_FAB - SHRINK_COMPACT_FAB;
-  const iconInsetX = Math.max(6, (preset.compactSlotPx - 24) / 2);
+  const tabDelta = SHRINK_EXPANDED_TAB_H - tune.tabHeight;
+  const fabDelta = SHRINK_EXPANDED_FAB - tune.compactFab;
+  const iconInsetX = Math.max(6, (tune.compactSlot - 24) / 2);
 
   return {
     "--tabbar-slot-width": getTabSlotWidth(chrome.tabCount),
-    "--tabbar-shrink-compact-slot": `${preset.compactSlotPx}px`,
+    "--tabbar-shrink-compact-slot": `${tune.compactSlot}px`,
     "--tabbar-shrink-gap-expanded": `${TAB_BAR_GAP}px`,
     "--tabbar-shrink-gap-compact": `${preset.compactGapPx}px`,
-    "--tabbar-shrink-icon-inset": `${preset.iconInsetPx}px`,
+    "--tabbar-shrink-icon-inset": `${(tune.tabHeight - 24) / 2}px`,
     "--tabbar-shrink-icon-inset-x": `${iconInsetX}px`,
     "--tabbar-shrink-trail-gap": `${preset.trailGapPx}px`,
     "--tabbar-shrink-tab-h-expanded": `${SHRINK_EXPANDED_TAB_H}px`,
@@ -81,6 +82,6 @@ export function tabBarShrinkCssVars(chrome: TabBarShrinkChrome) {
     "--tabbar-shrink-root-px-delta": `${SHRINK_ROOT_PX_COMPACT - SHRINK_ROOT_PX_EXPANDED}px`,
     "--tabbar-shrink-root-pb-compact": `${SHRINK_ROOT_PB_COMPACT}px`,
     "--tabbar-shrink-frame-min-expanded": "54px",
-    "--tabbar-shrink-frame-min-compact": `${SHRINK_COMPACT_TAB_W}px`,
+    "--tabbar-shrink-frame-min-compact": `${tune.compactSlot}px`,
   } as const;
 }

@@ -1,3 +1,4 @@
+import { animationSchema } from "./animation";
 import { useEffect, useState, type SetStateAction } from "react";
 import { z } from "zod";
 import LZ from "lz-string";
@@ -5,6 +6,7 @@ import LZ from "lz-string";
 const technology = z.enum(["host", "multistep", "sdui", "multistep-sdui"]);
 const theme = z.enum(["light", "dark"]);
 const version = z.enum(["as-is", "to-be"]);
+
 const gap = z.string().regex(/^\d*$/);
 const footer = z.object({
   subtitleText: z.string().optional(),
@@ -17,9 +19,10 @@ export type FooterSettings = z.infer<typeof footer>;
 // Only serializable scenario settings cross the device boundary.
 export const scenarioSchema = z.object({
   tabbarTabCount: z.enum(["0","2","3","4"]), tabbarTrailingButton: z.boolean(),
-  tabbarDockOnScroll: z.boolean(), tabbarReplaceOnScroll: z.boolean(),
-  replaceScrollPrimaryLabel: z.string(), replaceScrollSecondaryLabel: z.string(),
-  replaceScrollLabelMode: z.enum(["fade","multiline"]),
+  animations: z.record(z.string(), animationSchema),
+  scrollMode: z.enum(["none","shrink","minimize","hide","staged"]),
+  separateTrail: z.boolean(), unifiedFooter: z.boolean(),
+  verticalButtons: z.boolean(), keepBoth: z.boolean(),
   chromePositions: z.record(z.enum(["ios","android"]), z.enum(["top","bottom"])),
   screenId: z.string(), theme, headerColor: z.string(), bodyColor: z.string().optional(),
   transitionColors: z.object({
@@ -32,7 +35,7 @@ export const scenarioSchema = z.object({
   sheetModes: z.record(version, z.enum(["auto","fullsize","minimized"])),
   headers: z.record(z.string(), z.enum(["home","inner"])),
   buildVersion: version, technology, useBottomSafeArea: z.boolean(), addSafeAreaInsets: z.boolean(),
-  tabbarVisible: z.boolean(), tabbarGradient: z.boolean(), tabbarShrinkOnScroll: z.boolean(),
+  tabbarVisible: z.boolean(), tabbarGradient: z.boolean(),
   homeIndicatorVisible: z.boolean(), androidHomeHeightInput: gap, footerVisible: z.boolean(),
   footerSettings: z.record(technology, footer),
   legacyFooterTopInput: gap, nativeBottomInput: gap, webBottomInput: gap, standardGap: gap, iosPwaGap: gap,
@@ -47,7 +50,19 @@ function readScenario(defaults: Scenario) {
   if (!location.hash.startsWith("#v1=")) return defaults;
   try {
     const data = JSON.parse(LZ.decompressFromEncodedURIComponent(location.hash.slice(4)));
-    return scenarioSchema.parse({ ...defaults, ...data });
+    // Older device links used three independent experiment switches.
+    const state = scenarioSchema.parse({ ...defaults, ...data });
+    if (!data.scrollMode) {
+      state.scrollMode = data.tabbarReplaceOnScroll ? "hide" : data.tabbarDockOnScroll ? "minimize" :
+        data.tabbarShrinkOnScroll ? "shrink" : "none";
+      if (state.scrollMode === "hide") {
+        const settings = { ...state.footerSettings[state.technology] };
+        settings.primaryLabel ??= typeof data.replaceScrollPrimaryLabel === "string" ? data.replaceScrollPrimaryLabel : "Оплатить 12 990 ₽ за год";
+        settings.secondaryLabel ??= typeof data.replaceScrollSecondaryLabel === "string" ? data.replaceScrollSecondaryLabel : "Изменить способ оплаты";
+        state.footerSettings = { ...state.footerSettings, [state.technology]: settings };
+      }
+    }
+    return state;
   } catch { return defaults; }
 }
 

@@ -378,3 +378,22 @@ button.version-label {
     border-radius: 0;
   }
 }
+
+.workspace__animation {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #e8e8ed;
+  font-size: 13px;
+}
+.workspace__animation summary { cursor: pointer; font-weight: 500; }
+.workspace__slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  margin-top: 14px;
+}
+.workspace__slider span { color: #676a73; font-variant-numeric: tabular-nums; }
+.workspace__slider input { grid-column: 1 / -1; width: 100%; accent-color: #212124; cursor: pointer; }
+
+.workspace__animation > * + * { margin-top: 14px; }
+.workspace__animation > button { border: none; width: 100%; padding: 9px; border-radius: 20px; background: #edeef0; color: #212124; }

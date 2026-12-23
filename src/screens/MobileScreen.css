@@ -10,11 +10,6 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-.mobile-screen--figma[data-dock],
-.mobile-screen--figma[data-replace] {
-  overflow: visible;
-}
-
 .mobile-screen__viewport {
   flex: 1;
   min-height: 0;
@@ -195,21 +190,6 @@
   z-index: 39;
 }
 
-.mobile-screen[data-shrink] .mobile-screen__footer {
-  will-change: bottom;
-}
-
-.mobile-screen[data-dock] .mobile-screen__footer,
-.mobile-screen[data-replace] .mobile-screen__footer {
-  z-index: 41;
-  overflow: visible;
-}
-
-.mobile-screen[data-dock] .sticky-footer {
-  position: relative;
-  z-index: 2;
-}
-
 .mobile-screen__footer::after {
   content: "";
   position: absolute;
@@ -225,39 +205,128 @@
   z-index: 40;
 }
 
-.mobile-screen[data-dock] .mobile-screen__tabbar,
-.mobile-screen[data-dock] .superapp-tabbar {
-  overflow: visible;
+@property --tabbar-collapse {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+.mobile-screen {
+  --motion: var(--duration) cubic-bezier(.333333, 0, .666667, 1);
+  --left-slot: 0px;
+  --right-slot: 0px;
+}
+.mobile-screen[data-left] { --left-slot: calc(var(--slot-size) + var(--slot-gap)); }
+.mobile-screen[data-right] { --right-slot: calc(var(--slot-size) + var(--slot-gap)); }
+.superapp-tabbar--concept-shrink { transition: --tabbar-collapse var(--motion); }
+.mobile-screen:is([data-mode="minimize"],[data-mode="hide"],[data-mode="staged"]) .mobile-screen__footer {
+  transition: bottom var(--motion);
+}
+.mobile-screen .sticky-footer:not([data-stack]) { transition: padding var(--motion); }
+.mobile-screen[data-compact]:not([data-unified]) .sticky-footer {
+  padding-inline: calc(12px + var(--left-slot)) calc(12px + var(--right-slot));
+}
+.mobile-screen .sticky-footer__buttons {
+  box-sizing: border-box;
+  transition: width var(--motion), margin var(--motion);
+}
+.mobile-screen[data-unified] .sticky-footer__buttons {
+  width: calc(100% - var(--left-slot) - var(--right-slot));
+  margin-inline: var(--left-slot) var(--right-slot);
+}
+.mobile-screen[data-unified][data-meta-only] .sticky-footer__island { padding-bottom: 60px; }
+.mobile-screen[data-mode="minimize"][data-compact] .sticky-footer__buttons button { padding-inline: 5px; }
+.mobile-screen[data-mode="hide"] .mobile-screen__tabbar {
+  transition: transform var(--motion), opacity calc(var(--duration) * 0.5625) ease;
+}
+.mobile-screen[data-mode="hide"][data-compact] .mobile-screen__tabbar {
+  opacity: 0;
+  transform: translateY(calc(100% + var(--tabbar-bottom) + var(--hide-extra))) scale(var(--hide-scale));
+  transition: transform var(--motion), opacity calc(var(--duration) * 0.3125) calc(var(--duration) * 0.625);
 }
 
-/* Концепт 3: таббар уезжает вниз и слегка сжимается, футер садится на его место */
-.mobile-screen[data-replace] .mobile-screen__tabbar {
-  transform-origin: 50% 100%;
-  transform: translateY(
-      calc(var(--tabbar-hide-distance, 120px) * var(--tabbar-replace-slide, 0))
-    )
-    scale(calc(1 - 0.45 * var(--tabbar-replace-slide, 0)));
-  will-change: transform;
+/* Keep Core's original underlay and assistant visible throughout the morph. */
+.mobile-screen[data-mode="minimize"] {
+  --slot-edge: 12px;
 }
-
-.mobile-screen[data-replace] .mobile-screen__footer {
-  /* После замены — тот же отступ снизу, что у таббара (не фиксированные 20px) */
-  bottom: calc(
-    var(--footer-bottom, 0px) * (1 - var(--tabbar-replace-slide, 0)) +
-      (
-        var(--tabbar-bottom, 0px) + var(--tabbar-base-padding-bottom, 20px)
-      ) * var(--tabbar-replace-slide, 0)
-  );
-  will-change: bottom;
+.mobile-screen[data-unified] { --slot-edge: 16px; }
+[data-mode="minimize"] .superapp-tabbar__root {
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: bottom;
+  transition: background-size var(--motion);
 }
-
-.mobile-screen[data-replace] .mobile-screen__tabbar,
-.mobile-screen[data-replace] .superapp-tabbar {
-  overflow: visible;
+[data-mode="minimize"][data-compact] .superapp-tabbar__root { background-size: 100% 0%; }
+[data-mode="minimize"] .superapp-tabbar__fab,
+[data-mode="minimize"] .superapp-tabbar [role="tablist"] {
+  transition: transform var(--motion), opacity calc(var(--duration) * 0.4688) ease;
 }
-
-.mobile-screen[data-replace] .mobile-screen__tabbar[hidden] {
-  display: none !important;
+[data-mode="minimize"][data-compact]:not([data-left]) [role="tablist"] {
+  opacity: 0;
+  transform: translateY(var(--exit-extra)) scale(.68);
+  pointer-events: none;
+}
+[data-mode="minimize"][data-right] .superapp-tabbar__fab {
+  transform: translate(calc(var(--bar-width) - var(--slot-edge) - 31px - var(--slot-size) / 2 - var(--fab-x)), calc(31px - var(--slot-offset) - var(--slot-size) / 2)) scale(var(--slot-scale));
+}
+[data-mode="minimize"][data-compact]:not([data-right]) .superapp-tabbar__fab {
+  transform: translate(calc(var(--slot-edge) - 9px - var(--fab-x)), -1px) scale(0);
+}
+[data-mode="minimize"][data-left] .superapp-tabbar [role="tablist"] {
+  transform: translateX(calc(var(--slot-edge) - var(--list-x)));
+}
+[data-mode="minimize"] [role="tablist"] > [class*="__underlay"] {
+  overflow: hidden;
+  transition: inset var(--motion), background-color var(--motion), box-shadow var(--motion);
+}
+[data-mode="minimize"][data-left] [role="tablist"] > [class*="__underlay"] {
+  inset: calc(62px - var(--slot-size) - var(--slot-offset)) calc(100% - var(--slot-size)) var(--slot-offset) 0;
+  background-color: var(--panel, white);
+}
+[data-mode="minimize"][data-unified] [role="tablist"] > [class*="__underlay"] {
+  background-color: #80808020;
+  box-shadow: none;
+}
+[data-mode="minimize"] [role="tablist"] [class*="__frame"] { transition: opacity calc(var(--duration) * 0.4375); }
+[data-mode="minimize"][data-left] [role="tablist"] [class*="__frame"] { opacity: 0; }
+[data-mode="minimize"] [role="tablist"] > [class*="__wrapper"] {
+  transform-origin: left center;
+  transition: transform var(--motion), opacity calc(var(--duration) * 0.5) ease;
+}
+[data-mode="minimize"][data-left] [role="tablist"] > [class*="__wrapper"] {
+  transform: scale(.2);
+  opacity: 0;
+}
+.mobile-screen__shortcuts {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(var(--tabbar-bottom) + var(--tabbar-base-padding-bottom) + var(--slot-offset));
+  height: var(--slot-size);
+  z-index: 42;
+  pointer-events: none;
+  visibility: hidden;
+}
+.mobile-screen[data-compact] .mobile-screen__shortcuts { visibility: visible; }
+.mobile-screen__shortcuts button {
+  position: absolute;
+  width: var(--slot-size);
+  height: var(--slot-size);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  pointer-events: auto;
+  border: none;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--ink,#212124);
+  background: transparent;
+}
+.shortcut-tabs { left: var(--slot-edge); }
+.shortcut-trail { right: var(--slot-edge); }
+.shortcut-tabs svg { opacity: 0; transition: opacity calc(var(--duration) * 0.4375); }
+[data-left] .shortcut-tabs svg { opacity: 1; transition-delay: calc(var(--duration) * 0.25); }
+@media (prefers-reduced-motion: reduce) {
+  .mobile-screen { --duration: 0ms !important; }
+  .mobile-screen .mobile-screen__shortcuts, .mobile-screen .mobile-screen__tabbar { transition: none !important; }
 }
 
 .mobile-screen__home-highlight {

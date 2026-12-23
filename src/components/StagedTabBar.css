@@ -1,0 +1,172 @@
+/*
+ * Вариант 5: док-коллапс по --staged-collapse.
+ * При handoff куски разъезжаются по --staged-exit — кривые перекрываются,
+ * чтобы не было заметной «стыковки» этапов.
+ * Компакт: активный таб — круг 48×48 без заливки-пилюли.
+ */
+.superapp-tabbar--concept-staged {
+  max-width: 100%;
+  overflow-x: clip;
+  transition: --tabbar-collapse var(--motion);
+  --p: var(--tabbar-collapse, 0);
+  --exit: clamp(0, (var(--p) - .22) / .78, 1);
+  /* Коллапс чуть опережает, но не заканчивается резко до разъезда */
+  --staged-collapse: min(1, calc(var(--p) * 1.35));
+  --dock-row-h: 48px;
+  --dock-tab-h-expanded: 54px;
+  --dock-compact-tab: 48px;
+  --dock-expanded-tab: 96px;
+  --dock-gap: 8px;
+  --dock-fab-expanded: 62px;
+  --dock-icon-inset-compact: 12px;
+  --dock-list-pad: calc(4px * (1 - var(--staged-collapse)));
+  --dock-fab-size: calc(
+    var(--dock-fab-expanded) * (1 - var(--staged-collapse)) +
+      var(--dock-row-h) * var(--staged-collapse)
+  );
+  /* 40px → круг (половина компактного таба) */
+  --dock-island-radius: calc(
+    40px * (1 - var(--staged-collapse)) +
+      (var(--dock-compact-tab) * 0.5) * var(--staged-collapse)
+  );
+  --tab-bar-island-border-radius: var(--dock-island-radius);
+  --dock-tab-h: calc(
+    var(--dock-tab-h-expanded) * (1 - var(--staged-collapse)) +
+      var(--dock-compact-tab) * var(--staged-collapse)
+  );
+  --dock-tab-size: calc(
+    var(--dock-expanded-tab) * (1 - var(--staged-collapse)) +
+      var(--dock-compact-tab) * var(--staged-collapse)
+  );
+  --dock-inactive-w: calc(var(--dock-expanded-tab) * (1 - var(--staged-collapse)));
+  --dock-tab-grow: calc(1 - var(--staged-collapse));
+  --dock-label-opacity: calc(1 - var(--staged-collapse));
+  --dock-label-h: calc(12px * (1 - var(--staged-collapse)));
+  --dock-label-mb: calc(8px * (1 - var(--staged-collapse)));
+  --dock-label-mx: calc(12px * (1 - var(--staged-collapse)));
+  --dock-tab-gap: calc(-12px * (1 - var(--staged-collapse)));
+  --dock-icon-mt: calc(
+    8px * (1 - var(--staged-collapse)) + var(--dock-icon-inset-compact) * var(--staged-collapse)
+  );
+  --dock-icon-mb: calc(
+    2px * (1 - var(--staged-collapse)) + var(--dock-icon-inset-compact) * var(--staged-collapse)
+  );
+  --dock-icon-mx: calc(
+    12px * (1 - var(--staged-collapse)) + var(--dock-icon-inset-compact) * var(--staged-collapse)
+  );
+}
+
+.superapp-tabbar--concept-staged .superapp-tabbar__root {
+  align-items: flex-end;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: calc(var(--dock-row-h) * var(--staged-collapse));
+  gap: var(--dock-gap);
+}
+
+.superapp-tabbar--concept-staged [role="tablist"] {
+  flex-grow: var(--dock-tab-grow);
+  flex-shrink: 1;
+  flex-basis: auto;
+  width: auto;
+  max-width: calc(100% - (var(--dock-fab-size) + var(--dock-gap)) * var(--staged-collapse));
+  min-width: min(var(--dock-compact-tab), 100%);
+  height: calc(var(--dock-tab-h) + var(--dock-list-pad) * 2);
+  max-height: calc(var(--dock-tab-h) + var(--dock-list-pad) * 2);
+  padding: var(--dock-list-pad) !important;
+  box-sizing: border-box;
+  overflow: visible;
+  border-radius: var(--dock-island-radius);
+}
+
+.superapp-tabbar--concept-staged [role="tablist"] [class*="underlay"] {
+  padding: var(--dock-list-pad) !important;
+  box-sizing: border-box;
+  border-radius: var(--dock-island-radius);
+}
+
+.superapp-tabbar--concept-staged [role="tab"] {
+  box-sizing: border-box;
+  height: var(--dock-tab-h);
+  min-height: var(--dock-tab-h);
+  overflow: hidden;
+  border-radius: var(--dock-island-radius);
+}
+
+.superapp-tabbar--concept-staged [role="tab"]:not(:first-child) {
+  margin-left: var(--dock-tab-gap) !important;
+}
+
+.superapp-tabbar--concept-staged [role="tab"][aria-selected="true"] {
+  flex-grow: var(--dock-tab-grow);
+  flex-shrink: 0;
+  flex-basis: var(--dock-tab-size);
+  width: var(--dock-tab-size);
+  max-width: var(--dock-tab-size);
+  min-width: var(--dock-tab-size);
+  justify-content: center;
+}
+
+.superapp-tabbar--concept-staged [role="tab"]:not([aria-selected="true"]) {
+  flex-grow: var(--dock-tab-grow);
+  flex-shrink: 1;
+  flex-basis: var(--dock-inactive-w);
+  width: var(--dock-inactive-w);
+  max-width: var(--dock-inactive-w);
+  min-width: 0;
+  opacity: var(--dock-label-opacity);
+}
+
+.superapp-tabbar--concept-staged [class*="tab-bar-island__frame"] {
+  min-width: var(--dock-tab-size);
+  width: var(--dock-tab-size);
+  height: var(--dock-tab-h);
+  max-height: var(--dock-tab-h);
+  border-radius: var(--dock-island-radius);
+}
+
+/* В компакте пилюля-заливка уходит — активный таб только иконкой */
+.superapp-tabbar--concept-staged [class*="tracker"] {
+  border-radius: var(--dock-island-radius);
+  opacity: clamp(0, calc((1 - var(--staged-collapse)) / 0.12), 1);
+}
+
+.superapp-tabbar--concept-staged [class*="tab-bar-island__icon"] {
+  margin-top: var(--dock-icon-mt) !important;
+  margin-bottom: var(--dock-icon-mb) !important;
+  margin-left: var(--dock-icon-mx) !important;
+  margin-right: var(--dock-icon-mx) !important;
+}
+
+.superapp-tabbar--concept-staged [class*="tab-bar-island__label"] {
+  opacity: var(--dock-label-opacity);
+  max-height: var(--dock-label-h);
+  margin-top: 0 !important;
+  margin-bottom: var(--dock-label-mb) !important;
+  margin-left: var(--dock-label-mx) !important;
+  margin-right: var(--dock-label-mx) !important;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.superapp-tabbar--concept-staged .superapp-tabbar__fab {
+  margin-left: auto !important;
+  margin-right: 0 !important;
+  width: var(--dock-fab-size);
+  height: var(--dock-fab-size);
+  min-width: var(--dock-fab-size);
+  min-height: var(--dock-fab-size);
+}
+
+[data-mode="staged"]:has(.mobile-screen__footer) .superapp-tabbar--concept-staged [role="tablist"] {
+  transform: translateX(calc(-1 * (var(--dock-row-h) + var(--exit-extra)) * var(--exit)));
+}
+[data-mode="staged"]:has(.mobile-screen__footer) .superapp-tabbar--concept-staged .superapp-tabbar__fab {
+  transform: translateX(calc((var(--dock-row-h) + var(--exit-extra)) * var(--exit)));
+}
+[data-mode="staged"] .mobile-screen__footer { z-index: 41; }
+[data-mode="staged"]:has(.mobile-screen__footer) .superapp-tabbar__root {
+  background-size: 100% calc(100% * (1 - var(--exit)));
+  background-position: bottom;
+  background-repeat: no-repeat;
+}

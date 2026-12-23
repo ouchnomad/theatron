@@ -1,9 +1,9 @@
+import "./StagedTabBar.css";
+import type { AnimationSettings } from "../lib/animation";
 import {
   forwardRef,
   useEffect,
-  useLayoutEffect,
   useMemo,
-  useRef,
   useState,
   type CSSProperties,
 } from "react";
@@ -19,7 +19,6 @@ import { HouseLine24Icon } from "@alfalab/icons-glyph-26/HouseLine24Icon";
 import { NavigationPaymentLine24Icon } from "@alfalab/icons-glyph-26/NavigationPaymentLine24Icon";
 import "./SuperAppTabBarIsland.css";
 import { assetUrl } from "../lib/assets";
-import { tabBarDockCssVars } from "../lib/tabBarDock";
 import { tabBarShrinkCssVars } from "../lib/tabBarShrink";
 
 const FAB_SRC = assetUrl("1645bef3f2c2d9c0.png");
@@ -34,10 +33,10 @@ const TAB_ITEMS: TabBarIslandItem[] = [
 type Props = {
   visible?: boolean;
   gradient?: boolean;
+  collapsed?: boolean;
+  staged: boolean;
+  tune: AnimationSettings;
   shrinkConcept?: boolean;
-  dockConcept?: boolean;
-  replaceConcept?: boolean;
-  collapseProgress?: number;
   tabCount?: number;
   trailingButton?: boolean;
 };
@@ -46,10 +45,7 @@ export const SuperAppTabBarIsland = forwardRef<HTMLDivElement, Props>(function S
   {
     visible = true,
     gradient = true,
-    shrinkConcept = false,
-    dockConcept = false,
-    replaceConcept = false,
-    collapseProgress = 0,
+    staged, tune, collapsed, shrinkConcept = false,
     tabCount = TAB_ITEMS.length,
     trailingButton = true,
   },
@@ -69,28 +65,7 @@ export const SuperAppTabBarIsland = forwardRef<HTMLDivElement, Props>(function S
   }, [items, activeKey]);
 
   const chrome = { tabCount: items.length, hasTrailing: trailingButton };
-  const dockVars = tabBarDockCssVars(chrome);
-  const shrinkVars = shrinkConcept ? tabBarShrinkCssVars(chrome) : {};
-  const morphingDock = dockConcept && collapseProgress > 0.02;
-  const tabFill = items.length === 2 && trailingButton;
-
-  const prevDockP = useRef(0);
-  const [dockLayout, setDockLayout] = useState(false);
-  const dockCompact = dockConcept && dockLayout && collapseProgress >= 0.98;
-  useLayoutEffect(() => {
-    if (!dockConcept) {
-      setDockLayout(false);
-      prevDockP.current = 0;
-      return;
-    }
-    const p = collapseProgress;
-    const expanding = p < prevDockP.current - 0.002;
-    prevDockP.current = p;
-
-    if (p >= 0.08) setDockLayout(true);
-    if (expanding && p < 0.28) setDockLayout(false);
-    else if (p <= 0.01) setDockLayout(false);
-  }, [dockConcept, collapseProgress]);
+  const shrinkVars = shrinkConcept ? tabBarShrinkCssVars(chrome, tune) : {};
 
   if (!visible) return null;
 
@@ -99,25 +74,25 @@ export const SuperAppTabBarIsland = forwardRef<HTMLDivElement, Props>(function S
       ref={ref}
       className={[
         "superapp-tabbar",
+        staged ? "superapp-tabbar--concept-staged" : "",
         shrinkConcept ? "superapp-tabbar--concept-shrink" : "",
-        dockConcept ? "superapp-tabbar--concept-dock" : "",
-        replaceConcept ? "superapp-tabbar--concept-replace" : "",
       ]
         .filter(Boolean)
         .join(" ")}
       data-name="TabBarIsland"
+      data-shrink-morph={shrinkConcept || undefined}
       data-trailing={trailingButton ? "on" : "off"}
-      data-tab-fill={tabFill ? "" : undefined}
-      data-dock-layout={dockLayout ? "" : undefined}
-      data-dock-morph={morphingDock ? "" : undefined}
-      data-dock-compact={dockCompact ? "" : undefined}
       data-tab-count={items.length}
       style={
         {
-          ...dockVars,
           ...shrinkVars,
-          ...(shrinkConcept ? {} : { "--tabbar-collapse": "0" }),
-          "--tabbar-dock": dockConcept ? String(collapseProgress) : "0",
+          ...(staged && {
+            "--dock-row-h": tune.compactTab + "px",
+            "--dock-gap": tune.gap + "px",
+            "--dock-compact-tab": tune.compactTab + "px",
+            "--dock-icon-inset-compact": (tune.compactTab - 24) / 2 + "px",
+          }),
+          "--tabbar-collapse": collapsed ? "1" : "0",
         } as CSSProperties
       }
     >
@@ -126,7 +101,7 @@ export const SuperAppTabBarIsland = forwardRef<HTMLDivElement, Props>(function S
         items={items}
         activeKey={activeKey}
         onActiveKeyChange={setActiveKey}
-        iconAnimation={!shrinkConcept && !morphingDock}
+        iconAnimation={!shrinkConcept && !staged}
         gradient={gradient}
         trailingAddon={
           trailingButton ? (

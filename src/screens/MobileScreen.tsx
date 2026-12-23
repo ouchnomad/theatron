@@ -1,3 +1,5 @@
+import type { AnimationSettings } from "../lib/animation";
+import type { Scenario } from "../lib/scenario";
 import { StatusBar } from "../components/StatusBar";
 import type { InsetMetrics } from "../components/InsetLegend";
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
@@ -8,8 +10,6 @@ import { SuperAppTabBarIsland } from "../components/SuperAppTabBarIsland";
 import { useSuperAppScrollLayout } from "../hooks/useSuperAppScrollLayout";
 import { useTabBarScrollCollapse } from "../hooks/useTabBarScrollCollapse";
 import {
-  FOOTER_REPLACE_BOTTOM,
-  FOOTER_TABBAR_GAP,
   getContentLayout,
   getPlatformGeometry,
   type PreviewScenario,
@@ -34,9 +34,10 @@ type Props = {
   scenario: PreviewScenario;
   tabbarVisible: boolean;
   tabbarGradient: boolean;
-  tabbarShrinkOnScroll: boolean;
-  tabbarDockOnScroll: boolean;
-  tabbarReplaceOnScroll: boolean;
+  motion: AnimationSettings;
+  scrollMode: Scenario["scrollMode"];
+  separateTrail: boolean;
+  unifiedFooter: boolean;
   tabbarTabCount: number;
   tabbarTrailingButton: boolean;
   footer: StickyFooterProps | null;
@@ -62,9 +63,7 @@ export function MobileScreen({
   scenario,
   tabbarVisible,
   tabbarGradient,
-  tabbarShrinkOnScroll,
-  tabbarDockOnScroll,
-  tabbarReplaceOnScroll,
+  scrollMode, motion, separateTrail, unifiedFooter,
   tabbarTabCount,
   tabbarTrailingButton,
   footer,
@@ -90,42 +89,43 @@ export function MobileScreen({
   const footerRef = useRef<HTMLDivElement>(null);
   const initializedScroll = useRef(false);
   useSuperAppScrollLayout(viewportRef);
-  const toBe = scenario.version === "to-be";
-  const dockOnScroll = toBe && tabbarDockOnScroll;
-  const replaceConceptEnabled = toBe && tabbarReplaceOnScroll;
-  const replaceOnScroll = replaceConceptEnabled && tabbarVisible;
-  const shrinkOnScroll = tabbarShrinkOnScroll;
-  const scrollCollapseEnabled =
-    tabbarVisible && (shrinkOnScroll || dockOnScroll || replaceConceptEnabled);
-  const collapseProgressRef = useRef(0);
-  const tabbarLayoutHeightRef = useRef(0);
-  const collapseProgress = useTabBarScrollCollapse(scrollCollapseEnabled, viewportRef, {
-    lerp: replaceOnScroll ? 0.07 : dockOnScroll ? 0.14 : undefined,
-    expandLerp: replaceOnScroll ? 0.07 : dockOnScroll ? 0.085 : undefined,
-    shrinkSmooth: shrinkOnScroll && !dockOnScroll && !replaceOnScroll,
-    progressRef: collapseProgressRef,
-    morphRef: tabbarMorphRef,
-  });
-  const dockCollapseProgress = collapseProgress;
-  const replaceMetricsRef = useRef({ tabbarHide: 120 });
-  const footerLayoutHeightRef = useRef(0);
-  const syncLayoutRef = useRef<(() => void) | null>(null);
+  const { collapsed: scrolling, restore } = useTabBarScrollCollapse(scrollMode !== "none", viewportRef, motion);
+  const locked = scrollMode !== "none" && motion.locked;
+  const [seeking, setSeeking] = useState(false);
+  const collapsed = locked ? seeking : scrolling;
+  const duration = collapsed ? motion.collapseMs : motion.expandMs;
+  const compactHeight = footer ? Math.max(motion.buttonHeight, footer.foldSecondary ? motion.moreSize : 0) : 56;
+  const sideOffset = Math.max(0, (compactHeight + 8 - motion.compactTab) / 2);
 
+  const shrink = scrollMode === "shrink";
+  const staged = scrollMode === "staged";
+  const compact = collapsed && !shrink && (!staged || footerVisible);
+  const dock = compact && scrollMode === "minimize";
+  const left = dock && tabbarTabCount > 0 && !footer?.foldSecondary;
+  const right = dock && tabbarTrailingButton && (separateTrail || !tabbarTabCount);
+  const hasButtons = footer?.content.some(part => part === "primary" || part === "secondary");
+
+  // Core centers short tab lists. Measure in layout pixels, independent of preview zoom.
   useLayoutEffect(() => {
-    const screen = screenRef.current;
-    const tabbar = tabbarRef.current;
-    if (!screen || !replaceOnScroll) return;
-
-    const tabbarMeasured = tabbar?.getBoundingClientRect().height ?? 0;
-    if (collapseProgress <= 0.001) {
-      replaceMetricsRef.current.tabbarHide = tabbarMeasured + 24;
-    }
-    screen.style.setProperty(
-      "--tabbar-hide-distance",
-      `${replaceMetricsRef.current.tabbarHide}px`,
-    );
-    screen.style.setProperty("--footer-replace-rest-bottom", `${FOOTER_REPLACE_BOTTOM}px`);
-  }, [collapseProgress, replaceOnScroll]);
+    const bar = tabbarMorphRef.current;
+    if (!bar || scrollMode !== "minimize" && !staged) return;
+    const list = bar.querySelector<HTMLElement>('[role="tablist"]');
+    const fab = bar.querySelector<HTMLElement>(".superapp-tabbar__fab");
+    const measure = () => {
+      if (list) bar.style.setProperty("--list-x", list.offsetLeft + "px");
+      if (fab) bar.style.setProperty("--fab-x", fab.offsetLeft + "px");
+      if (staged && tabbarTabCount) {
+        const available = bar.offsetWidth - 24 - (fab ? 62 + motion.gap : 0);
+        bar.style.setProperty("--dock-expanded-tab", (available + 12 * (tabbarTabCount - 1)) / tabbarTabCount + "px");
+      }
+      bar.style.setProperty("--bar-width", bar.offsetWidth + "px");
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(bar);
+    if (list && !staged) observer.observe(list);
+    return () => observer.disconnect();
+  }, [scrollMode, tabbarTabCount, tabbarTrailingButton, staged, motion.gap]);
 
   useLayoutEffect(() => {
     const screen = screenRef.current;
@@ -169,37 +169,17 @@ export function MobileScreen({
       screen.style.setProperty("--tabbar-bottom", `${geometry.tabbarBottom}px`);
       screen.style.setProperty("--tabbar-base-padding-bottom", `${geometry.tabbarPadding}px`);
 
-      const footerMeasured = footerOverlay?.offsetHeight ?? 0;
-      const collapse = (() => {
-        if (!shrinkOnScroll) return collapseProgressRef.current;
-        const morph = tabbarMorphRef.current;
-        if (!morph) return collapseProgressRef.current;
-        const parsed = parseFloat(getComputedStyle(morph).getPropertyValue("--tabbar-collapse").trim());
-        return Number.isFinite(parsed) ? parsed : collapseProgressRef.current;
-      })();
-      if (scrollCollapseEnabled) {
-        if (collapse <= 0.05) {
-          footerLayoutHeightRef.current = footerMeasured;
-        }
-      } else {
-        footerLayoutHeightRef.current = 0;
-      }
-      const footerHeight =
-        scrollCollapseEnabled && footerLayoutHeightRef.current > 0
-          ? Math.max(footerMeasured, footerLayoutHeightRef.current)
-          : footerMeasured;
-      const tabbarHeightMeasured = tabbar?.offsetHeight ?? 0;
-      if (collapse <= 0.05) {
-        tabbarLayoutHeightRef.current = tabbarHeightMeasured;
-      }
-      const tabbarHeight = tabbarHeightMeasured;
+      const footerHeight = footerOverlay?.offsetHeight ?? 0;
+      const tabbarHeight = compact ? 0 : tabbar?.offsetHeight ?? 0;
+      const restBottom = geometry.tabbarBottom + geometry.tabbarPadding;
       const layout = getContentLayout(scenario, geometry, {
         contractOverride,
         bottomPadding,
         homeHeight,
         tabbarHeight,
         footerHeight,
-        footerGap,
+        footerGap: compact ? 0 : footerGap,
+        ...(compact ? { compactBottom: restBottom + (dock && !footerVisible ? motion.compactTab + sideOffset : 0) } : {}),
       });
       screen.style.setProperty("--content-scroll-clip", `${layout.scrollClip}px`);
       frame?.toggleAttribute("data-auto-inset", layout.autoInsetBoundary > 0);
@@ -208,14 +188,6 @@ export function MobileScreen({
       screen.style.setProperty("--footer-bottom", `${layout.footerBottom}px`);
       screen.style.setProperty("--footer-outer-gap", `${layout.footerOuterGap}px`);
       contentEndGap = contentGapOverride ?? defaultContentGap + layout.contentReserve;
-      screen.style.setProperty(
-        "--footer-dock-drop",
-        `${layout.footerOuterGap > 0 ? layout.footerOuterGap : FOOTER_TABBAR_GAP}px`,
-      );
-
-      const morphingScroll =
-        scrollCollapseEnabled && collapse > 0.001 && collapse < 0.999;
-
       screen.style.setProperty("--content-end-gap", `${contentEndGap}px`);
       screen.style.setProperty("--content-side-gap", `${contentSideGap}px`);
       screen.style.setProperty("--inset-highlight-bottom", `${geometry.sheetBottom}px`);
@@ -234,11 +206,11 @@ export function MobileScreen({
       fullPadding = layout.contentReserve > 0;
       screen.toggleAttribute("data-full-padding", fullPadding);
       if (fullPadding) clearance = layout.scrollInset;
-      if (atEnd && !morphingScroll) scrollTarget.scrollTop = scrollTarget.scrollHeight;
+      if (atEnd) scrollTarget.scrollTop = scrollTarget.scrollHeight;
       updateEndHighlight();
     };
 
-    syncLayoutRef.current = sync;
+
     sync();
     if (startAtEnd && scrollTarget && !initializedScroll.current) {
       scrollTarget.scrollTop = scrollTarget.scrollHeight;
@@ -249,11 +221,10 @@ export function MobileScreen({
     const observer = new ResizeObserver(sync);
     if (upperPanel) observer.observe(upperPanel);
     if (browserOverlay) observer.observe(browserOverlay);
-  /* Высота таббара при shrink заморожена — не слушаем resize островка на каждом кадре морфа */
-    if (tabbar && !shrinkOnScroll) observer.observe(tabbar);
+    if (tabbar) observer.observe(tabbar);
     if (footerOverlay) observer.observe(footerOverlay);
     return () => {
-      syncLayoutRef.current = null;
+
       observer.disconnect();
       frame?.removeAttribute("data-auto-inset");
       frame?.style.removeProperty("--auto-inset");
@@ -272,32 +243,8 @@ export function MobileScreen({
     homeHeight,
     scenario,
     startAtEnd,
-    replaceOnScroll,
-    scrollCollapseEnabled,
-    shrinkOnScroll,
-    tabbarVisible,
-    collapseProgress,
+    compact, dock, tabbarVisible, sideOffset, motion.compactTab,
   ]);
-
-  const shrinkScrollLayout =
-    shrinkOnScroll && scrollCollapseEnabled && !dockOnScroll && !replaceOnScroll;
-
-  useLayoutEffect(() => {
-    if (!shrinkScrollLayout) return;
-    let raf = 0;
-    const tick = () => {
-      syncLayoutRef.current?.();
-      const morph = tabbarMorphRef.current;
-      const collapse = morph
-        ? parseFloat(getComputedStyle(morph).getPropertyValue("--tabbar-collapse").trim()) || 0
-        : 0;
-      if (collapse > 0.0005 && collapse < 0.9995) {
-        raf = requestAnimationFrame(tick);
-      }
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [shrinkScrollLayout, collapseProgress]);
 
   useLayoutEffect(() => {
     const body = viewportRef.current?.querySelector<HTMLElement>(".mobile-screen__scroll-target");
@@ -366,6 +313,31 @@ export function MobileScreen({
     };
   }, [main, sheetMode]);
 
+  // Seek the real CSS transitions, including the staggered opacity and stack tracks.
+  useLayoutEffect(() => {
+    const screen = screenRef.current;
+    if (!locked || !screen) {
+      setSeeking(false);
+      return;
+    }
+    const tracks = () => Array.from(screen.querySelectorAll<HTMLElement>(
+      ".mobile-screen__footer, .mobile-screen__tabbar, .mobile-screen__shortcuts",
+    )).flatMap(el => el.getAnimations({ subtree: true })).filter(a => a instanceof CSSTransition);
+    if (!seeking) {
+      tracks().forEach(a => a.finish());
+      setSeeking(true);
+      return;
+    }
+    const animations = tracks();
+    for (const animation of animations) {
+      animation.pause();
+      animation.currentTime = duration * motion.progress / 100;
+    }
+    return () => animations.forEach(a => {
+      if (a.playState === "paused") a.play();
+    });
+  }, [locked, seeking, duration, motion, scrollMode]);
+
   const showHomeIndicator = homeVisible && homeHeight >= (system === "ios" ? 5 : 4);
 
   return (
@@ -378,14 +350,25 @@ export function MobileScreen({
       data-auto-sheet={!main && sheetMode === "auto"}
       data-fullscreen={fullscreen}
       className={["mobile-screen", "mobile-screen--figma"].join(" ")}
-      data-dock={dockOnScroll || undefined}
-      data-replace={replaceOnScroll || undefined}
-      data-shrink={shrinkScrollLayout || undefined}
-      style={
-        replaceOnScroll
-          ? ({ "--tabbar-replace-slide": String(collapseProgress) } as CSSProperties)
-          : undefined
-      }
+      style={{
+        "--duration": duration + "ms",
+        "--slot-size": motion.compactTab + "px",
+        "--slot-scale": motion.compactTab / 62,
+        "--slot-offset": sideOffset + "px",
+        "--slot-gap": motion.gap + "px",
+        "--hide-scale": 1 - motion.tabbarScale / 100,
+        "--hide-extra": motion.hideExtra + "px",
+        "--exit-extra": motion.exitExtra + "px",
+        "--button-h": (compact ? motion.buttonHeight : 56) + "px",
+        "--more-size": motion.moreSize + "px",
+        "--row-h": compactHeight + "px",
+      } as CSSProperties}
+      data-mode={scrollMode}
+      data-compact={compact || undefined}
+      data-left={left || undefined}
+      data-right={right || undefined}
+      data-unified={(left || right) && footer && unifiedFooter || undefined}
+      data-meta-only={dock && !hasButtons || undefined}
     >
       <StatusBar system={system} />
       {browserChrome === "safari" && <BrowserChromeSafari layout={browserLayout} />}
@@ -405,25 +388,27 @@ export function MobileScreen({
       <div className="mobile-screen__inset-highlight" aria-hidden="true" />
       {footer && (
         <div ref={footerRef} className="mobile-screen__footer">
-          <StickyFooter
-            {...footer}
-            dockConcept={dockOnScroll}
-            replaceConcept={replaceConceptEnabled}
-            collapseProgress={
-              dockOnScroll || replaceOnScroll ? dockCollapseProgress : 0
-            }
-          />
+          <StickyFooter {...footer} compact={compact} restore={restore} />
         </div>
       )}
-      <div ref={tabbarRef} className="mobile-screen__tabbar" hidden={!tabbarVisible}>
+      {scrollMode === "minimize" && <div className="mobile-screen__shortcuts" inert={!dock}>
+        {tabbarTabCount > 0 && !footer?.foldSecondary && <button className="shortcut-tabs" aria-label="Развернуть таббар" onClick={restore}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+            {[4,14].flatMap(x => [4,14].map(y => <rect key={x+y*24} x={x} y={y} width="6" height="6" rx="1.5" />))}
+          </svg>
+        </button>}
+        {tabbarTrailingButton && (separateTrail || !tabbarTabCount) &&
+          <button className="shortcut-trail" aria-label="Ассистент" onClick={restore} />}
+      </div>}
+      <div ref={tabbarRef} className="mobile-screen__tabbar" hidden={!tabbarVisible} inert={compact}>
         <SuperAppTabBarIsland
           ref={tabbarMorphRef}
           visible={tabbarVisible}
           gradient={tabbarGradient}
-          shrinkConcept={tabbarShrinkOnScroll}
-          dockConcept={dockOnScroll}
-          replaceConcept={replaceOnScroll}
-          collapseProgress={dockCollapseProgress}
+          staged={staged}
+          tune={motion}
+          shrinkConcept={shrink}
+          collapsed={(staged || shrink) && collapsed}
           tabCount={tabbarTabCount}
           trailingButton={tabbarTrailingButton}
         />
