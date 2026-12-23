@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="body" cx=".35" cy=".14" r=".82">
+      <stop stop-color="#696d74"/><stop offset=".25" stop-color="#272b30"/><stop offset=".69" stop-color="#0d0e11"/><stop offset="1" stop-color="#020203"/>
+    </radialGradient>
+    <linearGradient id="bill" x2="0" y2="1">
+      <stop stop-color="#ff8566"/><stop offset=".28" stop-color="#f62b0e"/><stop offset="1" stop-color="#830304"/>
+    </linearGradient>
+    <clipPath id="crop"><circle cx="32" cy="32" r="32"/></clipPath>
+  </defs>
+  <g clip-path="url(#crop)">
+    <path fill="#030305" d="M0 0h64v64H0z"/>
+    <path fill="url(#bill)" d="M9 55Q1 35 21 29L54 37 44 54Z"/>
+    <path fill="url(#body)" d="M14 43Q14 30 28 27C43 23 48 43 60 24Q69 57 40 61Q15 63 14 43"/>
+    <circle cx="26" cy="20" r="18" fill="url(#body)"/>
+    <path fill="url(#body)" d="M25 35Q34 31 43 38Q48 41 55 37Q51 54 32 48Q24 45 25 35"/>
+    <path fill="url(#bill)" d="M3 13Q9 17 15 13Q20 11 22 17Q26 23 15 23Q6 21 3 13"/>
+    <path fill="#710609" d="M3 14Q14 19 21 17Q15 21 3 14"/>
+    <circle cx="24" cy="12" r="2.7"/><circle cx="23" cy="11" r=".9" fill="#fff"/>
+  </g>
+</svg>

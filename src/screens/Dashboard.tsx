@@ -1,10 +1,4 @@
-import { assetUrl } from "../lib/assets";
-import { NavigationQrScanLine24Icon } from "@alfalab/icons-glyph-26/NavigationQrScanLine24Icon";
-import { NavigationPaymentLine24Icon } from "@alfalab/icons-glyph-26/NavigationPaymentLine24Icon";
-import { BankCardLine24Icon } from "@alfalab/icons-glyph-26/BankCardLine24Icon";
-import { ClockLine24Icon } from "@alfalab/icons-glyph-26/ClockLine24Icon";
-import { DiamondsLine24Icon } from "@alfalab/icons-glyph-26/DiamondsLine24Icon";
-import { ShieldLine24Icon } from "@alfalab/icons-glyph-26/ShieldLine24Icon";
+import { DashboardActions } from "./DashboardActions";
 import { art } from "./ExampleScreens";
 
 const services = [
@@ -35,14 +29,7 @@ export function Dashboard({ onMobile }: { onMobile?: () => void } = {}) {
           <header data-name="🔩 Navbar"><b>Деньги ›</b><span>🎁  За друга</span></header>
           <div className="example-content" data-name="Content">
             <div className="balance">Счёт погашения кредита<strong>0,00 ₽</strong><i>●  ●  ●  ●</i></div>
-            <div className="shortcuts">
-              <span><NavigationQrScanLine24Icon /></span><span><img className="sbp-logo" alt="СБП" src={assetUrl("a1a11f88cf9c72c3.svg")} /></span><span>⇄</span>
-              <span><ShieldLine24Icon /></span><span>Себе</span>
-            </div>
-            <div className="quick-links">
-              <span><BankCardLine24Icon />Деньги</span><span><NavigationPaymentLine24Icon />Платежи</span>
-              <span><ClockLine24Icon />История</span><span><DiamondsLine24Icon />Открыть</span>
-            </div>
+            <DashboardActions />
             <div className="services">
               {services.map(([name, tag, color]) => (
                 <div key={name} style={{ backgroundColor: color }}>
