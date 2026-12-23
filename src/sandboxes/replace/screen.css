@@ -1,0 +1,38 @@
+.mobile-screen--figma[data-replace] {
+  overflow: visible;
+}
+
+.mobile-screen[data-replace] .mobile-screen__footer {
+  z-index: 41;
+  overflow: visible;
+}
+
+/* Концепт 3: таббар уезжает вниз и слегка сжимается, футер садится на его место */
+.mobile-screen[data-replace] .mobile-screen__tabbar {
+  transform-origin: 50% 100%;
+  transform: translateY(
+      calc(var(--tabbar-hide-distance, 120px) * var(--tabbar-replace-slide, 0))
+    )
+    scale(calc(1 - var(--tabbar-replace-scale, 0.45) * var(--tabbar-replace-slide, 0)));
+  will-change: transform;
+}
+
+.mobile-screen[data-replace] .mobile-screen__footer {
+  /* После замены — тот же отступ снизу, что у таббара (не фиксированные 20px) */
+  bottom: calc(
+    var(--footer-bottom, 0px) * (1 - var(--tabbar-replace-slide, 0)) +
+      (
+        var(--tabbar-bottom, 0px) + var(--tabbar-base-padding-bottom, 20px)
+      ) * var(--tabbar-replace-slide, 0)
+  );
+  will-change: bottom;
+}
+
+.mobile-screen[data-replace] .mobile-screen__tabbar,
+.mobile-screen[data-replace] .superapp-tabbar {
+  overflow: visible;
+}
+
+.mobile-screen[data-replace] .mobile-screen__tabbar[hidden] {
+  display: none !important;
+}

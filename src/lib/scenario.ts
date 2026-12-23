@@ -18,8 +18,10 @@ export type FooterSettings = z.infer<typeof footer>;
 export const scenarioSchema = z.object({
   tabbarTabCount: z.enum(["0","2","3","4"]), tabbarTrailingButton: z.boolean(),
   tabbarDockOnScroll: z.boolean(), tabbarReplaceOnScroll: z.boolean(),
-  replaceScrollPrimaryLabel: z.string(), replaceScrollSecondaryLabel: z.string(),
-  replaceScrollLabelMode: z.enum(["fade","multiline"]),
+  tabbarStagedOnScroll: z.boolean(),
+  scrollCollapseDelayMs: z.number().int().min(0).max(1000),
+  scrollExpandAtEnd: z.boolean(),
+  footerButtonLabelMode: z.enum(["fade","multiline"]),
   chromePositions: z.record(z.enum(["ios","android"]), z.enum(["top","bottom"])),
   screenId: z.string(), theme, headerColor: z.string(), bodyColor: z.string().optional(),
   transitionColors: z.object({

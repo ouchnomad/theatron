@@ -1,4 +1,4 @@
-import { getTabSlotWidth, TAB_BAR_GAP } from "./tabBarDock";
+import { getTabSlotWidth, TAB_BAR_GAP } from "../shared/tabBarLayout";
 
 /** Высота пилюли таба: развёрнуто (DS) → компакт */
 export const SHRINK_EXPANDED_TAB_H = 54;

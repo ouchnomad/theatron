@@ -1,0 +1,181 @@
+.sticky-footer--dock {
+  --footer-island-radius: 32px;
+}
+
+.sticky-footer--dock .sticky-footer__island[data-background="glass"] {
+  --tab-bar-island-border-radius: var(--footer-island-radius);
+  border-radius: var(--footer-island-radius);
+}
+
+.sticky-footer--dock .sticky-footer__glass {
+  border-radius: var(--footer-island-radius);
+}
+
+.sticky-footer--dock .sticky-footer__buttons-shell {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: stretch;
+  gap: 4px;
+  min-width: 0;
+  width: 100%;
+}
+
+.sticky-footer--dock .sticky-footer__buttons {
+  gap: 0;
+}
+
+/* Концепт 2: футер делится — кнопки в док, подписи/экшены остаются островком. */
+.sticky-footer--dock {
+  --p: var(--footer-collapse, var(--tabbar-collapse, 0));
+  box-sizing: border-box;
+  padding: calc(var(--footer-top-gap, 20px) * (1 - var(--p))) 12px 0;
+  /*
+   * Зазор до ряда таббара + 4px на пэддинг островка кнопок (выровнять с tablist/FAB).
+   */
+  --dock-drop: calc(
+    var(--footer-dock-drop, var(--footer-outer-gap, 8px)) + 4px * var(--p)
+  );
+  --dock-inset-start: calc((var(--dock-tab-slot, 62px) + var(--dock-gap, 8px)) * var(--p));
+  --dock-inset-end: calc((var(--dock-row-h, 62px) + var(--dock-gap, 8px)) * var(--p));
+}
+
+.sticky-footer--dock .sticky-footer__island {
+  overflow: visible;
+}
+
+.sticky-footer--dock .sticky-footer__island[data-background="glass"] {
+  overflow: visible;
+}
+
+.sticky-footer--dock .sticky-footer__island:not([data-meta]) {
+  padding: calc(4px * (1 - var(--p)));
+}
+
+.sticky-footer--dock .sticky-footer__island[data-background="solid"]:not([data-meta]) {
+  background: color-mix(in srgb, #fff calc((1 - var(--p)) * 100%), transparent);
+  box-shadow: 0 4px 16px rgba(3, 3, 6, calc(0.08 * (1 - var(--p))));
+}
+
+/*
+ * Стекло не растворяем: два underlay с opacity дают след контура и «стекло на стекле».
+ * Без подписи одно стекло едет с кнопками. С подписью островок сразу обрезается до meta,
+ * стекло кнопок включается вместе с разделением, без долгого кроссфейда.
+ */
+.sticky-footer--dock {
+  --dock-split: min(1, var(--p) * 40);
+}
+
+.sticky-footer--dock .sticky-footer__island[data-background="glass"]:not([data-meta]) {
+  padding: 0;
+}
+
+.sticky-footer--dock .sticky-footer__island[data-background="glass"]:not([data-meta]) .sticky-footer__glass {
+  display: none;
+}
+
+.sticky-footer--dock .sticky-footer__island[data-background="glass"][data-meta] .sticky-footer__glass {
+  top: 0;
+  right: 0;
+  bottom: auto;
+  left: 0;
+  height: calc(100% - var(--dock-glass-cut, 0px) * var(--dock-split));
+}
+
+.sticky-footer--dock .sticky-footer__island[data-meta] {
+  border-radius: var(--footer-island-radius);
+  overflow: visible;
+  /* Горизонтальные отступы островка убираем при сжатии — кнопки в доке как без meta */
+  padding-top: 4px;
+  padding-inline: calc(4px * (1 - var(--p)));
+  /* До скролла — те же 4px снизу, что у островка без meta */
+  padding-bottom: calc(4px * (1 - var(--p)));
+}
+
+.sticky-footer--dock .sticky-footer__island[data-meta] .sticky-footer__glass {
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+/* Лейаут дока интерполируем по --p: бинарный флаг даёт скачок отступов при обратном скролле. */
+.sticky-footer--dock .sticky-footer__buttons {
+  position: relative;
+  z-index: 2;
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  transform: translateY(calc(var(--dock-drop) * var(--p)));
+  margin-bottom: calc(var(--dock-row-h, 62px) * var(--p) * -1);
+  padding-left: var(--dock-inset-start);
+  padding-right: var(--dock-inset-end);
+}
+
+.sticky-footer--dock .sticky-footer__buttons-shell {
+  position: relative;
+  isolation: isolate;
+  align-items: stretch;
+  align-self: flex-end;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: calc(var(--dock-row-h, 62px) * var(--p));
+  padding: calc(4px * var(--p));
+  border-radius: calc(var(--footer-island-radius) * var(--p));
+  overflow: visible;
+}
+
+.sticky-footer--dock .sticky-footer__buttons-shell[data-background="solid"] {
+  background: color-mix(in srgb, #fff calc(var(--p) * 100%), transparent);
+  box-shadow: 0 4px 16px rgba(3, 3, 6, calc(0.08 * var(--p)));
+}
+
+.sticky-footer--dock .sticky-footer__buttons-shell[data-background="glass"] {
+  --tab-bar-island-border-radius: var(--footer-island-radius);
+  box-shadow: 0 4px 16px rgba(3, 3, 6, calc(0.08 * var(--p)));
+}
+
+.sticky-footer--dock .sticky-footer__island[data-background="glass"]:not([data-meta]) .sticky-footer__buttons-shell {
+  padding: 4px;
+  border-radius: var(--footer-island-radius);
+}
+
+.sticky-footer--dock .sticky-footer__island[data-background="glass"][data-meta] .sticky-footer__buttons-shell {
+  padding: calc(4px * var(--dock-split));
+  border-radius: calc(var(--footer-island-radius) * var(--dock-split));
+}
+
+.sticky-footer--dock .sticky-footer__buttons-glass {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 1;
+  overflow: visible;
+}
+
+.sticky-footer--dock .sticky-footer__island[data-meta] .sticky-footer__buttons-glass {
+  opacity: var(--dock-split);
+}
+
+.sticky-footer--dock .sticky-footer__buttons-shell .sticky-footer__buttons-glass > [data-position="start"]::before {
+  border-right-width: 0;
+}
+
+.sticky-footer--dock .sticky-footer__buttons-shell .sticky-footer__buttons-glass > [data-position="end"]::before {
+  border-left-width: 0;
+}
+
+.sticky-footer--dock .sticky-footer__primary,
+.sticky-footer--dock .sticky-footer__secondary {
+  flex: 1 1 0;
+  align-self: center;
+  min-width: 0;
+  min-height: calc(
+    var(--dock-btn-h-expanded, 56px) * (1 - var(--p)) +
+      var(--dock-btn-h-compact, 54px) * var(--p)
+  );
+  max-height: calc(var(--dock-btn-h-compact, 54px) + 1000px * (1 - var(--p)));
+  padding-inline: calc(24px - 8px * var(--p));
+  font-size: calc(16px - 2px * var(--p));
+  line-height: calc(20px - 2px * var(--p));
+}
