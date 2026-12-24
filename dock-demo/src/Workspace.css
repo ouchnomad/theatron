@@ -1,0 +1,59 @@
+.dock-demo.workspace {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 336px;
+  padding:0;
+  gap:0;
+  height:100dvh;
+  background:#edeef0;
+  color:#212124;
+  font:14px/1.4 "Alfa Interface Sans",Inter,sans-serif;
+}
+.workspace__preview {
+  position:relative;
+  display:grid;
+  place-items:center;
+  height:100%;
+  min-height:0;
+  overflow:hidden;
+  padding:24px;
+}
+.workspace .mobile-frame__device {
+  position:absolute;
+  box-shadow:0 16px 42px #1a1b2626,0 2px 6px #1a1b261a;
+}
+.workspace__sidebar {
+  height:100dvh;
+  overflow:auto;
+  scrollbar-width:thin;
+  background:white;
+  padding:22px 20px;
+}
+.workspace__sidebar section {display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.workspace__sidebar section+section {margin-top:20px;border-top:1px solid #e5e6e9;padding-top:16px}
+.workspace__sidebar h2 {font-size:16px;font-weight:700}
+.workspace__sidebar button {cursor:pointer}
+.workspace__segmented-control>div {width:100%}
+.workspace__footer-tags {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.workspace__footer-tags button {width:100%;justify-content:center}
+.workspace__sidebar section>label {display:grid;gap:4px;color:#676a73;font-size:13px}
+.workspace__sidebar section>label input {
+  width:100%;height:38px;border-radius:10px;background:#f2f3f5;
+  color:#212124;padding:0 12px;font-size:15px;
+}
+.workspace .dock-demo__bar {pointer-events:none}
+.workspace .dock-demo__bar nav {
+  pointer-events:auto;
+  width:calc((100% - var(--trail)) * (1 - var(--shrink)) + 44px * var(--shrink));
+}
+.workspace .dock-demo__bar .sticky-footer {inset-inline:var(--left) var(--right)}
+.workspace .dock-demo__bar > img {position:absolute;right:0;pointer-events:none}
+.workspace .dock-demo__bar > img[data-fold=false] {opacity:1;scale:1}
+.workspace .dock-demo__bar > img[data-fold=true] {opacity:calc(1 - var(--shrink));scale:calc(1 - .5 * var(--shrink))}
+@media(max-width:680px){
+  .dock-demo.workspace {display:block;height:auto}
+  .workspace__preview {height:90dvh;padding:14px}
+  .workspace__sidebar {height:auto}
+}
+.workspace .dock-demo__bar[data-icons=true] nav {width:calc(100% - var(--trail))}
+.workspace .dock-demo__bar[data-icons=true] nav button[aria-pressed=false] {flex-grow:1;opacity:1}
+.workspace .dock-demo__bar nav button svg {flex-shrink:0}

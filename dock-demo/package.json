@@ -9,7 +9,10 @@
     "preview": "vite preview --port 5179"
   },
   "dependencies": {
+    "@alfalab/core-components-segmented-control": "^3.2.0",
+    "@alfalab/core-components-select": "^19.2.21",
     "@alfalab/core-components-tab-bar-island": "^0.5.0",
+    "@alfalab/core-components-tag": "^10.3.3",
     "@alfalab/core-components-themes": "^15.2.2",
     "@alfalab/core-components-vars": "^11.6.1",
     "@alfalab/icons-glyph": "^2.296.2",
