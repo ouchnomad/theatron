@@ -1,3 +1,4 @@
+import { MotionControls, initialMotion } from "./MotionControls";
 import { useState, useLayoutEffect, useRef, type CSSProperties } from "react";
 import { Segment, SegmentedControl } from "@alfalab/core-components-segmented-control";
 import { Select } from "@alfalab/core-components-select";
@@ -65,7 +66,11 @@ export function DockDemo() {
     observer.observe(footer);
     return () => observer.disconnect();
   },[shown]);
-  const {progress,expand} = useTabBarScrollCollapse(shown || !!count || trail,viewport,560);
+  const [settings,setSettings] = useState(initialMotion);
+  const mode = !shown && !more ? "shrink" : shown && more ? "dots" : "dock";
+  const motion = settings[mode];
+  const {progress:live,expand} = useTabBarScrollCollapse(shown || !!count || trail,viewport,motion.collapseMs,motion.expandMs);
+  const progress = motion.locked ? motion.progress/100 : live;
   const compact = progress > .5;
   const pair = content.includes("primary") && content.includes("secondary");
   const stacked = vertical && pair;
@@ -76,15 +81,25 @@ export function DockDemo() {
   const shrink = ease(Math.min(1,progress/.65));
   const drop = hideNav ? progress : ease(Math.max(0,(progress-.38)/.62));
   const lift = count || trail ? 72*(1-drop) : 0;
-  const trailWidth = trail ? 70 - (foldTrail ? 70 : 18)*shrink : 0;
+  const tabSize = iconsOnly ? motion.tabHeight+8 : motion.compactTab;
+  const fab = 62+(motion.compactFab-62)*shrink;
+  const trailWidth = trail ? (fab+8)*(foldTrail ? 1-shrink : 1) : 0;
+  const button = 56+(motion.buttonHeight-56)*progress;
+  const dot = 56+(motion.moreSize-56)*progress;
+  const hasDots = hideNav && (pair || separateMore);
+  const rowHeight = hasDots ? Math.max(button,dot) : button;
   const style = {
+    "--tab-size":62+(tabSize-62)*shrink+"px",
+    "--tab-end":tabSize+"px", "--fab":fab+"px",
+    "--count":count, "--slot":motion.compactSlot+"px", "--exit":motion.exitExtra+"px",
+    "--button":button+"px", "--dot":dot+"px", "--row-height":rowHeight+"px",
     "--collapse":progress, "--shrink":shrink, "--lift":lift+"px",
     "--row":separateMore ? ease(Math.min(1,progress/.72)) : 1-(1-Math.min(1,progress/.4))**3,
     "--stack-height":(stacked ? 64*(1-progress)*(separateMore ? 1 : 1+.72*progress) : 0)+"px",
     "--actions-track":(1-progress)+"fr",
     "--reserve":(shown ? 44+lift+footerHeight : count || trail ? 108 : 44)+"px",
-    "--left":(count && !hideNav ? 52*shrink : 0)+"px",
-    "--right":(trail && !foldTrail ? 52*shrink : 0)+"px",
+    "--left":(count && !hideNav ? (tabSize+motion.gap)*shrink : 0)+"px",
+    "--right":(trail && !foldTrail ? (motion.compactFab+motion.gap)*shrink : 0)+"px",
     "--trail":trailWidth+"px",
   } as CSSProperties;
   return <main className="dock-demo workspace" style={style}>
@@ -143,6 +158,10 @@ export function DockDemo() {
         <Segments label="Трейл" items={["С трейлом","Без трейла"]} index={+!trail} select={i=>setTrail(!i)}/>
         {trail && <Segments label="Поведение трейла" items={["Трейл всегда","Сворачивается"]} index={+foldTrail} select={i=>setFoldTrail(!!i)}/>}
       </section>
+      <MotionControls mode={mode} motion={motion} progress={progress}
+        tabs={count>0} trail={trail && !foldTrail} dots={hasDots}
+        buttons={shown && (content.includes("primary") || content.includes("secondary"))}
+        update={patch=>setSettings(prev=>({...prev,[mode]:{...prev[mode],...patch}}))}/>
     </aside>
   </main>;
 }

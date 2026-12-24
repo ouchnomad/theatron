@@ -1,6 +1,6 @@
 .dock-demo.workspace {
   display:grid;
-  grid-template-columns:minmax(0,1fr) 336px;
+  grid-template-columns:minmax(0,1fr) 360px;
   padding:0;
   gap:0;
   height:100dvh;
@@ -25,25 +25,24 @@
   height:100dvh;
   overflow:auto;
   scrollbar-width:thin;
-  background:white;
-  padding:22px 20px;
+  padding:16px;
 }
-.workspace__sidebar section {display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
-.workspace__sidebar section+section {margin-top:20px;border-top:1px solid #e5e6e9;padding-top:16px}
+.workspace__sidebar section {background:white;border-radius:22px;padding:16px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.workspace__sidebar section+section {margin-top:12px}
 .workspace__sidebar h2 {font-size:16px;font-weight:700}
 .workspace__sidebar button {cursor:pointer}
 .workspace__segmented-control>div {width:100%}
 .workspace__footer-tags {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .workspace__footer-tags button {width:100%;justify-content:center}
-.workspace__sidebar section>label {display:grid;gap:4px;color:#676a73;font-size:13px}
-.workspace__sidebar section>label input {
+.workspace__sidebar section:not(.motion-controls)>label {display:grid;gap:4px;color:#676a73;font-size:13px}
+.workspace__sidebar section:not(.motion-controls)>label input {
   width:100%;height:38px;border-radius:10px;background:#f2f3f5;
   color:#212124;padding:0 12px;font-size:15px;
 }
 .workspace .dock-demo__bar {pointer-events:none}
 .workspace .dock-demo__bar nav {
   pointer-events:auto;
-  width:calc((100% - var(--trail)) * (1 - var(--shrink)) + 44px * var(--shrink));
+  width:calc((100% - var(--trail)) * (1 - var(--shrink)) + var(--tab-end) * var(--shrink));
 }
 .workspace .dock-demo__bar .sticky-footer {inset-inline:var(--left) var(--right)}
 .workspace .dock-demo__bar > img {position:absolute;right:0;pointer-events:none}
@@ -57,3 +56,66 @@
 .workspace .dock-demo__bar[data-icons=true] nav {width:calc(100% - var(--trail))}
 .workspace .dock-demo__bar[data-icons=true] nav button[aria-pressed=false] {flex-grow:1;opacity:1}
 .workspace .dock-demo__bar nav button svg {flex-shrink:0}
+.workspace__range-control {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 8px;
+  align-items: center;
+  font-size: 13px;
+  color: #676a73;
+}
+
+.workspace__range-control input[type="range"] {
+  grid-column: 1 / -1;
+  width: 100%;
+  accent-color: #212124;
+}
+
+.workspace__range-control-value {
+  font-variant-numeric: tabular-nums;
+  color: #212124;
+}
+
+.motion-lock {display:flex;align-items:center;gap:8px;cursor:pointer}
+.motion-lock input {accent-color:#212124;width:16px;height:16px}
+.motion-reset {background:#eff0f2;border-radius:12px;padding:9px;font-weight:500}
+.motion-reset:hover {background:#e5e6e9}
+.workspace__range-control input {cursor:pointer}
+.workspace .dock-demo__bar nav {height:var(--tab-size)}
+.workspace .dock-demo__bar > img {width:var(--fab);height:var(--fab)}
+.workspace .dock-demo__bar[data-icons=true] nav {
+  max-width:calc(100% * (1 - var(--shrink)) + (8px + var(--slot) * var(--count)) * var(--shrink));
+}
+.workspace .dock-demo__bar[data-more=true] nav {
+  translate:0 calc((100% + var(--exit)) * var(--collapse));
+  opacity:calc(1 - var(--collapse));
+}
+.workspace .dock-demo__bar .sticky-footer {
+  bottom:calc(var(--lift) + (56px - var(--row-height)) * .5);
+}
+.workspace .dock-demo__bar .sticky-footer__buttons > button {
+  min-height:0;
+  height:var(--button);
+}
+.workspace .dock-demo__bar[data-stacked=true] .sticky-footer__buttons {
+  height:calc(var(--row-height) + var(--stack-height));
+}
+.workspace .dock-demo__bar[data-more=true][data-stacked=true] .sticky-footer__buttons {
+  --secondary-width:var(--dot);
+}
+.workspace .dock-demo__bar[data-more=true][data-stacked=true] .sticky-footer__primary {
+  top:calc((var(--row-height) - var(--button)) * .5);
+}
+.workspace .dock-demo__bar[data-more=true][data-pair=true][data-stacked=false] .sticky-footer__secondary {
+  flex-basis:calc(50% - 2px - (50% - 2px - var(--dot)) * var(--collapse));
+  height:var(--dot);
+}
+.workspace .dock-demo__bar .sticky-footer__buttons .sticky-footer__more {
+  width:calc(var(--dot) * var(--collapse));
+  height:var(--dot);
+  bottom:calc((var(--row-height) - var(--dot)) * .5);
+}
+.workspace .dock-demo__bar .sticky-footer__buttons {align-items:center}
+.workspace .dock-demo__bar .sticky-footer__buttons .sticky-footer__more:only-child {
+  height:calc(var(--dot) * var(--collapse));
+}

@@ -13,12 +13,13 @@ const DIRECTION_THRESHOLD_PX = 2;
 export function useTabBarScrollCollapse(
   enabled: boolean,
   rootRef: RefObject<HTMLElement | null>,
-  duration: number
+  duration: number,
+  expandDuration = duration,
 ) {
   const [progress, setProgress] = useState(0);
 
-  const durationRef = useRef(duration);
-  useEffect(() => { durationRef.current = duration; }, [duration]);
+  const durationRef = useRef({duration, expandDuration});
+  useEffect(() => { durationRef.current = {duration, expandDuration}; }, [duration, expandDuration]);
   const expand = useRef(() => {});
   useEffect(() => {
     if (!enabled) {
@@ -45,7 +46,7 @@ export function useTabBarScrollCollapse(
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const tick = (now: number) => {
-      elapsed += Math.max(0, now - start) / durationRef.current;
+      elapsed += Math.max(0, now - start) / (target ? durationRef.current.duration : durationRef.current.expandDuration);
       start = now;
       const t = Math.min(1, elapsed);
       visual = from + (target - from) * t * t * (3 - 2 * t);
