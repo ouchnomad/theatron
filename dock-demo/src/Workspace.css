@@ -42,7 +42,7 @@
 .workspace .dock-demo__bar {pointer-events:none}
 .workspace .dock-demo__bar nav {
   pointer-events:auto;
-  width:calc((100% - var(--trail)) * (1 - var(--shrink)) + var(--tab-end) * var(--shrink));
+  width:var(--nav-width, calc((100% - var(--trail)) * (1 - var(--shrink)) + var(--tab-end) * var(--shrink)));
 }
 .workspace .dock-demo__bar .sticky-footer {inset-inline:var(--left) var(--right)}
 .workspace .dock-demo__bar > img {position:absolute;right:0;pointer-events:none}

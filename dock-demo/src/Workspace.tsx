@@ -78,25 +78,34 @@ export function DockDemo() {
   const iconsOnly = !shown && !more;
   const separateMore = hideNav && (stacked || (!pair && content.includes("actions")));
   const ease = (t:number) => t*t*(3-2*t);
-  // While the two rows share horizontal space, only use the initial vertical
-  // clearance (72 - 32 - 31 px, less up to 3 px of button growth).
-  // Both axes start together. Keep the vertical velocity continuous at clearance.
   const dock = mode === "dock";
-  const clearance = .36;
-  const shrink = dock ? 1 - Math.max(0,1-progress/clearance)**2 : ease(Math.min(1,progress/.65));
-  const free = Math.max(0,(progress-clearance)/(1-clearance));
-  const drop = dock ? .25*progress + .75*free*free*(2-free)
+  const tabSize = iconsOnly ? motion.tabHeight+8 : motion.compactTab;
+  // Keep the tab bar contracting all the way to the final frame. Once the
+  // rows meet, the footer follows the moving right edge of the tab bar.
+  const cross = .38;
+  const clear = 1 - Math.max(0,1-progress/cross)**2;
+  const shrink = dock ? clear : ease(Math.min(1,progress/.65));
+  const sizeProgress = dock ? progress : shrink;
+  const fab = 62+(motion.compactFab-62)*sizeProgress;
+  const trailWidth = trail ? (fab+8)*(foldTrail && !dock ? 1-shrink : 1) : 0;
+  const expandedWidth = width-24-(trail ? 70 : 0);
+  const travel = Math.min(64,(expandedWidth-tabSize)*.32);
+  const remaining = dock ? travel*(clear-progress) : 0;
+  const navWidth = expandedWidth*(1-clear)+tabSize*clear+remaining;
+  const left = (tabSize+motion.gap)*shrink+remaining;
+  const right = ((dock ? fab : motion.compactFab)+motion.gap)*shrink;
+  // Spend only the available vertical gap until the two rows clear each other.
+  const free = Math.max(0,(progress-cross)/(1-cross));
+  const drop = dock ? .27*progress + .73*free*free*(2-free)
     : hideNav ? progress : ease(Math.max(0,(progress-.38)/.62));
   const lift = count || trail ? 72*(1-drop) : 0;
-  const tabSize = iconsOnly ? motion.tabHeight+8 : motion.compactTab;
-  const fab = 62+(motion.compactFab-62)*shrink;
-  const trailWidth = trail ? (fab+8)*(foldTrail && !dock ? 1-shrink : 1) : 0;
   const button = 56+(motion.buttonHeight-56)*progress;
   const dot = 56+(motion.moreSize-56)*progress;
   const hasDots = hideNav && (pair || separateMore);
   const rowHeight = hasDots ? Math.max(button,dot) : button;
   const style = {
-    "--tab-size":62+(tabSize-62)*shrink+"px",
+    "--nav-width":dock ? navWidth+"px" : undefined,
+    "--tab-size":62+(tabSize-62)*sizeProgress+"px",
     "--tab-end":tabSize+"px", "--fab":fab+"px",
     "--count":count, "--slot":motion.compactSlot+"px", "--exit":motion.exitExtra+"px",
     "--button":button+"px", "--dot":dot+"px", "--row-height":rowHeight+"px",
@@ -105,8 +114,8 @@ export function DockDemo() {
     "--stack-height":(stacked ? 64*(1-progress)*(separateMore ? 1 : 1+.72*progress) : 0)+"px",
     "--actions-track":(1-progress)+"fr",
     "--reserve":(shown ? 44+lift+footerHeight : count || trail ? 108 : 44)+"px",
-    "--left":(count && !hideNav ? (tabSize+motion.gap)*shrink : 0)+"px",
-    "--right":(trail && !foldTrail ? (motion.compactFab+motion.gap)*shrink : 0)+"px",
+    "--left":(count && !hideNav ? left : 0)+"px",
+    "--right":(trail && !foldTrail ? right : 0)+"px",
     "--trail":trailWidth+"px",
   } as CSSProperties;
   return <main className="dock-demo workspace" style={style}>
