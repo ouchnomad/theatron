@@ -20,7 +20,8 @@ const base = {
 };
 export const initialMotion = {
   shrink:{...base,collapseMs:720,expandMs:640},
-  dock:{...base,collapseMs:780,expandMs:840},
+  single:{...base,collapseMs:780,expandMs:840},
+  dock:{...base,collapseMs:400,expandMs:400,compactTab:62,gap:4,buttonHeight:56,compactFab:62},
   dots:{...base,collapseMs:480,expandMs:480,compactTab:48,buttonHeight:56},
 };
 
@@ -35,8 +36,8 @@ export function MotionControls({mode,motion,progress,tabs,trail,buttons,dots,upd
   if(mode==="shrink") {
     if(tabs) keys.push("tabHeight","compactSlot");
   } else {
-    if(tabs && mode==="dock") keys.push("compactTab");
-    if((tabs && mode==="dock") || trail) keys.push("gap");
+    if(tabs && mode!=="dots") keys.push("compactTab");
+    if((tabs && mode!=="dots") || trail) keys.push("gap");
     if(mode==="dots" && tabs) keys.push("exitExtra");
     if(buttons) keys.push("buttonHeight");
     if(dots) keys.push("moreSize");

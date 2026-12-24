@@ -67,7 +67,7 @@ export function DockDemo() {
     return () => observer.disconnect();
   },[shown]);
   const [settings,setSettings] = useState(initialMotion);
-  const mode = !shown && !more ? "shrink" : shown && more ? "dots" : "dock";
+  const mode = shown ? (more ? "dots" : "dock") : (more ? "single" : "shrink");
   const motion = settings[mode];
   const {progress:live,expand} = useTabBarScrollCollapse(shown || !!count || trail,viewport,motion.collapseMs,motion.expandMs);
   const progress = motion.locked ? motion.progress/100 : live;
@@ -78,12 +78,19 @@ export function DockDemo() {
   const iconsOnly = !shown && !more;
   const separateMore = hideNav && (stacked || (!pair && content.includes("actions")));
   const ease = (t:number) => t*t*(3-2*t);
-  const shrink = ease(Math.min(1,progress/.65));
-  const drop = hideNav ? progress : ease(Math.max(0,(progress-.38)/.62));
+  // While the two rows share horizontal space, only use the initial vertical
+  // clearance (72 - 32 - 31 px, less up to 3 px of button growth).
+  // Both axes start together. Keep the vertical velocity continuous at clearance.
+  const dock = mode === "dock";
+  const clearance = .36;
+  const shrink = dock ? 1 - Math.max(0,1-progress/clearance)**2 : ease(Math.min(1,progress/.65));
+  const free = Math.max(0,(progress-clearance)/(1-clearance));
+  const drop = dock ? .25*progress + .75*free*free*(2-free)
+    : hideNav ? progress : ease(Math.max(0,(progress-.38)/.62));
   const lift = count || trail ? 72*(1-drop) : 0;
   const tabSize = iconsOnly ? motion.tabHeight+8 : motion.compactTab;
   const fab = 62+(motion.compactFab-62)*shrink;
-  const trailWidth = trail ? (fab+8)*(foldTrail ? 1-shrink : 1) : 0;
+  const trailWidth = trail ? (fab+8)*(foldTrail && !dock ? 1-shrink : 1) : 0;
   const button = 56+(motion.buttonHeight-56)*progress;
   const dot = 56+(motion.moreSize-56)*progress;
   const hasDots = hideNav && (pair || separateMore);
