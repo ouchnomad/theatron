@@ -119,3 +119,6 @@
 .workspace .dock-demo__bar .sticky-footer__buttons .sticky-footer__more:only-child {
   height:calc(var(--dot) * var(--collapse));
 }
+.workspace .dock-demo__bar[data-more=false] > :is(nav,img) {
+  translate:0 var(--clearance);
+}

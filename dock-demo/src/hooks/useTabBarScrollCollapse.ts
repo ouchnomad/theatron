@@ -15,6 +15,7 @@ export function useTabBarScrollCollapse(
   rootRef: RefObject<HTMLElement | null>,
   duration: number,
   expandDuration = duration,
+  immediateStart = false,
 ) {
   const [progress, setProgress] = useState(0);
 
@@ -49,7 +50,8 @@ export function useTabBarScrollCollapse(
       elapsed += Math.max(0, now - start) / (target ? durationRef.current.duration : durationRef.current.expandDuration);
       start = now;
       const t = Math.min(1, elapsed);
-      visual = from + (target - from) * t * t * (3 - 2 * t);
+      const curve = immediateStart ? t * (1 + t - t * t) : t * t * (3 - 2 * t);
+      visual = from + (target - from) * curve;
       setProgress(visual);
       raf = t < 1 ? requestAnimationFrame(tick) : 0;
     };
@@ -131,7 +133,7 @@ export function useTabBarScrollCollapse(
       scrollEl?.removeEventListener("scroll", onScroll);
       setProgress(0);
     };
-  }, [enabled, rootRef]);
+  }, [enabled, rootRef, immediateStart]);
 
   return { progress, expand: () => expand.current() };
 }

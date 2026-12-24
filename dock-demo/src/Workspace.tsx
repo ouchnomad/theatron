@@ -69,7 +69,7 @@ export function DockDemo() {
   const [settings,setSettings] = useState(initialMotion);
   const mode = shown ? (more ? "dots" : "dock") : (more ? "single" : "shrink");
   const motion = settings[mode];
-  const {progress:live,expand} = useTabBarScrollCollapse(shown || !!count || trail,viewport,motion.collapseMs,motion.expandMs);
+  const {progress:live,expand} = useTabBarScrollCollapse(shown || !!count || trail,viewport,motion.collapseMs,motion.expandMs,mode==="dock");
   const progress = motion.locked ? motion.progress/100 : live;
   const compact = progress > .5;
   const pair = content.includes("primary") && content.includes("secondary");
@@ -82,7 +82,7 @@ export function DockDemo() {
   const tabSize = iconsOnly ? motion.tabHeight+8 : motion.compactTab;
   // Keep the tab bar contracting all the way to the final frame. Once the
   // rows meet, the footer follows the moving right edge of the tab bar.
-  const cross = .38;
+  const cross = .24;
   const clear = 1 - Math.max(0,1-progress/cross)**2;
   const shrink = dock ? clear : ease(Math.min(1,progress/.65));
   const sizeProgress = dock ? progress : shrink;
@@ -94,16 +94,18 @@ export function DockDemo() {
   const navWidth = expandedWidth*(1-clear)+tabSize*clear+remaining;
   const left = (tabSize+motion.gap)*shrink+remaining;
   const right = ((dock ? fab : motion.compactFab)+motion.gap)*shrink;
-  // Spend only the available vertical gap until the two rows clear each other.
-  const free = Math.max(0,(progress-cross)/(1-cross));
-  const drop = dock ? .27*progress + .73*free*free*(2-free)
-    : hideNav ? progress : ease(Math.max(0,(progress-.38)/.62));
+  // The footer tracks progress directly. Move the lower row out of its path
+  // until the horizontal gap opens, then settle it back onto the dock baseline.
+  const settle = ease(Math.max(0,(progress-cross)/(1-cross)));
+  const clearance = dock ? 11*clear*(1-settle) : 0;
+  const drop = dock || hideNav ? progress : ease(Math.max(0,(progress-.38)/.62));
   const lift = count || trail ? 72*(1-drop) : 0;
   const button = 56+(motion.buttonHeight-56)*progress;
   const dot = 56+(motion.moreSize-56)*progress;
   const hasDots = hideNav && (pair || separateMore);
   const rowHeight = hasDots ? Math.max(button,dot) : button;
   const style = {
+    "--clearance":clearance+"px",
     "--nav-width":dock ? navWidth+"px" : undefined,
     "--tab-size":62+(tabSize-62)*sizeProgress+"px",
     "--tab-end":tabSize+"px", "--fab":fab+"px",
