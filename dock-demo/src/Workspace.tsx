@@ -36,7 +36,8 @@ function Segments({label, items, index, select}: {
 export function DockDemo() {
   const [device,setDevice] = useState(0);
   const [width,height] = devices[device];
-  const [more,setMore] = useState(false);
+  const [mechanic,setMechanic] = useState("minimize");
+  const more = mechanic==="collapse";
   const [visible,setVisible] = useState(true);
   const [content,setContent] = useState<StickyFooterPart[]>(["primary","secondary"]);
   const [vertical,setVertical] = useState(false);
@@ -45,7 +46,8 @@ export function DockDemo() {
   const counts = [0,2,3,4];
   const [count,setCount] = useState(4);
   const [trail,setTrail] = useState(true);
-  const [foldTrail,setFoldTrail] = useState(true);
+  const [normalFold,setNormalFold] = useState(true);
+  const [swapFold,setSwapFold] = useState(false);
   const [active,setActive] = useState(3);
   const viewport = useRef<HTMLDivElement>(null);
   const preview = useRef<HTMLDivElement>(null);
@@ -68,7 +70,10 @@ export function DockDemo() {
     return () => observer.disconnect();
   },[shown]);
   const [settings,setSettings] = useState(initialMotion);
-  const mode = shown ? (more ? "dots" : "dock") : (more ? "single" : "shrink");
+  const swap = shown && mechanic==="swap";
+  const foldTrail = swap ? swapFold : normalFold;
+  const setFoldTrail = swap ? setSwapFold : setNormalFold;
+  const mode = swap ? "swap" : shown ? (more ? "dots" : "dock") : (more ? "single" : "shrink");
   const motion = settings[mode];
   const [music,setMusic] = useState(true);
   const recorded = music;
@@ -82,7 +87,7 @@ export function DockDemo() {
   const hideNav = more;
   const separateMore = shown && hideNav && (stacked || (!pair && content.includes("actions")));
   const ease = (t:number) => t*t*(3-2*t);
-  const dock = mode === "dock";
+  const dock = mode === "dock" || swap;
   const tabSize = motion.compactTab;
   // The glass surfaces can cross. Neither track waits for the other.
   const shrink = frame?.tabs ?? (shown ? progress : ease(Math.min(1,progress/.65)));
@@ -103,8 +108,14 @@ export function DockDemo() {
   const dot = 56+(motion.moreSize-56)*progress;
   const hasDots = shown && hideNav && (pair || separateMore);
   const rowHeight = hasDots ? Math.max(button,dot) : button;
+  const stackHeight = stacked ? 64*(1-progress)*(separateMore ? 1 : 1+.72*progress) : 0;
+  // Align both compact controls above the actual top of the footer, including
+  // optional actions and wrapped captions. The bar center is 32px from its base.
+  const radius = Math.max(count ? motion.compactTab : 0,trail && !foldTrail ? motion.compactFab : 0)/2;
+  const targetHeight = footerHeight - stackHeight + (pair || content.includes("primary") || content.includes("secondary") ? (motion.buttonHeight-button)/2 : 0);
+  const rise = swap && radius ? (targetHeight + motion.gap + radius - 32)*drop : 0;
   const style = {
-    "--clearance":clearance+"px",
+    "--clearance":(clearance-rise)+"px",
     "--nav-width":(hideNav ? expandedWidth : navWidth)+"px",
     "--tab-size":(hideNav ? 62 : currentTab)+"px",
     "--glyph-scale":!more ? currentTab/62 : 1,
@@ -115,11 +126,11 @@ export function DockDemo() {
     "--nav-exit":frame && hideNav ? Math.max(frame.tabs, Math.min(1,frame.drop)) : progress,
     "--collapse":progress, "--shrink":hideNav ? 0 : shrink, "--lift":lift+"px",
     "--row":separateMore ? ease(Math.min(1,progress/.72)) : 1-(1-Math.min(1,progress/.4))**3,
-    "--stack-height":(stacked ? 64*(1-progress)*(separateMore ? 1 : 1+.72*progress) : 0)+"px",
+    "--stack-height":stackHeight+"px",
     "--actions-track":(1-progress)+"fr",
-    "--reserve":(shown ? 44+lift+footerHeight : count || trail ? 108 : 44)+"px",
-    "--left":(count && !hideNav ? left : 0)+"px",
-    "--right":(trail && !foldTrail ? right : 0)+"px",
+    "--reserve":(shown ? 44+Math.max(lift+footerHeight,rise ? rise+32+radius : 0) : count || trail ? 108 : 44)+"px",
+    "--left":(count && !hideNav && !swap ? left : 0)+"px",
+    "--right":(trail && !foldTrail && !swap ? right : 0)+"px",
     "--trail":trailWidth+"px",
   } as CSSProperties;
   return <main className="dock-demo workspace" style={style}>
@@ -158,9 +169,9 @@ export function DockDemo() {
           onChange={({selected})=>selected && setDevice(Number(selected.key))}/>
       </section>
       <section><h2>Вариант реализации</h2>
-        <Select block size={40} aria-label="Вариант реализации" selected={String(+more)}
-          options={["Минимизация","Сворачивание"].map((content,i)=>({key:String(i),content}))}
-          onChange={({selected})=>selected && setMore(selected.key==="1")}/>
+        <Select block size={40} aria-label="Вариант реализации" selected={mechanic}
+          options={[{key:"minimize",content:"Минимизация"},{key:"collapse",content:"Сворачивание"},{key:"swap",content:"Таббар над футером"}]}
+          onChange={({selected})=>selected && setMechanic(String(selected.key))}/>
         <Segments label="Видимость футера" items={["С футером","Без футера"]} index={+!visible} select={i=>setVisible(!i)}/>
       </section>
       {visible && <section><h2>Футер</h2>
