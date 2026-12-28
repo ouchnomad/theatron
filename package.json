@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "build": "tsc -b && vite build",
+    "postbuild": "node scripts/build-dock-pages.mjs",
     "preview": "vite preview --port 5173 --strictPort",
     "figma:import": "node scripts/build-superapp-from-figma.mjs .figma/latest-dump.txt",
     "figma:patch": "node scripts/patch-superapp-chrome.mjs"
