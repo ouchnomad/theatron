@@ -72,7 +72,7 @@ export function DockDemo() {
   const motion = settings[mode];
   const [music,setMusic] = useState(true);
   const recorded = music;
-  const {progress:live,expand,openingWeight} = useTabBarScrollCollapse(shown || !!count || trail,viewport,motion.collapseMs,motion.expandMs,mode==="dock",recorded);
+  const {progress:live,expand,openingWeight} = useTabBarScrollCollapse(shown || !!count || trail,viewport,motion.collapseMs,motion.expandMs,mode==="dock",recorded,!more);
   const time = motion.locked ? motion.progress/100 : live;
   const frame = recorded ? musicFrame(time, openingWeight) : null;
   const progress = frame ? (shown ? frame.squeeze : frame.tabs) : time;
@@ -149,9 +149,10 @@ export function DockDemo() {
               {count > 0 && <nav inert={hideNav && compact} aria-label="Разделы">
                 {TAB_ITEMS.slice(0,count).map((item,i) => {
                   const current = i === Math.min(active,count-1);
-                  return <button key={item.key} aria-label={item.label} aria-pressed={current}
+                  const expands = compact && (dock ? current : iconsOnly && i===0);
+                  return <button key={item.key} aria-label={expands ? "Развернуть таббар" : item.label} aria-pressed={current}
                     hidden={dock && progress===1 && !current} disabled={dock && compact && !current}
-                    onClick={() => compact && dock ? expand() : setActive(i)}>
+                    onClick={() => expands ? expand() : setActive(i)}>
                     {item.icon}<span>{item.label}</span>
                   </button>;
                 })}

@@ -17,6 +17,7 @@ export function useTabBarScrollCollapse(
   expandDuration = duration,
   immediateStart = false,
   recorded = false,
+  expandOnlyAtTop = false,
 ) {
   const [progress, setProgress] = useState(0);
 
@@ -106,7 +107,7 @@ export function useTabBarScrollCollapse(
 
       if (delta > DIRECTION_THRESHOLD_PX) {
         setTarget(1);
-      } else if (delta < -DIRECTION_THRESHOLD_PX) {
+      } else if (!expandOnlyAtTop && delta < -DIRECTION_THRESHOLD_PX) {
         setTarget(0);
       }
     };
@@ -143,7 +144,7 @@ export function useTabBarScrollCollapse(
       scrollEl?.removeEventListener("scroll", onScroll);
       setProgress(0);
     };
-  }, [enabled, rootRef, immediateStart, recorded]);
+  }, [enabled, rootRef, immediateStart, recorded, expandOnlyAtTop]);
 
   return { progress, openingWeight, expand: () => expand.current() };
 }
