@@ -15,7 +15,7 @@ const Scan = () => (
   </svg>
 );
 
-const Sbp = () => (
+export const Sbp = () => (
   <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"><rect width="32" height="32" fill="none"/>
     <path d="M3 5.78476L5.69 10.5477V13.4513L3.00433 18.2046L3 5.78476Z" fill="#575EAA"/>
     <path d="M13.3253 8.81405L15.8444 7.28408L21 7.28032L13.3253 11.9396V8.81405Z" fill="#DC195B"/>
@@ -28,7 +28,7 @@ const Sbp = () => (
   </svg>
 );
 
-const Transfer = () => (
+export const Transfer = () => (
   <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" fill="none"/>
     <path d="M5.99996 10.5008L5.99987 8.50078L25.0272 8.5009L25.0273 10.5009L5.99996 10.5008Z" fill="currentColor"/>
     <path d="M21.122 15.7119L19.7177 14.2881L24.5761 9.49902L19.7177 4.71191L21.122 3.28809L27.4257 9.5L21.122 15.7119Z" fill="currentColor"/>
@@ -37,7 +37,7 @@ const Transfer = () => (
   </svg>
 );
 
-const Money = () => (
+export const Money = () => (
   <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" focusable="false" fill="currentColor" width="40" height="32" viewBox="0 0 40 32">
     <path d="M31 23h-8v-2h8v2z"/>
     <path d="M32 3a5 5 0 015 5v16a5 5 0 01-5 5H8a5 5 0 01-5-5V8a5 5 0 015-5h24zM5 24a3 3 0 003 3h24a3 3 0 003-3V13H5v11zM8 5a3 3 0 00-3 3v3h30V8a3 3 0 00-3-3H8z" fillRule="evenodd" clipRule="evenodd"/>

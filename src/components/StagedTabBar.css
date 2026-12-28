@@ -7,7 +7,9 @@
 .superapp-tabbar--concept-staged {
   max-width: 100%;
   overflow-x: clip;
+  transition: --tabbar-collapse var(--motion);
   --p: var(--tabbar-collapse, 0);
+  --exit: clamp(0, (var(--p) - .22) / .78, 1);
   /* Коллапс чуть опережает, но не заканчивается резко до разъезда */
   --staged-collapse: min(1, calc(var(--p) * 1.35));
   --dock-row-h: 48px;
@@ -95,7 +97,7 @@
   margin-left: var(--dock-tab-gap) !important;
 }
 
-.superapp-tabbar--concept-staged[data-dock-sized] [role="tab"][aria-selected="true"] {
+.superapp-tabbar--concept-staged [role="tab"][aria-selected="true"] {
   flex-grow: var(--dock-tab-grow);
   flex-shrink: 0;
   flex-basis: var(--dock-tab-size);
@@ -105,7 +107,7 @@
   justify-content: center;
 }
 
-.superapp-tabbar--concept-staged[data-dock-sized] [role="tab"]:not([aria-selected="true"]) {
+.superapp-tabbar--concept-staged [role="tab"]:not([aria-selected="true"]) {
   flex-grow: var(--dock-tab-grow);
   flex-shrink: 1;
   flex-basis: var(--dock-inactive-w);
@@ -154,4 +156,17 @@
   height: var(--dock-fab-size);
   min-width: var(--dock-fab-size);
   min-height: var(--dock-fab-size);
+}
+
+[data-mode="staged"]:has(.mobile-screen__footer) .superapp-tabbar--concept-staged [role="tablist"] {
+  transform: translateX(calc(-1 * (var(--dock-row-h) + var(--exit-extra)) * var(--exit)));
+}
+[data-mode="staged"]:has(.mobile-screen__footer) .superapp-tabbar--concept-staged .superapp-tabbar__fab {
+  transform: translateX(calc((var(--dock-row-h) + var(--exit-extra)) * var(--exit)));
+}
+[data-mode="staged"] .mobile-screen__footer { z-index: 41; }
+[data-mode="staged"]:has(.mobile-screen__footer) .superapp-tabbar__root {
+  background-size: 100% calc(100% * (1 - var(--exit)));
+  background-position: bottom;
+  background-repeat: no-repeat;
 }

@@ -171,11 +171,6 @@
   cursor: pointer;
 }
 
-.sticky-footer[data-replace-label-mode="multiline"] .sticky-footer__primary,
-.sticky-footer[data-replace-label-mode="multiline"] .sticky-footer__secondary {
-  padding-inline: 12px;
-}
-
 .sticky-footer[data-version="as-is"] .sticky-footer__buttons > button {
   border-radius: 16px;
 }
@@ -197,4 +192,138 @@
 .sticky-footer__action:focus-visible {
   outline: 2px solid #5b8def;
   outline-offset: 2px;
+}
+
+/* Both layouts share the same button nodes, including during reversal. */
+.sticky-footer[data-version="to-be"] .sticky-footer__buttons {
+  position: relative;
+  justify-content: flex-end;
+}
+.sticky-footer[data-version="to-be"] .sticky-footer__buttons button {
+  min-width: 0;
+  padding-inline: 8px;
+  flex: none;
+  width: 100%;
+  min-height: var(--button-h);
+  transition: width var(--motion), min-height var(--motion), height var(--motion);
+}
+.sticky-footer[data-version="to-be"] .sticky-footer__buttons button span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.sticky-footer[data-version="to-be"] .sticky-footer__buttons button:not(:only-child) {
+  width: calc(50% - 2px);
+}
+.sticky-footer[data-version="to-be"] .sticky-footer__secondary:not(:only-child) {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+}
+.sticky-footer[data-version="to-be"]:not([data-stack])[data-folded] button.sticky-footer__secondary { width: var(--more-size); }
+.sticky-footer[data-version="to-be"]:not([data-stack])[data-folded] button.sticky-footer__primary { width: calc(100% - var(--more-size) - 4px); }
+
+/* Dock demo: the full-width secondary fades out, then a separate restore button appears. */
+@property --stack-progress {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+.sticky-footer[data-stack] {
+  --stack-progress: 0;
+  transition: --stack-progress var(--motion), padding var(--motion);
+}
+.sticky-footer[data-stack][data-folded] { --stack-progress: 1; }
+.sticky-footer[data-stack] .sticky-footer__buttons {
+  --t: min(1, calc(var(--stack-progress) / .72));
+  --row: calc(var(--t) * var(--t) * (3 - 2 * var(--t)));
+  height: calc(120px + (var(--row-h) - 120px) * var(--stack-progress));
+}
+.sticky-footer[data-stack] .sticky-footer__buttons[data-pad] { margin-top: 4px; padding-top: 0; }
+.sticky-footer[data-version="to-be"][data-stack] .sticky-footer__buttons button:not(:only-child) {
+  position: absolute;
+  height: calc(56px + (var(--button-h) - 56px) * var(--stack-progress));
+  min-height: 0;
+  transition: none;
+  width: 100%;
+}
+.sticky-footer[data-version="to-be"][data-stack] .sticky-footer__buttons button.sticky-footer__primary {
+  top: 0;
+  right: 0;
+  width: calc(100% - (var(--more-size) + 4px) * var(--row));
+}
+.sticky-footer[data-stack] .sticky-footer__secondary:not(.sticky-footer__expand) {
+  opacity: clamp(0, 1 - 4 * var(--stack-progress), 1);
+}
+.sticky-footer[data-version="to-be"][data-stack] .sticky-footer__buttons button.sticky-footer__expand {
+  width: var(--more-size);
+  height: var(--more-size);
+  opacity: clamp(0, (var(--stack-progress) - .55) / .45, 1);
+  scale: calc(.5 + .5 * var(--stack-progress));
+}
+.sticky-footer__extra {
+  display: grid;
+  width: 100%;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--motion), padding var(--motion);
+}
+.sticky-footer__extra[data-small] { grid-template-rows: 0fr; padding-top: 32px; }
+.sticky-footer__action-list { overflow: hidden; min-height: 0; transition: opacity var(--motion); }
+.sticky-footer__extra[data-small] .sticky-footer__action-list { opacity: 0; }
+.sticky-footer__more { position: absolute; top: 4px; left: 0; width: 100%; text-align: center; color: var(--ink, #212124); font: 500 14px/32px "Alfa Interface Sans", sans-serif; }
+.sticky-footer__more summary { list-style: none; cursor: pointer; }
+.sticky-footer__more summary::-webkit-details-marker { display:none; }
+.sticky-footer__more .sticky-footer__actions {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 240px;
+  border-radius: 20px;
+  background: var(--panel, white);
+  box-shadow: 0 4px 24px #0002;
+  z-index: 3;
+}
+
+.sticky-footer[data-version="to-be"] .sticky-footer__secondary span { transition: opacity calc(var(--duration) * 0.375); }
+.sticky-footer:not([data-stack])[data-folded] .sticky-footer__secondary span { opacity: 0; }
+.sticky-footer[data-version="to-be"] .sticky-footer__secondary:not(:only-child)::after {
+  content: "";
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: -8px 0, 8px 0;
+  opacity: 0;
+  transform: scale(.6);
+  transition: opacity calc(var(--duration) * 0.375), transform var(--motion);
+}
+.sticky-footer[data-version="to-be"]:not([data-stack])[data-folded] .sticky-footer__secondary:not(:only-child)::after {
+  opacity: 1;
+  transform: scale(1);
+  transition-delay: calc(var(--duration) * 0.375), 0ms;
+}
+.sticky-footer[data-version="to-be"][data-stack] .sticky-footer__expand:not(:only-child)::after {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+.sticky-footer[data-folded]:not([data-stack]) .sticky-footer__buttons {
+  min-height: var(--row-h);
+  align-items: center;
+}
+.sticky-footer[data-version="to-be"][data-folded]:not([data-stack]) button.sticky-footer__secondary {
+  height: var(--more-size);
+  min-height: var(--more-size);
+  bottom: calc((var(--row-h) - var(--more-size)) / 2);
+}
+.sticky-footer[data-stack] .sticky-footer__buttons button.sticky-footer__primary {
+  top: calc((var(--row-h) - var(--button-h)) * var(--stack-progress) / 2);
+}
+.sticky-footer[data-stack] .sticky-footer__buttons button.sticky-footer__expand {
+  bottom: calc((var(--row-h) - var(--more-size)) / 2);
 }

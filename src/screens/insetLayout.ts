@@ -15,8 +15,6 @@ export type PreviewScenario = {
 export const HOST_SIDE_GAP = 20;
 export const FOOTER_TOP_GAP = 20;
 export const FOOTER_TABBAR_GAP = 8;
-/** Концепт 3: отступ низа футера от нижнего края экрана после ухода таббара */
-export const FOOTER_REPLACE_BOTTOM = 20;
 const HOST_EXTRA_INSET = 12;
 const LEGACY_MULTISTEP_INSET = 82;
 
@@ -67,7 +65,8 @@ function getCompensation(scenario: PreviewScenario, tabbarInset: number, safeAre
 export function getContentLayout(
   scenario: PreviewScenario,
   geometry: ReturnType<typeof getPlatformGeometry>,
-  { homeHeight, tabbarHeight, footerHeight, footerGap, bottomPadding, contractOverride }: {
+  { homeHeight, tabbarHeight, footerHeight, footerGap, bottomPadding, contractOverride, compactBottom }: {
+    compactBottom?: number;
     contractOverride?: number;
     bottomPadding: number;
     homeHeight: number;
@@ -87,7 +86,8 @@ export function getContentLayout(
   const contractInset = manualContract
     ? (absolute ? undefined : contractOverride) ?? (tabbarInset + Math.max(0, 32 - bottomPadding))
     : 0;
-  const contentBase = scrollClip + inset + contractInset;
+  const compactGap = Math.max(0, (compactBottom ?? 0) - scrollClip - inset - contractInset);
+  const contentBase = scrollClip + inset + contractInset + compactGap;
   const support = getSafeAreaSupport(scenario);
   const automatic = support.add && scenario.useBottomSafeArea && scenario.addSafeAreaInsets;
   const containerInset = scenario.mode !== "native" && scenario.version === "to-be" &&
@@ -129,7 +129,7 @@ export function getContentLayout(
     scrollClip,
     autoInsetBoundary: automatic && inset > 0 ? contentBase : 0,
     contentReserve,
-    scrollInset: absolute ? inset : inset + contractInset + footerOverlap,
+    scrollInset: compactGap + inset + (absolute ? 0 : contractInset + footerOverlap),
     footerBottom,
     footerOuterGap: scenario.version === "to-be" ? footerGap : 0,
     containerInset,
