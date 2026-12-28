@@ -22,7 +22,7 @@ export const initialMotion = {
   shrink:{...base,collapseMs:720,expandMs:640},
   single:{...base,collapseMs:780,expandMs:840},
   dock:{...base,collapseMs:400,expandMs:400,compactTab:62,gap:4,buttonHeight:56,compactFab:62},
-  dots:{...base,collapseMs:480,expandMs:480,compactTab:48,buttonHeight:56},
+  dots:{...base,collapseMs:400,expandMs:400,compactTab:48,buttonHeight:56},
 };
 
 type Props = {

@@ -71,7 +71,7 @@ export function DockDemo() {
   const mode = shown ? (more ? "dots" : "dock") : (more ? "single" : "shrink");
   const motion = settings[mode];
   const [music,setMusic] = useState(true);
-  const recorded = music && mode==="dock";
+  const recorded = music && shown;
   const {progress:live,expand,openingWeight} = useTabBarScrollCollapse(shown || !!count || trail,viewport,motion.collapseMs,motion.expandMs,mode==="dock",recorded);
   const time = motion.locked ? motion.progress/100 : live;
   const frame = recorded ? musicFrame(time, openingWeight) : null;
@@ -120,6 +120,7 @@ export function DockDemo() {
     "--tab-end":tabSize+"px", "--fab":fab+"px",
     "--count":count, "--slot":motion.compactSlot+"px", "--exit":motion.exitExtra+"px",
     "--button":button+"px", "--dot":dot+"px", "--row-height":rowHeight+"px",
+    "--nav-exit":frame && hideNav ? Math.max(frame.tabs, Math.min(1,frame.drop)) : progress,
     "--collapse":progress, "--shrink":shrink, "--lift":lift+"px",
     "--row":separateMore ? ease(Math.min(1,progress/.72)) : 1-(1-Math.min(1,progress/.4))**3,
     "--stack-height":(stacked ? 64*(1-progress)*(separateMore ? 1 : 1+.72*progress) : 0)+"px",
@@ -186,7 +187,7 @@ export function DockDemo() {
         {trail && <Segments label="Поведение трейла" items={["Трейл всегда","Сворачивается"]} index={+foldTrail} select={i=>setFoldTrail(!!i)}/>}
       </section>
       <MotionControls mode={mode} motion={motion} progress={time}
-        profile={mode==="dock" && <Segments label="Движение" items={["Исходная","Apple Music"]} index={+music} select={i=>setMusic(!!i)}/>}
+        profile={shown && <Segments label="Движение" items={["Исходная","Apple Music"]} index={+music} select={i=>setMusic(!!i)}/>}
         tabs={count>0} trail={trail && !foldTrail} dots={hasDots}
         buttons={shown && (content.includes("primary") || content.includes("secondary"))}
         update={patch=>setSettings(prev=>({...prev,[mode]:{...prev[mode],...patch}}))}/>

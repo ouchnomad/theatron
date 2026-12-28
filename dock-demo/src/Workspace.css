@@ -87,8 +87,8 @@
   max-width:calc(100% * (1 - var(--shrink)) + (8px + var(--slot) * var(--count)) * var(--shrink));
 }
 .workspace .dock-demo__bar[data-more=true] nav {
-  translate:0 calc((100% + var(--exit)) * var(--collapse));
-  opacity:calc(1 - var(--collapse));
+  translate:0 calc((100% + var(--exit)) * var(--nav-exit));
+  opacity:calc(1 - var(--nav-exit));
 }
 .workspace .dock-demo__bar .sticky-footer {
   bottom:calc(var(--lift) + (56px - var(--row-height)) * .5);
