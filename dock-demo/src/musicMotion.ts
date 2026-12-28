@@ -24,7 +24,15 @@ export function musicFrame(time:number, openingWeight=0) {
     const a=track[i-1], b=track[i];
     return a[axis]+(b[axis]-a[axis])*(t-a[0])/(b[0]-a[0]);
   }
-  const value = (axis:number) => sample(closing,time,axis)*(1-openingWeight)
-    + sample(opening,1-time,axis)*openingWeight;
+  // Smooth the velocity changes between samples over about one frame.
+  // Taper the window at both ends to preserve exact resting positions.
+  const step = Math.min(.035, time/2, (1-time)/2);
+  function smooth(track:number[][], t:number, axis:number) {
+    return (sample(track,t-2*step,axis) + 4*sample(track,t-step,axis)
+      + 6*sample(track,t,axis) + 4*sample(track,t+step,axis)
+      + sample(track,t+2*step,axis))/16;
+  }
+  const value = (axis:number) => smooth(closing,time,axis)*(1-openingWeight)
+    + smooth(opening,1-time,axis)*openingWeight;
   return {drop:value(1), squeeze:value(2), tabs:value(3)};
 }

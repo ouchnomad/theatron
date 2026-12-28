@@ -57,10 +57,14 @@ export function useTabBarScrollCollapse(
       const t = Math.min(1, elapsed);
       if (recorded) {
         // Blend directions on an interrupted scroll, without jumping tracks.
-        blend = startBlend + (1-target-startBlend)*Math.min(1,t*4);
+        const u = Math.min(1,t*4);
+        blend = startBlend + (1-target-startBlend)*u*u*(3-2*u);
         setOpeningWeight(blend);
       }
-      const curve = recorded ? t : immediateStart ? t * (1 + t - t * t) : t * t * (3 - 2 * t);
+      const ease = t*t*(3-2*t);
+      const curve = recorded ? t : immediateStart
+        ? .85*t*(1+t-t*t) + .15*ease
+        : ease + .35*t*t*(1-t)*(1-t)*(1-2*t);
       visual = from + (target - from) * curve;
       setProgress(visual);
       raf = t < 1 ? requestAnimationFrame(tick) : 0;
