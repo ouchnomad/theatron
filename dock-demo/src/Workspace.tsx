@@ -71,11 +71,11 @@ export function DockDemo() {
   const mode = shown ? (more ? "dots" : "dock") : (more ? "single" : "shrink");
   const motion = settings[mode];
   const [music,setMusic] = useState(true);
-  const recorded = music && shown;
+  const recorded = music;
   const {progress:live,expand,openingWeight} = useTabBarScrollCollapse(shown || !!count || trail,viewport,motion.collapseMs,motion.expandMs,mode==="dock",recorded);
   const time = motion.locked ? motion.progress/100 : live;
   const frame = recorded ? musicFrame(time, openingWeight) : null;
-  const progress = frame?.squeeze ?? time;
+  const progress = frame ? (shown ? frame.squeeze : frame.tabs) : time;
   const compact = progress > .5;
   const pair = content.includes("primary") && content.includes("secondary");
   const stacked = vertical && pair;
@@ -91,7 +91,7 @@ export function DockDemo() {
   const clear = 1 - Math.max(0,1-progress/cross)**2;
   // The recording merges glass surfaces. Our two-button footer must instead
   // have a clear lane before it crosses the navigation row.
-  const approach = ease(Math.min(1,Math.max(0,(frame?.drop ?? 0)/.17)));
+  const approach = !shown ? 0 : ease(Math.min(1,Math.max(0,(frame?.drop ?? 0)/.17)));
   const shrink = frame ? Math.max(frame.tabs,approach) : dock ? clear : ease(Math.min(1,progress/.65));
   const sizeProgress = dock ? progress : shrink;
   const fab = 62+(motion.compactFab-62)*sizeProgress;
@@ -106,16 +106,22 @@ export function DockDemo() {
   // The footer tracks progress directly. Move the lower row out of its path
   // until the horizontal gap opens, then settle it back onto the dock baseline.
   const settle = ease(Math.max(0,(progress-cross)/(1-cross)));
-  const clearance = frame ? 7*approach*(1-ease(Math.max(0,Math.min(1,(frame.drop-.17)/.83)))) : dock ? 11*clear*(1-settle) : 0;
+  // Without a footer only the tab track sets width. Keep a small vertical
+  // spring on the shared baseline as the compact icons settle.
+  const bare = frame && !shown;
+  const clearance = bare ? 6*(frame.drop-frame.tabs) : frame ? 7*approach*(1-ease(Math.max(0,Math.min(1,(frame.drop-.17)/.83)))) : dock ? 11*clear*(1-settle) : 0;
   const drop = frame ? frame.drop : dock || hideNav ? progress : ease(Math.max(0,(progress-.38)/.62));
   const lift = count || trail ? 72*(1-drop) : 0;
   const button = 56+(motion.buttonHeight-56)*progress;
   const dot = 56+(motion.moreSize-56)*progress;
   const hasDots = hideNav && (pair || separateMore);
   const rowHeight = hasDots ? Math.max(button,dot) : button;
+  const bareEnd = iconsOnly ? Math.min(8+count*motion.compactSlot,
+    width-24-(trail ? motion.compactFab+8 : 0)) : tabSize;
   const style = {
     "--clearance":clearance+"px",
-    "--nav-width":dock ? navWidth+"px" : undefined,
+    "--nav-width":bare ? (expandedWidth + (bareEnd-expandedWidth)*shrink)+"px"
+      : dock ? navWidth+"px" : undefined,
     "--tab-size":62+(tabSize-62)*sizeProgress+"px",
     "--tab-end":tabSize+"px", "--fab":fab+"px",
     "--count":count, "--slot":motion.compactSlot+"px", "--exit":motion.exitExtra+"px",
@@ -187,7 +193,7 @@ export function DockDemo() {
         {trail && <Segments label="Поведение трейла" items={["Трейл всегда","Сворачивается"]} index={+foldTrail} select={i=>setFoldTrail(!!i)}/>}
       </section>
       <MotionControls mode={mode} motion={motion} progress={time}
-        profile={shown && <Segments label="Движение" items={["Исходная","Apple Music"]} index={+music} select={i=>setMusic(!!i)}/>}
+        profile={<Segments label="Движение" items={["Исходная","Apple Music"]} index={+music} select={i=>setMusic(!!i)}/>}
         tabs={count>0} trail={trail && !foldTrail} dots={hasDots}
         buttons={shown && (content.includes("primary") || content.includes("secondary"))}
         update={patch=>setSettings(prev=>({...prev,[mode]:{...prev[mode],...patch}}))}/>

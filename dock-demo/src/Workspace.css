@@ -53,7 +53,7 @@
   .workspace__preview {height:90dvh;padding:14px}
   .workspace__sidebar {height:auto}
 }
-.workspace .dock-demo__bar[data-icons=true] nav {width:calc(100% - var(--trail))}
+.workspace .dock-demo__bar[data-icons=true] nav {width:var(--nav-width, calc(100% - var(--trail)))}
 .workspace .dock-demo__bar[data-icons=true] nav button[aria-pressed=false] {flex-grow:1;opacity:1}
 .workspace .dock-demo__bar nav button svg {flex-shrink:0}
 .workspace__range-control {

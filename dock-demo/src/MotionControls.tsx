@@ -19,8 +19,8 @@ const base = {
   gap:8, buttonHeight:54, exitExtra:96, moreSize:56, locked:false, progress:0,
 };
 export const initialMotion = {
-  shrink:{...base,collapseMs:720,expandMs:640},
-  single:{...base,collapseMs:780,expandMs:840},
+  shrink:{...base,collapseMs:400,expandMs:400},
+  single:{...base,collapseMs:400,expandMs:400},
   dock:{...base,collapseMs:400,expandMs:400,compactTab:62,gap:4,buttonHeight:56,compactFab:62},
   dots:{...base,collapseMs:400,expandMs:400,compactTab:48,buttonHeight:56},
 };
