@@ -30,7 +30,13 @@ const TAB_ITEMS: TabBarIslandItem[] = [
   { key: "open", label: "Открыть", icon: <DiamondsLine24Icon /> },
 ];
 
+export type MiniNavigation = {
+  active: "money" | "payments";
+  select: (tab: "money" | "payments") => void;
+};
+
 type Props = {
+  miniNavigation?: MiniNavigation;
   visible?: boolean;
   gradient?: boolean;
   collapsed?: boolean;
@@ -43,7 +49,7 @@ type Props = {
 
 export const SuperAppTabBarIsland = forwardRef<HTMLDivElement, Props>(function SuperAppTabBarIsland(
   {
-    visible = true,
+    miniNavigation, visible = true,
     gradient = true,
     staged, tune, collapsed, shrinkConcept = false,
     tabCount = TAB_ITEMS.length,
@@ -53,8 +59,8 @@ export const SuperAppTabBarIsland = forwardRef<HTMLDivElement, Props>(function S
 ) {
   const [activeKey, setActiveKey] = useState<TabKey>("money");
   const items = useMemo(
-    () => TAB_ITEMS.slice(0, Math.max(0, Math.min(tabCount, TAB_ITEMS.length))),
-    [tabCount],
+    () => miniNavigation ? TAB_ITEMS.map((item, index) => ({ ...item, disabled: index > 1 })) : TAB_ITEMS.slice(0, Math.max(0, Math.min(tabCount, TAB_ITEMS.length))),
+    [tabCount, miniNavigation],
   );
 
   useEffect(() => {
@@ -99,8 +105,11 @@ export const SuperAppTabBarIsland = forwardRef<HTMLDivElement, Props>(function S
       <TabBarIsland
         className="superapp-tabbar__root"
         items={items}
-        activeKey={activeKey}
-        onActiveKeyChange={setActiveKey}
+        activeKey={miniNavigation?.active ?? activeKey}
+        onActiveKeyChange={key => {
+          if (!miniNavigation) setActiveKey(key);
+          else if (key === "money" || key === "payments") miniNavigation.select(key);
+        }}
         iconAnimation={!shrinkConcept && !staged}
         gradient={gradient}
         trailingAddon={

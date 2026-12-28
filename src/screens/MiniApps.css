@@ -1,0 +1,68 @@
+.mini-apps .mini-header { gap: 8px; }
+.example.mini-apps .mini-header h2 { margin-right: auto; font-size: 24px; line-height: 32px; }
+.mini-apps .example-content { padding-top: 8px; }
+.mini-apps .example-content h2 { margin: 32px 0 20px; font-size: 18px; line-height: 24px; font-weight: 500; }
+.mini-apps article {
+  padding: 16px 8px 8px;
+  margin-bottom: 12px;
+  background: var(--raised);
+  box-shadow: 0 4px 24px #0303060d, 0 1px 5px #03030606;
+  border-radius: 24px;
+  font-size: 14px;
+  text-indent: 8px;
+}
+.mini-apps article h3 { margin: 4px 0 16px; }
+.mini-apps article > div {
+  padding: 10px 8px;
+  border-radius: 16px;
+  background: var(--card-bg);
+  text-indent: 0;
+}
+.mini-apps article em {
+  float: right;
+  font-style: normal; font-size: 11px; line-height: 16px;
+  padding: 2px 8px;
+  text-indent: 0;
+  background: var(--card-bg);
+  border-radius: 12px;
+}
+.mini-apps article em.salary-card {
+  background: linear-gradient(135deg,#99999e,#58585f);
+  color: white;
+  padding: 18px 8px 3px 28px;
+  font-size: 12px;
+  border-radius: 7px;
+  margin-right: 8px;
+}
+.accounts-total { text-align: center; padding-bottom: 20px; font-size: 14px; font-weight: 500; line-height: 24px; }
+.accounts-total svg { display: inline; vertical-align: middle; color: var(--muted); }
+.accounts-total b { display: block; font-size: 48px; line-height: 52px; margin: 4px 0 12px; letter-spacing: -1px; }
+.accounts-total span { display: inline-block; line-height: 20px; padding: 10px 16px; color: #1672cc; background: #3994ff22; border-radius: 24px; font-size: 14px; }
+[data-theme=dark] .accounts-total span { color: #83baff; }
+.accounts-offers { display: flex; gap: 8px; }
+.accounts-offers article { flex: 1; margin: 0; line-height: 18px; }
+.mini-apps .accounts-offers h3 { margin: 2px 0 30px; }
+.accounts-offers article > div { padding: 8px 12px; line-height: 20px; background: #0cba97; color: white; font-weight: 500; }
+.accounts-offers article + article > div { background: #887bff; }
+.payments-favorites, .payments-transfers {
+  display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-inline: -20px; padding-inline: 20px;
+}
+.payments-favorites > div { flex: 0 0 104px; padding: 16px 8px 16px 16px; height: 116px; border-radius: 24px; background: var(--card-bg); font-size: 14px; line-height: 18px; }
+.payments-favorites span { display: block; height: 48px; }
+.payments-transfers > div { flex: 0 0 80px; text-align: center; font-size: 14px; line-height: 20px; }
+.payments-transfers span { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 12px; background: var(--card-bg); border-radius: 24px; }
+.payments-note { border: 1px solid var(--card-bg); border-radius: 22px; padding: 17px 18px; line-height: 24px; }
+.payments-search, .payments-list > div { display: flex; align-items: center; gap: 12px; padding: 16px; }
+.payments-search, .payments-list { background: var(--card-bg); margin-top: 8px; border-radius: 24px; }
+.payments-search { padding-block: 12px; }
+.payments-favorites { padding-top: 4px; }
+.payments-favorites small { margin: 0; line-height: 18px; }
+.mini-apps .payments-favorites + h2 { margin: 36px 0 12px; }
+.mini-apps .payments-transfers + h2 { margin: 40px 0 12px; }
+.payments-transfers { padding-left: 14px; gap: 4px; }
+.payments-transfers > div { min-width: min-content; }
+.payments-search, .payments-list svg { color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .mini-apps .example-content { animation: mini-app-switch 180ms ease-out; }
+  @keyframes mini-app-switch { from { opacity: .35; transform: translateY(5px); } }
+}

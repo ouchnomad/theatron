@@ -22,7 +22,7 @@ export const scenarioSchema = z.object({
   animations: z.record(z.string(), animationSchema),
   scrollMode: z.enum(["none","shrink","minimize","hide","staged"]),
   separateTrail: z.boolean(), unifiedFooter: z.boolean(),
-  verticalButtons: z.boolean(), keepBoth: z.boolean(),
+  verticalButtons: z.boolean(), keepBoth: z.boolean(), minimizeKeepBoth: z.boolean(),
   chromePositions: z.record(z.enum(["ios","android"]), z.enum(["top","bottom"])),
   screenId: z.string(), theme, headerColor: z.string(), bodyColor: z.string().optional(),
   transitionColors: z.object({

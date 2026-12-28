@@ -211,7 +211,9 @@
   initial-value: 0;
 }
 .mobile-screen {
-  --motion: var(--duration) cubic-bezier(.333333, 0, .666667, 1);
+  --easing: cubic-bezier(.333333, 0, .666667, 1);
+  --motion: var(--duration) var(--easing);
+  --left-duration: calc(var(--duration) * .65);
   --left-slot: 0px;
   --right-slot: 0px;
 }
@@ -256,6 +258,12 @@
   transition: background-size var(--motion);
 }
 [data-mode="minimize"][data-compact] .superapp-tabbar__root { background-size: 100% 0%; }
+/* Finish folding the navigation before the footer settles. */
+[data-mode="minimize"][data-left] :is([role="tablist"], .shortcut-tabs),
+[data-mode="minimize"][data-left]:not([data-right]) .superapp-tabbar__fab {
+  --duration: var(--left-duration);
+  --motion: var(--duration) var(--easing);
+}
 [data-mode="minimize"] .superapp-tabbar__fab,
 [data-mode="minimize"] .superapp-tabbar [role="tablist"] {
   transition: transform var(--motion), opacity calc(var(--duration) * 0.4688) ease;

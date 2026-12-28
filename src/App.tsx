@@ -1,3 +1,4 @@
+import { MiniApps } from "./screens/MiniApps";
 import { defaultMotion, ranges, type Parameter, type AnimationSettings } from "./lib/animation";
 import { Segment, SegmentedControl as CoreSegments } from "@alfalab/core-components-segmented-control";
 import { Input } from "@alfalab/core-components-input";
@@ -38,6 +39,7 @@ const SCREENS = [
   DEFAULT_SCREEN,
   { id: "main", label: "Главный", Component: Dashboard },
   { id: "transition", label: "Переход с Главного", Component: Dashboard },
+  { id: "miniapps", label: "Переход между миниапами", Component: MiniApps },
   { id: "car", label: "Ваш авто", Component: CarScreen },
   { id: "policy", label: "Защита от мошенников 1", Component: PolicyScreen },
   { id: "confirmation", label: "Защита от мошенников 2", Component: ConfirmationScreen },
@@ -159,7 +161,7 @@ const defaults: Scenario = {
   tabbarVisible: true,
   tabbarGradient: true,
   animations: {},
-  scrollMode: "none", separateTrail: true, unifiedFooter: false, verticalButtons: false, keepBoth: false,
+  scrollMode: "none", separateTrail: false, minimizeKeepBoth: true, unifiedFooter: false, verticalButtons: false, keepBoth: false,
   tabbarTabCount: "4", tabbarTrailingButton: true,
 
   chromePositions: { ios: "top", android: "bottom" },
@@ -188,7 +190,10 @@ export function App() {
   const device = preview && !simulate;
   const [screenId, setScreen] = field("screenId");
   const screen = SCREENS.find(item => item.id === screenId) ?? DEFAULT_SCREEN;
-  const transition = screen.id === "transition";
+  const miniApps = screen.id === "miniapps";
+  const transition = screen.id === "transition" || miniApps;
+  const [miniTab, setMiniTab] = useState<"money" | "payments">("money");
+  const payments = miniApps && miniTab === "payments";
   const [transitionColors, setTransitionColors] = field("transitionColors");
   const [theme, setTheme] = field("theme");
   const firstHeader = theme === "dark"
@@ -261,7 +266,7 @@ export function App() {
   const [separateTrail, setSeparateTrail] = field("separateTrail");
   const [unifiedFooter, setUnifiedFooter] = field("unifiedFooter");
   const [verticalButtons, setVerticalButtons] = field("verticalButtons");
-  const [keepBoth, setKeepBoth] = field("keepBoth");
+  const [keepBoth, setKeepBoth] = field(scrollMode === "minimize" ? "minimizeKeepBoth" : "keepBoth");
   const pair = footerContent.includes("primary") && footerContent.includes("secondary");
   const foldSecondary = pair && (verticalButtons || !keepBoth);
   const dots = footerVisible && foldSecondary;
@@ -386,6 +391,7 @@ export function App() {
             onChange={({ selected }) => {
               const next = SCREENS.find((item) => item.id === selected?.key);
               if (next && next.id !== screen.id) {
+                setMiniTab("money");
                 setScreen(next.id);
               }
             }}
@@ -566,6 +572,14 @@ export function App() {
                 const key = selected?.key;
                 if (key === "none" || key === "staged" || key === "shrink" || key === "minimize" || key === "hide") setScrollMode(key);
               }} />
+            {scrollMode === "minimize" && footerVisible && footerContent.length > 0 && (!foldSecondary || (tabbarTrailingButton && (separateTrail || tabbarTabCount === "0"))) && (
+              <div className="workspace__footer-options">
+                <div className="workspace__footer-label">Подложка футера и таббара</div>
+                <SegmentedControl label="Подложка при скролле" name="footer-group"
+                  options={[{ id: "split", label: "Раздельная" }, { id: "joined", label: "Общая" }]}
+                  value={unifiedFooter ? "joined" : "split"} onChange={v => setUnifiedFooter(v === "joined")} />
+              </div>
+            )}
             {scrollMode === "minimize" && tabbarTrailingButton && tabbarTabCount !== "0" && (
               <div className="workspace__footer-options">
                 <div className="workspace__footer-label">Трейл-кнопка</div>
@@ -576,14 +590,6 @@ export function App() {
             )}
             {compact && footerVisible && footerContent.length > 0 && (
               <>
-                {scrollMode === "minimize" && (!foldSecondary || (tabbarTrailingButton && (separateTrail || tabbarTabCount === "0"))) && (
-                  <div className="workspace__footer-options">
-                    <div className="workspace__footer-label">Подложка футера и таббара</div>
-                    <SegmentedControl label="Подложка при скролле" name="footer-group"
-                      options={[{ id: "split", label: "Раздельная" }, { id: "joined", label: "Общая" }]}
-                      value={unifiedFooter ? "joined" : "split"} onChange={v => setUnifiedFooter(v === "joined")} />
-                  </div>
-                )}
                 {pair && (
                   <div className="workspace__footer-options">
                     <div className="workspace__footer-label">Кнопки футера</div>
@@ -591,7 +597,9 @@ export function App() {
                       <p className="workspace__fixed-option">Кнопки встанут в ряд, Secondary свернётся в кружок.</p>
                     ) : (
                       <SegmentedControl label="Кнопки при скролле" name="buttons-scroll"
-                        options={[{ id: "fold", label: "Secondary → …" }, { id: "both", label: "Оставить обе" }]}
+                        options={scrollMode === "minimize"
+                          ? [{ id: "both", label: "Оставить обе" }, { id: "fold", label: "Secondary → …" }]
+                          : [{ id: "fold", label: "Secondary → …" }, { id: "both", label: "Оставить обе" }]}
                         value={keepBoth ? "both" : "fold"} onChange={v => setKeepBoth(v === "both")} />
                     )}
                   </div>
@@ -790,21 +798,22 @@ export function App() {
                       main={transition || screen.id === "main"}
                       sheetMode={transition ? "minimized" : sheetModes[version]}
                       theme={theme}
-                      headerColor={transition ? firstHeader : headerColor}
-                      bodyColor={transition ? transitionColors.first.body : bodyColor ?? (screen.id === "main" ? "surface" : "base")}
+                      headerColor={payments ? secondSheet.header : transition ? firstHeader : headerColor}
+                      bodyColor={payments ? secondSheet.body : transition ? transitionColors.first.body : bodyColor ?? (screen.id === "main" ? "surface" : "base")}
                       onMetrics={active ? setMetrics : undefined}
                       contractOverride={contractInput === undefined ? undefined : px(contractInput, MAX_FOOTER_GAP)}
                       screenLabel={screen.label}
                       startAtEnd={screen.id === "dummy"}
                       scenario={active ? scenario : { ...scenario, version }}
-                      tabbarVisible={!transition && tabbarVisible}
-                      tabbarGradient={tabbarGradient}
+                      tabbarVisible={miniApps || (!transition && tabbarVisible)}
+                      miniNavigation={miniApps ? { active: miniTab, select: setMiniTab } : undefined}
+                      tabbarGradient={miniApps || tabbarGradient}
                       motion={motion}
                       scrollMode={!transition && isFuture && tabbarVisible ? scrollMode : "none"}
                       separateTrail={separateTrail}
                       unifiedFooter={unifiedFooter}
-                      tabbarTabCount={Number(tabbarTabCount)}
-                      tabbarTrailingButton={tabbarTrailingButton}
+                      tabbarTabCount={miniApps ? 4 : Number(tabbarTabCount)}
+                      tabbarTrailingButton={!miniApps && tabbarTrailingButton}
                       footer={!transition && footerVisible && footerContent.length > 0
                         ? {
                             content: footerContent, primaryLabel, secondaryLabel, subtitleText,
@@ -827,7 +836,7 @@ export function App() {
                         height: transition ? 0 : device ? viewer.bottom : platformSystem === "ios" ? IOS_HOME_HEIGHT : px(androidHomeHeightInput, MAX_ANDROID_HOME_HEIGHT),
                       }}
                     >
-                      {transition
+                      {miniApps ? <MiniApps payments={payments} /> : transition
                         ? <MobileTransition colors={secondSheet} />
                         : <PreviewScreen headerKind={headers[screen.id] ?? "inner"} />}
                     </MobileScreen>

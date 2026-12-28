@@ -6,7 +6,7 @@ import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode }
 import { BrowserChromeChrome } from "../components/BrowserChromeChrome";
 import { BrowserChromeSafari } from "../components/BrowserChromeSafari";
 import { StickyFooter, type StickyFooterProps } from "../components/StickyFooter";
-import { SuperAppTabBarIsland } from "../components/SuperAppTabBarIsland";
+import { SuperAppTabBarIsland, type MiniNavigation } from "../components/SuperAppTabBarIsland";
 import { useSuperAppScrollLayout } from "../hooks/useSuperAppScrollLayout";
 import { useTabBarScrollCollapse } from "../hooks/useTabBarScrollCollapse";
 import {
@@ -32,6 +32,7 @@ type Props = {
   screenLabel: string;
   startAtEnd: boolean;
   scenario: PreviewScenario;
+  miniNavigation?: MiniNavigation;
   tabbarVisible: boolean;
   tabbarGradient: boolean;
   motion: AnimationSettings;
@@ -61,7 +62,7 @@ export function MobileScreen({
   screenLabel,
   startAtEnd,
   scenario,
-  tabbarVisible,
+  miniNavigation, tabbarVisible,
   tabbarGradient,
   scrollMode, motion, separateTrail, unifiedFooter,
   tabbarTabCount,
@@ -402,6 +403,7 @@ export function MobileScreen({
       </div>}
       <div ref={tabbarRef} className="mobile-screen__tabbar" hidden={!tabbarVisible} inert={compact}>
         <SuperAppTabBarIsland
+          miniNavigation={miniNavigation}
           ref={tabbarMorphRef}
           visible={tabbarVisible}
           gradient={tabbarGradient}
