@@ -2,8 +2,6 @@ const ranges = {
   collapseMs: ["Длительность сжатия",200,1600,20,"мс"],
   expandMs: ["Длительность раскрытия",200,1600,20,"мс"],
   compactTab: ["Компактный таб",36,62,1,"px"],
-  tabHeight: ["Компактный таб",28,54,1,"px"],
-  compactSlot: ["Ширина слота",36,64,1,"px"],
   compactFab: ["Компактный FAB",28,62,1,"px"],
   gap: ["Зазор в доке",0,20,1,"px"],
   buttonHeight: ["Высота кнопок",36,62,1,"px"],
@@ -15,11 +13,11 @@ const ranges = {
 type Key = keyof typeof ranges;
 export type Motion = Record<Key, number> & {locked:boolean};
 const base = {
-  compactTab:54, tabHeight:36, compactSlot:44, compactFab:36,
+  compactTab:54, compactFab:36,
   gap:8, buttonHeight:54, exitExtra:96, moreSize:56, locked:false, progress:0,
 };
 export const initialMotion = {
-  shrink:{...base,collapseMs:400,expandMs:400},
+  shrink:{...base,compactTab:48,compactFab:48,collapseMs:400,expandMs:400},
   single:{...base,collapseMs:400,expandMs:400},
   dock:{...base,collapseMs:400,expandMs:400,compactTab:48,gap:4,buttonHeight:56,compactFab:48},
   dots:{...base,collapseMs:400,expandMs:400,compactTab:48,buttonHeight:56},
@@ -35,7 +33,7 @@ type Props = {
 export function MotionControls({profile,mode,motion,progress,tabs,trail,buttons,dots,update}:Props) {
   const keys:Key[] = ["collapseMs","expandMs"];
   if(mode==="shrink") {
-    if(tabs) keys.push("tabHeight","compactSlot");
+    if(tabs) keys.push("compactTab");
   } else {
     if(tabs && mode==="dock") keys.push("compactTab");
     if(mode!=="single" && ((tabs && mode==="dock") || trail)) keys.push("gap");

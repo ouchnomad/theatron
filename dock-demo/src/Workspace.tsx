@@ -80,11 +80,10 @@ export function DockDemo() {
   const pair = content.includes("primary") && content.includes("secondary");
   const stacked = vertical && pair;
   const hideNav = more;
-  const iconsOnly = !shown && !more;
   const separateMore = shown && hideNav && (stacked || (!pair && content.includes("actions")));
   const ease = (t:number) => t*t*(3-2*t);
   const dock = mode === "dock";
-  const tabSize = iconsOnly ? motion.tabHeight+8 : motion.compactTab;
+  const tabSize = motion.compactTab;
   // Keep the tab bar contracting all the way to the final frame. Once the
   // rows meet, the footer follows the moving right edge of the tab bar.
   const cross = .24;
@@ -117,17 +116,14 @@ export function DockDemo() {
   const dot = 56+(motion.moreSize-56)*progress;
   const hasDots = shown && hideNav && (pair || separateMore);
   const rowHeight = hasDots ? Math.max(button,dot) : button;
-  const bareEnd = iconsOnly ? Math.min(8+count*motion.compactSlot,
-    width-24-(trail ? motion.compactFab+8 : 0)) : tabSize;
   const style = {
     "--clearance":clearance+"px",
-    "--nav-width":hideNav ? expandedWidth+"px" : bare ? (expandedWidth + (bareEnd-expandedWidth)*shrink)+"px"
-      : dock ? navWidth+"px" : undefined,
+    "--nav-width":(hideNav ? expandedWidth : navWidth)+"px",
     "--tab-size":(hideNav ? 62 : currentTab)+"px",
-    "--glyph-scale":dock ? currentTab/62 : 1,
+    "--glyph-scale":!more ? currentTab/62 : 1,
     "--trail-shrink":shrink,
     "--tab-end":tabSize+"px", "--fab":fab+"px",
-    "--count":count, "--slot":motion.compactSlot+"px", "--exit":motion.exitExtra+"px",
+    "--exit":motion.exitExtra+"px",
     "--button":button+"px", "--dot":dot+"px", "--row-height":rowHeight+"px",
     "--nav-exit":frame && hideNav ? Math.max(frame.tabs, Math.min(1,frame.drop)) : progress,
     "--collapse":progress, "--shrink":hideNav ? 0 : shrink, "--lift":lift+"px",
@@ -145,13 +141,13 @@ export function DockDemo() {
         <div className="mobile-frame__screen">
           <div className="mobile-screen mobile-screen--figma">
             <div className="mobile-screen__viewport" ref={viewport}><DummyScreen/></div>
-            <div ref={bar} className="dock-demo__bar" data-icons={iconsOnly} data-pair={pair} data-more={hideNav} data-stacked={stacked}>
+            <div ref={bar} className="dock-demo__bar" data-pair={pair} data-more={hideNav} data-stacked={stacked}>
               {count > 0 && <nav inert={hideNav && compact} aria-label="Разделы">
                 {TAB_ITEMS.slice(0,count).map((item,i) => {
                   const current = i === Math.min(active,count-1);
-                  const expands = compact && (dock ? current : iconsOnly && i===0);
+                  const expands = compact && !more && current;
                   return <button key={item.key} aria-label={expands ? "Развернуть таббар" : item.label} aria-pressed={current}
-                    hidden={dock && progress===1 && !current} disabled={dock && compact && !current}
+                    hidden={!more && shrink===1 && !current} disabled={!more && compact && !current}
                     onClick={() => expands ? expand() : setActive(i)}>
                     {item.icon}<span>{item.label}</span>
                   </button>;

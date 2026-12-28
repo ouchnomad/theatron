@@ -53,8 +53,6 @@
   .workspace__preview {height:90dvh;padding:14px}
   .workspace__sidebar {height:auto}
 }
-.workspace .dock-demo__bar[data-icons=true] nav {width:var(--nav-width, calc(100% - var(--trail)))}
-.workspace .dock-demo__bar[data-icons=true] nav button[aria-pressed=false] {flex-grow:1;opacity:1}
 .workspace .dock-demo__bar nav button svg {flex-shrink:0;scale:var(--glyph-scale)}
 .workspace__range-control {
   display: grid;
@@ -83,9 +81,6 @@
 .workspace__range-control input {cursor:pointer}
 .workspace .dock-demo__bar nav {height:var(--tab-size)}
 .workspace .dock-demo__bar > img {width:var(--fab);height:var(--fab)}
-.workspace .dock-demo__bar[data-icons=true] nav {
-  max-width:calc(100% * (1 - var(--shrink)) + (8px + var(--slot) * var(--count)) * var(--shrink));
-}
 .workspace .dock-demo__bar[data-more=true] nav {
   scale:1;
   translate:0 calc((100% + var(--exit)) * var(--nav-exit));
