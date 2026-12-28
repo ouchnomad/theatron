@@ -72,7 +72,7 @@ export function DockDemo() {
   const motion = settings[mode];
   const [music,setMusic] = useState(true);
   const recorded = music;
-  const {progress:live,expand,openingWeight} = useTabBarScrollCollapse(shown || !!count || trail,viewport,motion.collapseMs,motion.expandMs,mode==="dock",recorded,!more);
+  const {progress:live,expand,openingWeight} = useTabBarScrollCollapse(shown || !!count || trail,viewport,motion.collapseMs,motion.expandMs,shown,recorded,!more);
   const time = motion.locked ? motion.progress/100 : live;
   const frame = recorded ? musicFrame(time, openingWeight) : null;
   const progress = frame ? (shown ? frame.squeeze : frame.tabs) : time;
@@ -84,33 +84,20 @@ export function DockDemo() {
   const ease = (t:number) => t*t*(3-2*t);
   const dock = mode === "dock";
   const tabSize = motion.compactTab;
-  // Keep the tab bar contracting all the way to the final frame. Once the
-  // rows meet, the footer follows the moving right edge of the tab bar.
-  const cross = .24;
-  const clear = 1 - Math.max(0,1-progress/cross)**2;
-  // The recording merges glass surfaces. Our two-button footer must instead
-  // have a clear lane before it crosses the navigation row.
-  const approach = !shown ? 0 : ease(Math.min(1,Math.max(0,(frame?.drop ?? 0)/.17)));
-  const shrink = frame ? Math.max(frame.tabs,approach) : dock ? clear : ease(Math.min(1,progress/.65));
+  // The glass surfaces can cross. Neither track waits for the other.
+  const shrink = frame?.tabs ?? (shown ? progress : ease(Math.min(1,progress/.65)));
   const sizeProgress = dock ? progress : shrink;
   const currentTab = 62+(tabSize-62)*sizeProgress;
   const fab = 62+(motion.compactFab-62)*sizeProgress;
   const trailWidth = trail ? (fab+8)*(foldTrail && !dock ? 1-shrink : 1) : 0;
   const expandedWidth = width-24-(trail ? 70 : 0);
-  const travel = Math.min(64,(expandedWidth-tabSize)*.32);
-  const remaining = frame ? Math.min(42,travel)*(shrink-frame.tabs) : dock ? travel*(clear-progress) : 0;
-  const navWidth = (expandedWidth-(trail ? fab-62 : 0))*(1-shrink)+currentTab*shrink+remaining;
-  const inset = frame ? Math.max(frame.squeeze,approach) : shrink;
-  const left = (currentTab+motion.gap)*inset+remaining;
-  const right = ((dock ? fab : motion.compactFab)+motion.gap)*inset;
-  // The footer tracks progress directly. Move the lower row out of its path
-  // until the horizontal gap opens, then settle it back onto the dock baseline.
-  const settle = ease(Math.max(0,(progress-cross)/(1-cross)));
-  // Without a footer only the tab track sets width. Keep a small vertical
-  // spring on the shared baseline as the compact icons settle.
-  const bare = frame && !shown;
-  const clearance = bare ? 6*(frame.drop-frame.tabs) : frame ? 7*approach*(1-ease(Math.max(0,Math.min(1,(frame.drop-.17)/.83)))) : dock ? 11*clear*(1-settle) : 0;
-  const drop = frame ? frame.drop : dock || hideNav ? progress : ease(Math.max(0,(progress-.38)/.62));
+  const navWidth = (expandedWidth-(trail ? fab-62 : 0))*(1-shrink)+currentTab*shrink;
+  const left = (currentTab+motion.gap)*progress;
+  const right = ((dock ? fab : motion.compactFab)+motion.gap)*progress;
+  const clearance = frame && !shown ? 6*(frame.drop-frame.tabs) : 0;
+  // Give closing an immediate downward velocity, retaining the recorded
+  // spring at the end and the original opening trajectory on the way back.
+  const drop = frame?.footerDrop ?? progress;
   const lift = count || trail ? 72*(1-drop) : 0;
   const button = 56+(motion.buttonHeight-56)*progress;
   const dot = 56+(motion.moreSize-56)*progress;

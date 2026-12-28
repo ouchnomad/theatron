@@ -34,5 +34,12 @@ export function musicFrame(time:number, openingWeight=0) {
   }
   const value = (axis:number) => smooth(closing,time,axis)*(1-openingWeight)
     + smooth(opening,1-time,axis)*openingWeight;
-  return {drop:value(1), squeeze:value(2), tabs:value(3)};
+  const closedY = smooth(closing,time,1);
+  const openY = smooth(opening,1-time,1);
+  const descent = 1-(1-Math.min(1,time/.84))**1.5;
+  return {
+    drop: closedY*(1-openingWeight)+openY*openingWeight,
+    footerDrop: (descent+Math.max(0,closedY-1))*(1-openingWeight)+openY*openingWeight,
+    squeeze:value(2), tabs:value(3),
+  };
 }

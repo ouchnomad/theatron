@@ -118,3 +118,5 @@
 .workspace .dock-demo__bar[data-more=false] > :is(nav,img) {
   translate:0 var(--clearance);
 }
+
+.workspace .dock-demo__bar .sticky-footer {z-index:1}
