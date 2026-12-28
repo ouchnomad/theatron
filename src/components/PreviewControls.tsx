@@ -27,7 +27,7 @@ export function Share({ link }: { link: string }) {
         <p>Сценарий слишком большой для QR-кода. Скопируйте ссылку.</p>}
       {published && <p>На телефоне откроется опубликованная версия с текущими настройками.</p>}
       {lanHost && <p>Подключите телефон к той же сети Wi-Fi, что и компьютер.</p>}
-      <p>Для настроек удерживайте два пальца на экране.</p>
+      <p>Чтобы открыть настройки, удерживайте один палец на экране 0,7 с.</p>
       <input aria-label="Ссылка на превью" readOnly value={url.href} onFocus={e => e.target.select()} />
       <button className="preview-action" onClick={async () => {
         try { await navigator.clipboard.writeText(url.href); setCopied(true); }
@@ -52,17 +52,27 @@ export function useViewer() {
     const hide = setTimeout(() => setHint(false), 5000);
     let timer: number;
     const cancel = () => clearTimeout(timer);
-    let points: Touch[] = [];
+    let point: Touch | undefined;
+    let triggered = false;
     function move(e: TouchEvent) {
-      if (points.some((point, i) => {
-        const touch = e.touches[i];
-        return !touch || Math.hypot(touch.clientX - point.clientX, touch.clientY - point.clientY) > 12;
-      })) cancel();
+      const touch = e.touches[0];
+      if (point && (!touch || Math.hypot(touch.clientX - point.clientX, touch.clientY - point.clientY) > 12)) cancel();
     }
     function start(e: TouchEvent) {
-      points = Array.from(e.touches);
       cancel();
-      if (e.touches.length === 2) timer = window.setTimeout(() => setOpen(true), 700);
+      triggered = false;
+      point = e.touches.length === 1 ? e.touches[0] : undefined;
+      if (!point || (e.target instanceof Element && e.target.closest(".viewer-settings"))) return;
+      timer = window.setTimeout(() => {
+        triggered = true;
+        setOpen(true);
+      }, 700);
+    }
+    function end(e: TouchEvent) {
+      cancel();
+      point = undefined;
+      if (triggered && e.cancelable) e.preventDefault();
+      triggered = false;
     }
     function key(e: KeyboardEvent) {
       if (e.key === "Escape" && !document.querySelector("dialog[open]")) setOpen(v => !v);
@@ -70,14 +80,15 @@ export function useViewer() {
     window.addEventListener("keydown", key);
     window.addEventListener("touchstart", start, { passive: true });
     window.addEventListener("touchmove", move, { passive: true });
-    const stops = ["touchend","touchcancel"];
-    stops.forEach(type => window.addEventListener(type, cancel));
+    window.addEventListener("touchend", end, { passive: false });
+    window.addEventListener("touchcancel", end);
     return () => {
       cancel(); clearTimeout(hide); observer.disconnect(); probe.remove();
       window.removeEventListener("keydown", key);
       window.removeEventListener("touchstart", start);
       window.removeEventListener("touchmove", move);
-      stops.forEach(type => window.removeEventListener(type, cancel));
+      window.removeEventListener("touchend", end);
+      window.removeEventListener("touchcancel", end);
     };
   }, []);
   return { open, setOpen, hint, bottom };

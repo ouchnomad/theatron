@@ -350,7 +350,7 @@ export function App() {
     <div className="workspace" data-viewer={preview} data-device={device} data-menu={classicMenu ? "classic" : "cards"}>
       <h1 className="workspace__title"><span aria-hidden="true">Т</span> Theatron</h1>
       {preview && !viewer.open && <button className="viewer-hint" data-visible={viewer.hint}
-        onClick={() => viewer.setOpen(true)}>Настройки · удерживайте два пальца или нажмите Esc</button>}
+        onClick={() => viewer.setOpen(true)}>Настройки · долгое нажатие одним пальцем или нажмите Esc</button>}
       <div className="viewer-settings" data-open={viewer.open}>
       {preview && <div className="viewer-head">
         <button className="preview-action" onClick={() => viewer.setOpen(false)}>Вернуться к просмотру</button>

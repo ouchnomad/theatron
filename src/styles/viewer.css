@@ -51,6 +51,9 @@
   --frame-padding: 0px;
 }
 [data-viewer=true] .workspace__preview {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
 }
 [data-device=true] .mobile-screen .status-bar { display: none; }
