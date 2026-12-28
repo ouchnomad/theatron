@@ -47,7 +47,7 @@
 .workspace .dock-demo__bar .sticky-footer {inset-inline:var(--left) var(--right)}
 .workspace .dock-demo__bar > img {position:absolute;right:0;pointer-events:none}
 .workspace .dock-demo__bar > img[data-fold=false] {opacity:1;scale:1}
-.workspace .dock-demo__bar > img[data-fold=true] {opacity:calc(1 - var(--shrink));scale:calc(1 - .5 * var(--shrink))}
+.workspace .dock-demo__bar > img[data-fold=true] {opacity:calc(1 - var(--trail-shrink));scale:calc(1 - .5 * var(--trail-shrink))}
 @media(max-width:680px){
   .dock-demo.workspace {display:block;height:auto}
   .workspace__preview {height:90dvh;padding:14px}
@@ -55,7 +55,7 @@
 }
 .workspace .dock-demo__bar[data-icons=true] nav {width:var(--nav-width, calc(100% - var(--trail)))}
 .workspace .dock-demo__bar[data-icons=true] nav button[aria-pressed=false] {flex-grow:1;opacity:1}
-.workspace .dock-demo__bar nav button svg {flex-shrink:0}
+.workspace .dock-demo__bar nav button svg {flex-shrink:0;scale:var(--glyph-scale)}
 .workspace__range-control {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -87,6 +87,7 @@
   max-width:calc(100% * (1 - var(--shrink)) + (8px + var(--slot) * var(--count)) * var(--shrink));
 }
 .workspace .dock-demo__bar[data-more=true] nav {
+  scale:1;
   translate:0 calc((100% + var(--exit)) * var(--nav-exit));
   opacity:calc(1 - var(--nav-exit));
 }

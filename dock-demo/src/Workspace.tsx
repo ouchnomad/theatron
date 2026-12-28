@@ -79,9 +79,9 @@ export function DockDemo() {
   const compact = progress > .5;
   const pair = content.includes("primary") && content.includes("secondary");
   const stacked = vertical && pair;
-  const hideNav = more && shown;
+  const hideNav = more;
   const iconsOnly = !shown && !more;
-  const separateMore = hideNav && (stacked || (!pair && content.includes("actions")));
+  const separateMore = shown && hideNav && (stacked || (!pair && content.includes("actions")));
   const ease = (t:number) => t*t*(3-2*t);
   const dock = mode === "dock";
   const tabSize = iconsOnly ? motion.tabHeight+8 : motion.compactTab;
@@ -94,14 +94,15 @@ export function DockDemo() {
   const approach = !shown ? 0 : ease(Math.min(1,Math.max(0,(frame?.drop ?? 0)/.17)));
   const shrink = frame ? Math.max(frame.tabs,approach) : dock ? clear : ease(Math.min(1,progress/.65));
   const sizeProgress = dock ? progress : shrink;
+  const currentTab = 62+(tabSize-62)*sizeProgress;
   const fab = 62+(motion.compactFab-62)*sizeProgress;
   const trailWidth = trail ? (fab+8)*(foldTrail && !dock ? 1-shrink : 1) : 0;
   const expandedWidth = width-24-(trail ? 70 : 0);
   const travel = Math.min(64,(expandedWidth-tabSize)*.32);
   const remaining = frame ? Math.min(42,travel)*(shrink-frame.tabs) : dock ? travel*(clear-progress) : 0;
-  const navWidth = expandedWidth*(1-shrink)+tabSize*shrink+remaining;
+  const navWidth = (expandedWidth-(trail ? fab-62 : 0))*(1-shrink)+currentTab*shrink+remaining;
   const inset = frame ? Math.max(frame.squeeze,approach) : shrink;
-  const left = (tabSize+motion.gap)*inset+remaining;
+  const left = (currentTab+motion.gap)*inset+remaining;
   const right = ((dock ? fab : motion.compactFab)+motion.gap)*inset;
   // The footer tracks progress directly. Move the lower row out of its path
   // until the horizontal gap opens, then settle it back onto the dock baseline.
@@ -114,20 +115,22 @@ export function DockDemo() {
   const lift = count || trail ? 72*(1-drop) : 0;
   const button = 56+(motion.buttonHeight-56)*progress;
   const dot = 56+(motion.moreSize-56)*progress;
-  const hasDots = hideNav && (pair || separateMore);
+  const hasDots = shown && hideNav && (pair || separateMore);
   const rowHeight = hasDots ? Math.max(button,dot) : button;
   const bareEnd = iconsOnly ? Math.min(8+count*motion.compactSlot,
     width-24-(trail ? motion.compactFab+8 : 0)) : tabSize;
   const style = {
     "--clearance":clearance+"px",
-    "--nav-width":bare ? (expandedWidth + (bareEnd-expandedWidth)*shrink)+"px"
+    "--nav-width":hideNav ? expandedWidth+"px" : bare ? (expandedWidth + (bareEnd-expandedWidth)*shrink)+"px"
       : dock ? navWidth+"px" : undefined,
-    "--tab-size":62+(tabSize-62)*sizeProgress+"px",
+    "--tab-size":(hideNav ? 62 : currentTab)+"px",
+    "--glyph-scale":dock ? currentTab/62 : 1,
+    "--trail-shrink":shrink,
     "--tab-end":tabSize+"px", "--fab":fab+"px",
     "--count":count, "--slot":motion.compactSlot+"px", "--exit":motion.exitExtra+"px",
     "--button":button+"px", "--dot":dot+"px", "--row-height":rowHeight+"px",
     "--nav-exit":frame && hideNav ? Math.max(frame.tabs, Math.min(1,frame.drop)) : progress,
-    "--collapse":progress, "--shrink":shrink, "--lift":lift+"px",
+    "--collapse":progress, "--shrink":hideNav ? 0 : shrink, "--lift":lift+"px",
     "--row":separateMore ? ease(Math.min(1,progress/.72)) : 1-(1-Math.min(1,progress/.4))**3,
     "--stack-height":(stacked ? 64*(1-progress)*(separateMore ? 1 : 1+.72*progress) : 0)+"px",
     "--actions-track":(1-progress)+"fr",
@@ -147,8 +150,8 @@ export function DockDemo() {
                 {TAB_ITEMS.slice(0,count).map((item,i) => {
                   const current = i === Math.min(active,count-1);
                   return <button key={item.key} aria-label={item.label} aria-pressed={current}
-                    hidden={!iconsOnly && progress===1 && !current} disabled={!iconsOnly && compact && !current}
-                    onClick={() => compact && !iconsOnly ? expand() : setActive(i)}>
+                    hidden={dock && progress===1 && !current} disabled={dock && compact && !current}
+                    onClick={() => compact && dock ? expand() : setActive(i)}>
                     {item.icon}<span>{item.label}</span>
                   </button>;
                 })}
