@@ -1,3 +1,4 @@
+import { musicFrame } from "./musicMotion";
 import { MotionControls, initialMotion } from "./MotionControls";
 import { useState, useLayoutEffect, useRef, type CSSProperties } from "react";
 import { Segment, SegmentedControl } from "@alfalab/core-components-segmented-control";
@@ -69,8 +70,12 @@ export function DockDemo() {
   const [settings,setSettings] = useState(initialMotion);
   const mode = shown ? (more ? "dots" : "dock") : (more ? "single" : "shrink");
   const motion = settings[mode];
-  const {progress:live,expand} = useTabBarScrollCollapse(shown || !!count || trail,viewport,motion.collapseMs,motion.expandMs,mode==="dock");
-  const progress = motion.locked ? motion.progress/100 : live;
+  const [music,setMusic] = useState(true);
+  const recorded = music && mode==="dock";
+  const {progress:live,expand,openingWeight} = useTabBarScrollCollapse(shown || !!count || trail,viewport,motion.collapseMs,motion.expandMs,mode==="dock",recorded);
+  const time = motion.locked ? motion.progress/100 : live;
+  const frame = recorded ? musicFrame(time, openingWeight) : null;
+  const progress = frame?.squeeze ?? time;
   const compact = progress > .5;
   const pair = content.includes("primary") && content.includes("secondary");
   const stacked = vertical && pair;
@@ -84,21 +89,25 @@ export function DockDemo() {
   // rows meet, the footer follows the moving right edge of the tab bar.
   const cross = .24;
   const clear = 1 - Math.max(0,1-progress/cross)**2;
-  const shrink = dock ? clear : ease(Math.min(1,progress/.65));
+  // The recording merges glass surfaces. Our two-button footer must instead
+  // have a clear lane before it crosses the navigation row.
+  const approach = ease(Math.min(1,Math.max(0,(frame?.drop ?? 0)/.17)));
+  const shrink = frame ? Math.max(frame.tabs,approach) : dock ? clear : ease(Math.min(1,progress/.65));
   const sizeProgress = dock ? progress : shrink;
   const fab = 62+(motion.compactFab-62)*sizeProgress;
   const trailWidth = trail ? (fab+8)*(foldTrail && !dock ? 1-shrink : 1) : 0;
   const expandedWidth = width-24-(trail ? 70 : 0);
   const travel = Math.min(64,(expandedWidth-tabSize)*.32);
-  const remaining = dock ? travel*(clear-progress) : 0;
-  const navWidth = expandedWidth*(1-clear)+tabSize*clear+remaining;
-  const left = (tabSize+motion.gap)*shrink+remaining;
-  const right = ((dock ? fab : motion.compactFab)+motion.gap)*shrink;
+  const remaining = frame ? Math.min(42,travel)*(shrink-frame.tabs) : dock ? travel*(clear-progress) : 0;
+  const navWidth = expandedWidth*(1-shrink)+tabSize*shrink+remaining;
+  const inset = frame ? Math.max(frame.squeeze,approach) : shrink;
+  const left = (tabSize+motion.gap)*inset+remaining;
+  const right = ((dock ? fab : motion.compactFab)+motion.gap)*inset;
   // The footer tracks progress directly. Move the lower row out of its path
   // until the horizontal gap opens, then settle it back onto the dock baseline.
   const settle = ease(Math.max(0,(progress-cross)/(1-cross)));
-  const clearance = dock ? 11*clear*(1-settle) : 0;
-  const drop = dock || hideNav ? progress : ease(Math.max(0,(progress-.38)/.62));
+  const clearance = frame ? 7*approach*(1-ease(Math.max(0,Math.min(1,(frame.drop-.17)/.83)))) : dock ? 11*clear*(1-settle) : 0;
+  const drop = frame ? frame.drop : dock || hideNav ? progress : ease(Math.max(0,(progress-.38)/.62));
   const lift = count || trail ? 72*(1-drop) : 0;
   const button = 56+(motion.buttonHeight-56)*progress;
   const dot = 56+(motion.moreSize-56)*progress;
@@ -176,7 +185,8 @@ export function DockDemo() {
         <Segments label="Трейл" items={["С трейлом","Без трейла"]} index={+!trail} select={i=>setTrail(!i)}/>
         {trail && <Segments label="Поведение трейла" items={["Трейл всегда","Сворачивается"]} index={+foldTrail} select={i=>setFoldTrail(!!i)}/>}
       </section>
-      <MotionControls mode={mode} motion={motion} progress={progress}
+      <MotionControls mode={mode} motion={motion} progress={time}
+        profile={mode==="dock" && <Segments label="Движение" items={["Исходная","Apple Music"]} index={+music} select={i=>setMusic(!!i)}/>}
         tabs={count>0} trail={trail && !foldTrail} dots={hasDots}
         buttons={shown && (content.includes("primary") || content.includes("secondary"))}
         update={patch=>setSettings(prev=>({...prev,[mode]:{...prev[mode],...patch}}))}/>

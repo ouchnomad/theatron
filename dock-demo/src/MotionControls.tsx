@@ -26,12 +26,13 @@ export const initialMotion = {
 };
 
 type Props = {
+  profile: React.ReactNode;
   mode:keyof typeof initialMotion; motion:Motion; progress:number;
   tabs:boolean; trail:boolean; buttons:boolean; dots:boolean;
   update:(patch:Partial<Motion>)=>void;
 };
 
-export function MotionControls({mode,motion,progress,tabs,trail,buttons,dots,update}:Props) {
+export function MotionControls({profile,mode,motion,progress,tabs,trail,buttons,dots,update}:Props) {
   const keys:Key[] = ["collapseMs","expandMs"];
   if(mode==="shrink") {
     if(tabs) keys.push("tabHeight","compactSlot");
@@ -55,6 +56,7 @@ export function MotionControls({mode,motion,progress,tabs,trail,buttons,dots,upd
   }
   return <section className="motion-controls">
     <h2>Параметры анимации</h2>
+    {profile}
     {keys.map(slider)}
     <label className="motion-lock">
       <input type="checkbox" checked={motion.locked} onChange={event=>update({

@@ -16,9 +16,11 @@ export function useTabBarScrollCollapse(
   duration: number,
   expandDuration = duration,
   immediateStart = false,
+  recorded = false,
 ) {
   const [progress, setProgress] = useState(0);
 
+  const [openingWeight,setOpeningWeight] = useState(0);
   const durationRef = useRef({duration, expandDuration});
   useEffect(() => { durationRef.current = {duration, expandDuration}; }, [duration, expandDuration]);
   const expand = useRef(() => {});
@@ -44,13 +46,20 @@ export function useTabBarScrollCollapse(
     let start = 0;
     let elapsed = 0;
     let from = 0;
+    let blend = 0;
+    let startBlend = 0;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const tick = (now: number) => {
       elapsed += Math.max(0, now - start) / (target ? durationRef.current.duration : durationRef.current.expandDuration);
       start = now;
       const t = Math.min(1, elapsed);
-      const curve = immediateStart ? t * (1 + t - t * t) : t * t * (3 - 2 * t);
+      if (recorded) {
+        // Blend directions on an interrupted scroll, without jumping tracks.
+        blend = startBlend + (1-target-startBlend)*Math.min(1,t*4);
+        setOpeningWeight(blend);
+      }
+      const curve = recorded ? t : immediateStart ? t * (1 + t - t * t) : t * t * (3 - 2 * t);
       visual = from + (target - from) * curve;
       setProgress(visual);
       raf = t < 1 ? requestAnimationFrame(tick) : 0;
@@ -60,6 +69,7 @@ export function useTabBarScrollCollapse(
       if (next === target) return;
       target = next;
       from = visual;
+      startBlend = from===0 || from===1 ? 1-next : blend;
       elapsed = 0;
       start = performance.now();
       cancelAnimationFrame(raf);
@@ -133,7 +143,7 @@ export function useTabBarScrollCollapse(
       scrollEl?.removeEventListener("scroll", onScroll);
       setProgress(0);
     };
-  }, [enabled, rootRef, immediateStart]);
+  }, [enabled, rootRef, immediateStart, recorded]);
 
-  return { progress, expand: () => expand.current() };
+  return { progress, openingWeight, expand: () => expand.current() };
 }
