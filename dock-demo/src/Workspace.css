@@ -162,7 +162,6 @@
     0 5px 24px rgb(21 21 36 / calc(.086 * var(--separate)));
 }
 .workspace .dock-demo__bar[data-unified=true] nav button[aria-pressed=true] {
-  background: rgb(25 25 41 / calc(.07 + .04 * var(--shrink)));
   margin:calc(-4px * var(--shrink));
 }
 

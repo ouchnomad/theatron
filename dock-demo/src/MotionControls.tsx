@@ -20,6 +20,7 @@ export const initialMotion = {
   shrink:{...base,compactTab:48,compactFab:48,collapseMs:400,expandMs:400},
   single:{...base,collapseMs:400,expandMs:400},
   dock:{...base,collapseMs:400,expandMs:400,compactTab:48,gap:4,buttonHeight:56,compactFab:48},
+  unified:{...base,collapseMs:400,expandMs:400,compactTab:48,gap:8,buttonHeight:56,compactFab:48},
   swap:{...base,collapseMs:400,expandMs:400,compactTab:48,buttonHeight:56,compactFab:48,gap:8},
   dots:{...base,collapseMs:400,expandMs:400,compactTab:48,buttonHeight:56},
 };
@@ -36,8 +37,8 @@ export function MotionControls({profile,mode,motion,progress,tabs,trail,buttons,
   if(mode==="shrink") {
     if(tabs) keys.push("compactTab");
   } else {
-    if(tabs && (mode==="dock" || mode==="swap")) keys.push("compactTab");
-    if(mode!=="single" && ((tabs && (mode==="dock" || mode==="swap")) || trail)) keys.push("gap");
+    if(tabs && (mode==="dock" || mode==="unified" || mode==="swap")) keys.push("compactTab");
+    if(mode!=="single" && ((tabs && (mode==="dock" || mode==="unified" || mode==="swap")) || trail)) keys.push("gap");
     if((mode==="dots" || mode==="single") && tabs) keys.push("exitExtra");
     if(buttons) keys.push("buttonHeight");
     if(dots) keys.push("moreSize");

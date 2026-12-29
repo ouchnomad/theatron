@@ -93,7 +93,7 @@ export function DockDemo() {
   const setFoldTrail = unified ? setUnifiedFold : swap ? setSwapFold : setNormalFold;
   const pair = content.includes("primary") && content.includes("secondary");
   const fixedPair = shown && pair && !compressPair;
-  const mode = swap ? "swap" : shown ? (more ? "dots" : "dock") : (more ? "single" : "shrink");
+  const mode = unified && shown ? "unified" : swap ? "swap" : shown ? (more ? "dots" : "dock") : (more ? "single" : "shrink");
   const motion = settings[mode];
   const [music,setMusic] = useState(true);
   const recorded = music;
@@ -116,8 +116,10 @@ export function DockDemo() {
   const trailWidth = trail ? (fab+8)*(foldTrail && !dock ? 1-shrink : 1) : 0;
   const expandedWidth = width-24-(trail ? 70 : 0);
   const navWidth = (expandedWidth-(trail ? fab-62 : 0))*(1-shrink)+currentTab*shrink;
-  const left = (currentTab+motion.gap)*progress;
-  const right = ((dock ? fab : motion.compactFab)+motion.gap)*progress;
+  // The island already contributes 4 px between its edge and the buttons.
+  const gap = unified ? motion.gap-4 : motion.gap;
+  const left = (currentTab+gap)*progress;
+  const right = ((dock ? fab : motion.compactFab)+gap)*progress;
   const clearance = frame && !shown ? 6*(frame.drop-frame.tabs) : 0;
   // Give closing an immediate downward velocity, retaining the recorded
   // spring at the end and the original opening trajectory on the way back.
@@ -138,9 +140,10 @@ export function DockDemo() {
   const joined = unified && (shown || (count && keepTrail))
     ? ease(Math.max(0,Math.min(1,((shown ? drop : shrink)-.45)/.55))) : 0;
   const rowSize = Math.max(shown ? rowHeight+8 : 0,2*radius+8);
-  const padLeft = count ? (rowSize-currentTab)/2*joined : 0;
-  const padRight = keepTrail ? (rowSize-fab)/2*joined : 0;
-  const groupInset = shown ? 0 : (width-24-2*rowSize-motion.gap)/2*joined;
+  const outerPad = (rowSize-(shown ? rowHeight : 2*radius))/2*joined;
+  const padLeft = count ? outerPad : 0;
+  const padRight = keepTrail ? outerPad : 0;
+  const groupInset = shown ? 0 : (width-24-currentTab-fab-8-motion.gap)/2*joined;
   const style = {
     "--joined":joined, "--group-inset":groupInset+"px",
     "--nav-inset":(groupInset+padLeft)+"px",
@@ -171,7 +174,7 @@ export function DockDemo() {
         <div className="mobile-frame__screen">
           <div className="mobile-screen mobile-screen--figma">
             <div className="mobile-screen__viewport" ref={viewport}><DummyScreen/></div>
-            <div ref={bar} className="dock-demo__bar" data-minimize={mode==="dock"} data-unified={unified} data-solid={solid && shown} data-pair={pair} data-more={hideNav} data-stacked={stacked}>
+            <div ref={bar} className="dock-demo__bar" data-minimize={(mode==="dock" || mode==="unified")} data-unified={unified} data-solid={solid && shown} data-pair={pair} data-more={hideNav} data-stacked={stacked}>
               {count > 0 && <nav inert={hideNav && compact} aria-label="Разделы">
                 {TAB_ITEMS.slice(0,count).map((item,i) => {
                   const current = i === Math.min(active,count-1);
@@ -185,7 +188,7 @@ export function DockDemo() {
               </nav>}
               {shown && <StickyFooter version="to-be" content={content} subtitleText={texts.subtitle}
                 primaryLabel={texts.primary} secondaryLabel={texts.secondary} labelMode="fade"
-                actionsInert={mode==="dock" && compact} separateMore={separateMore} onExpand={hideNav && compact && (pair || separateMore) ? expand : undefined}
+                actionsInert={(mode==="dock" || mode==="unified") && compact} separateMore={separateMore} onExpand={hideNav && compact && (pair || separateMore) ? expand : undefined}
                 background={solid ? "solid" : "glass"} topGap={20} bottomPadding={0}/>}
               {trail && <img src={FAB_SRC} alt="Ассистент" data-fold={foldTrail}/>}
             </div>
