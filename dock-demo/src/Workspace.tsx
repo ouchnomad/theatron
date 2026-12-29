@@ -1,11 +1,11 @@
-import { cases, caseParts, FooterCases } from "./FooterCases";
+import { CaptionSelect, defaultNote, cases, caseParts, FooterCases } from "./FooterCases";
 import { musicFrame } from "./musicMotion";
 import { MotionControls, initialMotion } from "./MotionControls";
 import { useState, useLayoutEffect, useRef, type CSSProperties } from "react";
 import { Segment, SegmentedControl } from "@alfalab/core-components-segmented-control";
 import { Select } from "@alfalab/core-components-select";
 import { Tag } from "@alfalab/core-components-tag";
-import { StickyFooter, SUBTITLE, type StickyFooterPart } from "./components/StickyFooter";
+import { StickyFooter, type StickyFooterPart } from "./components/StickyFooter";
 import { FAB_SRC, TAB_ITEMS } from "./components/tabs";
 import { useTabBarScrollCollapse } from "./hooks/useTabBarScrollCollapse";
 import { useSuperAppScrollLayout } from "./hooks/useSuperAppScrollLayout";
@@ -44,7 +44,7 @@ export function DockDemo() {
   const [content,setContent] = useState<StickyFooterPart[]>(caseParts(cases[0]));
   const [vertical,setVertical] = useState(false);
   const [solid,setSolid] = useState(false);
-  const [texts,setTexts] = useState({primary:"Продолжить",secondary:"Назад",subtitle:SUBTITLE});
+  const [texts,setTexts] = useState({primary:"Продолжить",secondary:"Назад",subtitle:defaultNote});
   const [compressPair,setCompressPair] = useState(true);
   const currentCase = cases.find(item=>{
     if (!visible || !item.primary) return !visible && !item.primary && !content.length;
@@ -56,9 +56,9 @@ export function DockDemo() {
   const applyCase = (item:typeof cases[number])=>{
     setVisible(!!item.primary);
     setContent(caseParts(item));
-    setTexts({primary:item.primary || cases[0].primary,secondary:item.secondary ?? "Назад",subtitle:item.subtitle ?? SUBTITLE});
+    setTexts({primary:item.primary || cases[0].primary,secondary:item.secondary ?? "Назад",subtitle:item.subtitle ?? defaultNote});
     setVertical(!!item.secondary && !item.horizontal);
-    setCompressPair(!item.secondary);
+    setCompressPair(!item.secondary || !!item.scenario);
   };
   const counts = [0,2,3,4];
   const [count,setCount] = useState(4);
@@ -217,10 +217,13 @@ export function DockDemo() {
         </div>
         <Segments label="Расположение кнопок" items={["Горизонтально","Вертикально"]} index={+vertical} select={i=>setVertical(!!i)}/>
         {pair && <Segments label="Сжатие при скролле" items={["Без сжатия","Со сжатием"]} index={+compressPair} select={i=>setCompressPair(!!i)}/>}
-        {parts.map((part,i)=>part!=="actions" && content.includes(part) && <label key={part}><span>{labels[i]} · {Array.from(texts[part]).length} зн.</span>
-          {part==="subtitle" ? <textarea rows={3} value={texts[part]} onChange={e=>setTexts({...texts,subtitle:e.target.value})}/> :
-          <input value={texts[part]} onChange={e=>setTexts({...texts,[part]:e.target.value})}/>}
-        </label>)}
+        {parts.map((part,i)=>part!=="actions" && content.includes(part) && (
+          part==="subtitle" ? <CaptionSelect key={part} value={texts.subtitle}
+            onChange={subtitle=>setTexts({...texts,subtitle})}/> :
+          <label key={part}><span>{labels[i]} · {Array.from(texts[part]).length} зн.</span>
+            <input value={texts[part]} onChange={e=>setTexts({...texts,[part]:e.target.value})}/>
+          </label>
+        ))}
         <Segments label="Фон футера" items={["Стекло","Заливка"]} index={+solid} select={i=>setSolid(!!i)}/>
       </section>}
       <section><h2>Таббар</h2>

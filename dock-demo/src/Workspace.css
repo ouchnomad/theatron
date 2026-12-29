@@ -124,7 +124,6 @@
 .case-label {color:#676a73;font-size:12px;line-height:16px}
 .case-title,.case-option {font-size:13px;font-weight:500;line-height:18px}
 .case-option {white-space:normal;color:#212124}
-.workspace__sidebar textarea {resize:vertical;padding:9px 12px;border-radius:10px;background:#f2f3f5;color:#212124;font-size:14px}
 
 /* The compact controls share a single continuous glass or solid surface. */
 .workspace .dock-demo__bar[data-unified=true] {
