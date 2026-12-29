@@ -164,3 +164,27 @@
 .workspace .dock-demo__bar[data-unified=true] nav button[aria-pressed=true] {
   background: rgb(25 25 41 / calc(.07 * (1 - var(--joined))));
 }
+
+/* Only the button row shares horizontal space with the compact controls. */
+.workspace .dock-demo__bar[data-unified=true] .sticky-footer {
+  inset-inline:0;
+}
+.workspace .dock-demo__bar[data-unified=true] .sticky-footer__island {
+  pointer-events:none;
+}
+.workspace .dock-demo__bar[data-unified=true] .sticky-footer__buttons {
+  width:calc(100% - var(--left) - var(--right));
+  margin-inline:var(--left) var(--right);
+  pointer-events:auto;
+}
+.workspace .dock-demo__bar[data-unified=true] .sticky-footer__island:not(:has(.sticky-footer__buttons)) {
+  padding-bottom:calc(4px + var(--row-height) * var(--collapse));
+}
+.workspace .dock-demo__bar[data-unified=true] .sticky-footer__actions-wrap {
+  --actions-row:var(--actions-track);
+  opacity:clamp(0, 1 - var(--collapse) * 1.6, 1);
+  pointer-events:auto;
+}
+.workspace .dock-demo__bar[data-unified=true] .sticky-footer__buttons[data-pad="actions"] {
+  margin-top:calc(4px * (1 - var(--collapse)));
+}
