@@ -38,6 +38,7 @@ export function DockDemo() {
   const [device,setDevice] = useState(0);
   const [width,height] = devices[device];
   const [mechanic,setMechanic] = useState("minimize");
+  const unified = mechanic==="unified";
   const more = mechanic==="collapse";
   const [visible,setVisible] = useState(true);
   const [content,setContent] = useState<StickyFooterPart[]>(caseParts(cases[0]));
@@ -63,6 +64,7 @@ export function DockDemo() {
   const [count,setCount] = useState(4);
   const [trail,setTrail] = useState(true);
   const [normalFold,setNormalFold] = useState(true);
+  const [unifiedFold,setUnifiedFold] = useState(false);
   const [swapFold,setSwapFold] = useState(false);
   const [active,setActive] = useState(3);
   const viewport = useRef<HTMLDivElement>(null);
@@ -87,8 +89,8 @@ export function DockDemo() {
   },[shown]);
   const [settings,setSettings] = useState(initialMotion);
   const swap = shown && mechanic==="swap";
-  const foldTrail = swap ? swapFold : normalFold;
-  const setFoldTrail = swap ? setSwapFold : setNormalFold;
+  const foldTrail = unified ? unifiedFold : swap ? swapFold : normalFold;
+  const setFoldTrail = unified ? setUnifiedFold : swap ? setSwapFold : setNormalFold;
   const pair = content.includes("primary") && content.includes("secondary");
   const fixedPair = shown && pair && !compressPair;
   const mode = swap ? "swap" : shown ? (more ? "dots" : "dock") : (more ? "single" : "shrink");
@@ -131,7 +133,20 @@ export function DockDemo() {
   const radius = Math.max(count ? motion.compactTab : 0,trail && !foldTrail ? motion.compactFab : 0)/2;
   const targetHeight = footerHeight - stackHeight + (pair || content.includes("primary") || content.includes("secondary") ? (motion.buttonHeight-button)/2 : 0);
   const rise = swap && radius ? (targetHeight + motion.gap + radius - 32)*drop : 0;
+  // Cross-fade the surfaces independently of the controls they contain.
+  const keepTrail = trail && !foldTrail;
+  const joined = unified && (shown || (count && keepTrail))
+    ? ease(Math.max(0,Math.min(1,((shown ? drop : shrink)-.45)/.55))) : 0;
+  const rowSize = Math.max(shown ? rowHeight+8 : 0,2*radius+8);
+  const padLeft = count ? (rowSize-currentTab)/2*joined : 0;
+  const padRight = keepTrail ? (rowSize-fab)/2*joined : 0;
+  const groupInset = shown ? 0 : (width-24-2*rowSize-motion.gap)/2*joined;
   const style = {
+    "--joined":joined, "--group-inset":groupInset+"px",
+    "--nav-inset":(groupInset+padLeft)+"px",
+    "--fab-inset":(groupInset+padRight)+"px",
+    "--surface-height":(shown ? Math.max(footerHeight+rowSize-rowHeight-8,rowSize) : rowSize)+"px",
+    "--surface-bottom":((64-rowSize)/2+lift)+"px",
     "--clearance":(clearance-rise)+"px",
     "--nav-width":(hideNav ? expandedWidth : navWidth)+"px",
     "--tab-size":(hideNav ? 62 : currentTab)+"px",
@@ -146,8 +161,8 @@ export function DockDemo() {
     "--stack-height":stackHeight+"px",
     "--actions-track":(1-progress)+"fr",
     "--reserve":(shown ? 44+Math.max(lift+footerHeight,rise ? rise+32+radius : 0) : count || trail ? 108 : 44)+"px",
-    "--left":(count && !hideNav && !swap ? left : 0)+"px",
-    "--right":(trail && !foldTrail && !swap ? right : 0)+"px",
+    "--left":(count && !hideNav && !swap ? left+padLeft : 0)+"px",
+    "--right":(trail && !foldTrail && !swap ? right+padRight : 0)+"px",
     "--trail":trailWidth+"px",
   } as CSSProperties;
   return <main className="dock-demo workspace" style={style}>
@@ -156,7 +171,7 @@ export function DockDemo() {
         <div className="mobile-frame__screen">
           <div className="mobile-screen mobile-screen--figma">
             <div className="mobile-screen__viewport" ref={viewport}><DummyScreen/></div>
-            <div ref={bar} className="dock-demo__bar" data-pair={pair} data-more={hideNav} data-stacked={stacked}>
+            <div ref={bar} className="dock-demo__bar" data-unified={unified} data-solid={solid && shown} data-pair={pair} data-more={hideNav} data-stacked={stacked}>
               {count > 0 && <nav inert={hideNav && compact} aria-label="Разделы">
                 {TAB_ITEMS.slice(0,count).map((item,i) => {
                   const current = i === Math.min(active,count-1);
@@ -187,7 +202,7 @@ export function DockDemo() {
       </section>
       <section><h2>Вариант реализации</h2>
         <Select block size={40} aria-label="Вариант реализации" selected={mechanic}
-          options={[{key:"minimize",content:"Минимизация"},{key:"collapse",content:"Сворачивание"},{key:"swap",content:"Таббар над футером"}]}
+          options={[{key:"minimize",content:"Минимизация"},{key:"unified",content:"Минимизация единая"},{key:"collapse",content:"Сворачивание"},{key:"swap",content:"Таббар над футером"}]}
           onChange={({selected})=>selected && setMechanic(String(selected.key))}/>
         <FooterCases current={currentCase} apply={applyCase}/>
         <Segments label="Видимость футера" items={["С футером","Без футера"]} index={+!visible} select={i=>{setVisible(!i); if(!i && !content.length) setContent(["primary"]);}}/>

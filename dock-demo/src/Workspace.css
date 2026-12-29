@@ -125,3 +125,42 @@
 .case-title,.case-option strong {font-size:13px;font-weight:500;line-height:18px}
 .case-option {display:grid;white-space:normal;padding:5px 0;gap:2px;color:#212124}
 .workspace__sidebar textarea {resize:vertical;padding:9px 12px;border-radius:10px;background:#f2f3f5;color:#212124;font-size:14px}
+
+/* The compact controls share a single continuous glass or solid surface. */
+.workspace .dock-demo__bar[data-unified=true] {
+  --surface-fill: .79;
+  --surface-blur: 20px;
+}
+.workspace .dock-demo__bar[data-unified=true][data-solid=true] {
+  --surface-fill: 1;
+  --surface-blur: 0px;
+}
+.workspace .dock-demo__bar[data-unified=true]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-inline: var(--group-inset);
+  bottom: var(--surface-bottom);
+  height: var(--surface-height);
+  border-radius: 32px;
+  background: rgb(255 255 255 / var(--surface-fill));
+  backdrop-filter: blur(var(--surface-blur));
+  box-shadow: inset 0 0 0 1px white, 0 5px 24px #15152416;
+  opacity: var(--joined);
+}
+.workspace .dock-demo__bar[data-unified=true] nav {
+  margin-left: var(--nav-inset);
+  --surface-fill: .79;
+  --surface-blur: 20px;
+}
+.workspace .dock-demo__bar[data-unified=true] > img {right:var(--fab-inset)}
+.workspace .dock-demo__bar[data-unified=true] :is(nav,.sticky-footer__island[data-background]) {
+  --separate: calc(1 - var(--joined));
+  background: rgb(255 255 255 / calc(var(--surface-fill) * var(--separate)));
+  backdrop-filter: blur(calc(var(--surface-blur) * var(--separate)));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / var(--separate)),
+    0 5px 24px rgb(21 21 36 / calc(.086 * var(--separate)));
+}
+.workspace .dock-demo__bar[data-unified=true] nav button[aria-pressed=true] {
+  background: rgb(25 25 41 / calc(.07 * (1 - var(--joined))));
+}
