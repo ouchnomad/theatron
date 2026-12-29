@@ -162,7 +162,8 @@
     0 5px 24px rgb(21 21 36 / calc(.086 * var(--separate)));
 }
 .workspace .dock-demo__bar[data-unified=true] nav button[aria-pressed=true] {
-  background: rgb(25 25 41 / calc(.07 * (1 - var(--joined))));
+  background: rgb(25 25 41 / calc(.07 + .04 * var(--shrink)));
+  margin:calc(-4px * var(--shrink));
 }
 
 /* Only the button row shares horizontal space with the compact controls. */
@@ -180,11 +181,15 @@
 .workspace .dock-demo__bar[data-unified=true] .sticky-footer__island:not(:has(.sticky-footer__buttons)) {
   padding-bottom:calc(4px + var(--row-height) * var(--collapse));
 }
-.workspace .dock-demo__bar[data-unified=true] .sticky-footer__actions-wrap {
+.workspace .dock-demo__bar[data-minimize=true] .sticky-footer__actions-wrap {
   --actions-row:var(--actions-track);
   opacity:clamp(0, 1 - var(--collapse) * 1.6, 1);
   pointer-events:auto;
 }
-.workspace .dock-demo__bar[data-unified=true] .sticky-footer__buttons[data-pad="actions"] {
+.workspace .dock-demo__bar[data-minimize=true] .sticky-footer__buttons[data-pad="actions"] {
   margin-top:calc(4px * (1 - var(--collapse)));
+}
+
+.workspace .dock-demo__bar[data-minimize=true][data-unified=false] .sticky-footer__island:has(> .sticky-footer__actions-wrap:only-child) {
+  padding-block:calc(4px * (1 - var(--collapse)));
 }

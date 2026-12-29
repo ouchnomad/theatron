@@ -171,7 +171,7 @@ export function DockDemo() {
         <div className="mobile-frame__screen">
           <div className="mobile-screen mobile-screen--figma">
             <div className="mobile-screen__viewport" ref={viewport}><DummyScreen/></div>
-            <div ref={bar} className="dock-demo__bar" data-unified={unified} data-solid={solid && shown} data-pair={pair} data-more={hideNav} data-stacked={stacked}>
+            <div ref={bar} className="dock-demo__bar" data-minimize={mode==="dock"} data-unified={unified} data-solid={solid && shown} data-pair={pair} data-more={hideNav} data-stacked={stacked}>
               {count > 0 && <nav inert={hideNav && compact} aria-label="Разделы">
                 {TAB_ITEMS.slice(0,count).map((item,i) => {
                   const current = i === Math.min(active,count-1);
@@ -185,7 +185,7 @@ export function DockDemo() {
               </nav>}
               {shown && <StickyFooter version="to-be" content={content} subtitleText={texts.subtitle}
                 primaryLabel={texts.primary} secondaryLabel={texts.secondary} labelMode="fade"
-                actionsInert={unified && compact} separateMore={separateMore} onExpand={hideNav && compact && (pair || separateMore) ? expand : undefined}
+                actionsInert={mode==="dock" && compact} separateMore={separateMore} onExpand={hideNav && compact && (pair || separateMore) ? expand : undefined}
                 background={solid ? "solid" : "glass"} topGap={20} bottomPadding={0}/>}
               {trail && <img src={FAB_SRC} alt="Ассистент" data-fold={foldTrail}/>}
             </div>
