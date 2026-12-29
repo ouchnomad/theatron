@@ -187,7 +187,7 @@ export function DockDemo() {
                 })}
               </nav>}
               {shown && <StickyFooter version="to-be" content={content} subtitleText={texts.subtitle}
-                primaryLabel={texts.primary} secondaryLabel={texts.secondary} labelMode="fade"
+                primaryLabel={texts.primary} secondaryLabel={texts.secondary} labelMode="multiline"
                 actionsInert={(mode==="dock" || mode==="unified") && compact} separateMore={separateMore} onExpand={hideNav && compact && (pair || separateMore) ? expand : undefined}
                 background={solid ? "solid" : "glass"} topGap={20} bottomPadding={0}/>}
               {trail && <img src={FAB_SRC} alt="Ассистент" data-fold={foldTrail}/>}
