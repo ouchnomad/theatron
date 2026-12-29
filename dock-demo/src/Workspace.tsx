@@ -1,3 +1,4 @@
+import { useAdaptiveDock } from "./useAdaptiveDock";
 import { CaptionSelect, defaultNote, cases, caseParts, FooterCases } from "./FooterCases";
 import { musicFrame } from "./musicMotion";
 import { MotionControls, initialMotion } from "./MotionControls";
@@ -38,8 +39,9 @@ export function DockDemo() {
   const [device,setDevice] = useState(0);
   const [width,height] = devices[device];
   const [mechanic,setMechanic] = useState("minimize");
-  const unified = mechanic==="unified";
-  const more = mechanic==="collapse";
+  const adaptive = mechanic==="adaptive";
+  const [allowSecondary,setAllowSecondary] = useState(false);
+  const [allowActions,setAllowActions] = useState(true);
   const [visible,setVisible] = useState(true);
   const [content,setContent] = useState<StickyFooterPart[]>(caseParts(cases[0]));
   const [vertical,setVertical] = useState(false);
@@ -54,6 +56,8 @@ export function DockDemo() {
       && (!item.secondary || (item.secondary===texts.secondary && vertical===!item.horizontal));
   });
   const applyCase = (item:typeof cases[number])=>{
+    setAllowSecondary(false);
+    setAllowActions(!item.actions);
     setVisible(!!item.primary);
     setContent(caseParts(item));
     setTexts({primary:item.primary || cases[0].primary,secondary:item.secondary ?? "Назад",subtitle:item.subtitle ?? defaultNote});
@@ -88,17 +92,22 @@ export function DockDemo() {
     return () => observer.disconnect();
   },[shown]);
   const [settings,setSettings] = useState(initialMotion);
+  const decision = useAdaptiveDock({bar,enabled:adaptive,shown,content,width,tabs:count>0,
+    trail,foldTrail:unifiedFold,vertical,allowSecondary,allowActions,motion:settings.unified,dots:settings.dots,texts});
+  const unified = mechanic==="unified" || (adaptive && shown && decision.kind!=="collapse");
+  const more = mechanic==="collapse" || (adaptive && decision.kind==="collapse");
   const swap = shown && mechanic==="swap";
-  const foldTrail = unified ? unifiedFold : swap ? swapFold : normalFold;
-  const setFoldTrail = unified ? setUnifiedFold : swap ? setSwapFold : setNormalFold;
   const pair = content.includes("primary") && content.includes("secondary");
-  const fixedPair = shown && pair && !compressPair;
+  const foldTrail = adaptive && (!shown || more) ? true : unified ? unifiedFold : swap ? swapFold : normalFold;
+  const setFoldTrail = unified || adaptive ? setUnifiedFold : swap ? setSwapFold : setNormalFold;
+  const fixed = adaptive ? decision.kind==="fixed" : shown && pair && !compressPair;
   const mode = unified && shown ? "unified" : swap ? "swap" : shown ? (more ? "dots" : "dock") : (more ? "single" : "shrink");
-  const motion = settings[mode];
+  const motionKey = adaptive && shown && !pair ? "unified" : mode;
+  const motion = settings[motionKey];
   const [music,setMusic] = useState(true);
   const recorded = music;
-  const {progress:live,expand,openingWeight} = useTabBarScrollCollapse(!fixedPair && (shown || !!count || trail),viewport,motion.collapseMs,motion.expandMs,shown,recorded,!more);
-  const time = fixedPair ? 0 : motion.locked ? motion.progress/100 : live;
+  const {progress:live,expand,openingWeight} = useTabBarScrollCollapse(!fixed && (shown || !!count || trail),viewport,motion.collapseMs,motion.expandMs,shown,recorded,!more);
+  const time = fixed ? 0 : motion.locked ? motion.progress/100 : live;
   const frame = recorded ? musicFrame(time, openingWeight) : null;
   const progress = frame ? (shown ? frame.squeeze : frame.tabs) : time;
   const compact = progress > .5;
@@ -205,9 +214,10 @@ export function DockDemo() {
       </section>
       <section><h2>Вариант реализации</h2>
         <Select block size={40} aria-label="Вариант реализации" selected={mechanic}
-          options={[{key:"minimize",content:"Минимизация"},{key:"unified",content:"Минимизация единая"},{key:"collapse",content:"Сворачивание"},{key:"swap",content:"Таббар над футером"}]}
+          options={[{key:"minimize",content:"Минимизация"},{key:"unified",content:"Минимизация единая"},{key:"adaptive",content:"Адаптивная минимизация"},{key:"collapse",content:"Сворачивание"},{key:"swap",content:"Таббар над футером"}]}
           onChange={({selected})=>selected && setMechanic(String(selected.key))}/>
         <FooterCases current={currentCase} apply={applyCase}/>
+        {adaptive && <div role="status" className="case-label">{decision.kind==="fixed" && "Без сжатия. "}{decision.reason}</div>}
         <Segments label="Видимость футера" items={["С футером","Без футера"]} index={+!visible} select={i=>{setVisible(!i); if(!i && !content.length) setContent(["primary"]);}}/>
       </section>
       {visible && <section><h2>Футер</h2>
@@ -216,7 +226,9 @@ export function DockDemo() {
             onClick={()=>setContent(prev=>prev.includes(part) ? prev.filter(p=>p!==part) : [...prev,part])}>{labels[i]}</Tag>)}
         </div>
         <Segments label="Расположение кнопок" items={["Горизонтально","Вертикально"]} index={+vertical} select={i=>setVertical(!!i)}/>
-        {pair && <Segments label="Сжатие при скролле" items={["Без сжатия","Со сжатием"]} index={+compressPair} select={i=>setCompressPair(!!i)}/>}
+        {adaptive && pair && !content.includes("actions") && <Segments label="Secondary" items={["Всегда видна","В троеточие"]} index={+allowSecondary} select={i=>setAllowSecondary(!!i)}/>}
+        {adaptive && !pair && content.includes("actions") && <Segments label="Actions" items={["Всегда видны","Скрывать"]} index={+allowActions} select={i=>setAllowActions(!!i)}/>}
+        {!adaptive && pair && <Segments label="Сжатие при скролле" items={["Без сжатия","Со сжатием"]} index={+compressPair} select={i=>setCompressPair(!!i)}/>}
         {parts.map((part,i)=>part!=="actions" && content.includes(part) && (
           part==="subtitle" ? <CaptionSelect key={part} value={texts.subtitle}
             onChange={subtitle=>setTexts({...texts,subtitle})}/> :
@@ -229,13 +241,13 @@ export function DockDemo() {
       <section><h2>Таббар</h2>
         <Segments label="Количество кнопок" items={counts.map(String)} index={counts.indexOf(count)} select={i=>setCount(counts[i])}/>
         <Segments label="Трейл" items={["С трейлом","Без трейла"]} index={+!trail} select={i=>setTrail(!i)}/>
-        {trail && <Segments label="Поведение трейла" items={["Трейл всегда","Сворачивается"]} index={+foldTrail} select={i=>setFoldTrail(!!i)}/>}
+        {trail && !(adaptive && (!shown || pair)) && <Segments label="Поведение трейла" items={["Трейл всегда","Сворачивается"]} index={+(adaptive ? unifiedFold : foldTrail)} select={i=>setFoldTrail(!!i)}/>}
       </section>
-      {!fixedPair && <MotionControls mode={mode} motion={motion} progress={time}
+      {!fixed && <MotionControls mode={motionKey} motion={motion} progress={time}
         profile={<Segments label="Движение" items={["Исходная","Apple Music"]} index={+music} select={i=>setMusic(!!i)}/>}
-        tabs={count>0} trail={trail && !foldTrail} dots={hasDots}
+        tabs={count>0} trail={trail && !(adaptive && shown && !pair ? unifiedFold : foldTrail)} dots={hasDots}
         buttons={shown && (content.includes("primary") || content.includes("secondary"))}
-        update={patch=>setSettings(prev=>({...prev,[mode]:{...prev[mode],...patch}}))}/>}
+        update={patch=>setSettings(prev=>({...prev,[motionKey]:{...prev[motionKey],...patch}}))}/>}
     </aside>
   </main>;
 }
