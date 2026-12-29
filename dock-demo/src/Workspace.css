@@ -120,3 +120,8 @@
 }
 
 .workspace .dock-demo__bar .sticky-footer {z-index:1}
+.case-picker {display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.case-label,.case-picker small,.case-option span {color:#676a73;font-size:12px;line-height:16px}
+.case-title,.case-option strong {font-size:13px;font-weight:500;line-height:18px}
+.case-option {display:grid;white-space:normal;padding:5px 0;gap:2px;color:#212124}
+.workspace__sidebar textarea {resize:vertical;padding:9px 12px;border-radius:10px;background:#f2f3f5;color:#212124;font-size:14px}

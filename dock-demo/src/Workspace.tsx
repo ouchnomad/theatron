@@ -1,3 +1,4 @@
+import { cases, caseParts, FooterCases } from "./FooterCases";
 import { musicFrame } from "./musicMotion";
 import { MotionControls, initialMotion } from "./MotionControls";
 import { useState, useLayoutEffect, useRef, type CSSProperties } from "react";
@@ -39,10 +40,25 @@ export function DockDemo() {
   const [mechanic,setMechanic] = useState("minimize");
   const more = mechanic==="collapse";
   const [visible,setVisible] = useState(true);
-  const [content,setContent] = useState<StickyFooterPart[]>(["primary","secondary"]);
+  const [content,setContent] = useState<StickyFooterPart[]>(caseParts(cases[0]));
   const [vertical,setVertical] = useState(false);
   const [solid,setSolid] = useState(false);
   const [texts,setTexts] = useState({primary:"Продолжить",secondary:"Назад",subtitle:SUBTITLE});
+  const [compressPair,setCompressPair] = useState(true);
+  const currentCase = cases.find(item=>{
+    if (!visible || !item.primary) return !visible && !item.primary && !content.length;
+    const parts = caseParts(item);
+    return parts.length===content.length && parts.every(p=>content.includes(p))
+      && item.primary===texts.primary && (!item.subtitle || item.subtitle===texts.subtitle)
+      && (!item.secondary || (item.secondary===texts.secondary && vertical===!item.horizontal));
+  });
+  const applyCase = (item:typeof cases[number])=>{
+    setVisible(!!item.primary);
+    setContent(caseParts(item));
+    setTexts({primary:item.primary || cases[0].primary,secondary:item.secondary ?? "Назад",subtitle:item.subtitle ?? SUBTITLE});
+    setVertical(!!item.secondary && !item.horizontal);
+    setCompressPair(!item.secondary);
+  };
   const counts = [0,2,3,4];
   const [count,setCount] = useState(4);
   const [trail,setTrail] = useState(true);
@@ -73,16 +89,17 @@ export function DockDemo() {
   const swap = shown && mechanic==="swap";
   const foldTrail = swap ? swapFold : normalFold;
   const setFoldTrail = swap ? setSwapFold : setNormalFold;
+  const pair = content.includes("primary") && content.includes("secondary");
+  const fixedPair = shown && pair && !compressPair;
   const mode = swap ? "swap" : shown ? (more ? "dots" : "dock") : (more ? "single" : "shrink");
   const motion = settings[mode];
   const [music,setMusic] = useState(true);
   const recorded = music;
-  const {progress:live,expand,openingWeight} = useTabBarScrollCollapse(shown || !!count || trail,viewport,motion.collapseMs,motion.expandMs,shown,recorded,!more);
-  const time = motion.locked ? motion.progress/100 : live;
+  const {progress:live,expand,openingWeight} = useTabBarScrollCollapse(!fixedPair && (shown || !!count || trail),viewport,motion.collapseMs,motion.expandMs,shown,recorded,!more);
+  const time = fixedPair ? 0 : motion.locked ? motion.progress/100 : live;
   const frame = recorded ? musicFrame(time, openingWeight) : null;
   const progress = frame ? (shown ? frame.squeeze : frame.tabs) : time;
   const compact = progress > .5;
-  const pair = content.includes("primary") && content.includes("secondary");
   const stacked = vertical && pair;
   const hideNav = more;
   const separateMore = shown && hideNav && (stacked || (!pair && content.includes("actions")));
@@ -172,7 +189,8 @@ export function DockDemo() {
         <Select block size={40} aria-label="Вариант реализации" selected={mechanic}
           options={[{key:"minimize",content:"Минимизация"},{key:"collapse",content:"Сворачивание"},{key:"swap",content:"Таббар над футером"}]}
           onChange={({selected})=>selected && setMechanic(String(selected.key))}/>
-        <Segments label="Видимость футера" items={["С футером","Без футера"]} index={+!visible} select={i=>setVisible(!i)}/>
+        <FooterCases current={currentCase} apply={applyCase}/>
+        <Segments label="Видимость футера" items={["С футером","Без футера"]} index={+!visible} select={i=>{setVisible(!i); if(!i && !content.length) setContent(["primary"]);}}/>
       </section>
       {visible && <section><h2>Футер</h2>
         <div className="workspace__footer-tags" role="group" aria-label="Состав футера">
@@ -180,8 +198,10 @@ export function DockDemo() {
             onClick={()=>setContent(prev=>prev.includes(part) ? prev.filter(p=>p!==part) : [...prev,part])}>{labels[i]}</Tag>)}
         </div>
         <Segments label="Расположение кнопок" items={["Горизонтально","Вертикально"]} index={+vertical} select={i=>setVertical(!!i)}/>
-        {parts.map((part,i)=>part!=="actions" && content.includes(part) && <label key={part}>{labels[i]}
-          <input value={texts[part]} onChange={e=>setTexts({...texts,[part]:e.target.value})}/>
+        {pair && <Segments label="Сжатие при скролле" items={["Без сжатия","Со сжатием"]} index={+compressPair} select={i=>setCompressPair(!!i)}/>}
+        {parts.map((part,i)=>part!=="actions" && content.includes(part) && <label key={part}><span>{labels[i]} · {Array.from(texts[part]).length} зн.</span>
+          {part==="subtitle" ? <textarea rows={3} value={texts[part]} onChange={e=>setTexts({...texts,subtitle:e.target.value})}/> :
+          <input value={texts[part]} onChange={e=>setTexts({...texts,[part]:e.target.value})}/>}
         </label>)}
         <Segments label="Фон футера" items={["Стекло","Заливка"]} index={+solid} select={i=>setSolid(!!i)}/>
       </section>}
@@ -190,11 +210,11 @@ export function DockDemo() {
         <Segments label="Трейл" items={["С трейлом","Без трейла"]} index={+!trail} select={i=>setTrail(!i)}/>
         {trail && <Segments label="Поведение трейла" items={["Трейл всегда","Сворачивается"]} index={+foldTrail} select={i=>setFoldTrail(!!i)}/>}
       </section>
-      <MotionControls mode={mode} motion={motion} progress={time}
+      {!fixedPair && <MotionControls mode={mode} motion={motion} progress={time}
         profile={<Segments label="Движение" items={["Исходная","Apple Music"]} index={+music} select={i=>setMusic(!!i)}/>}
         tabs={count>0} trail={trail && !foldTrail} dots={hasDots}
         buttons={shown && (content.includes("primary") || content.includes("secondary"))}
-        update={patch=>setSettings(prev=>({...prev,[mode]:{...prev[mode],...patch}}))}/>
+        update={patch=>setSettings(prev=>({...prev,[mode]:{...prev[mode],...patch}}))}/>}
     </aside>
   </main>;
 }
