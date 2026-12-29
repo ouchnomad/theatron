@@ -3,6 +3,7 @@ import type { StickyFooterPart } from "./components/StickyFooter";
 
 type Case = {
   key: string;
+  scenario?: string;
   primary: string;
   secondary?: string;
   subtitle?: string;
@@ -35,6 +36,11 @@ const groups: {label:string; items:Case[]}[] = [
   {label:"Без кнопок · 3,9% экранов", items:[
     {key:"empty", primary:""},
   ]},
+  {label:"Краевые кейсы", items:[
+    {key:"edge-ip", scenario:"Счёт для ИП", primary:"Открыть счёт для ИП онлайн", secondary:"Открыть счёт через менеджера"},
+    {key:"edge-salary", scenario:"Госуслуги", primary:"Дать согласие на Госуслугах", secondary:"Стать зарплатным клиентом"},
+    {key:"edge-account", scenario:"Открытие счёта", primary:"Открыть счёт онлайн", secondary:"Открыть счёт через менеджера"},
+  ]},
 ];
 
 
@@ -53,6 +59,9 @@ function title(item: Case) {
   if (!item.primary) return "Без кнопок";
   if (item.actions) return "Primary + 2 действия";
   const length = item.primary.length;
+  if (item.scenario && item.secondary) {
+    return `${item.scenario} · ${length + item.secondary.length} зн. (${length} + ${item.secondary.length})`;
+  }
   const count = item.secondary
     ? "2 " + (item.horizontal ? "в ряд" : "в столбец") + " · " + length + "/" + item.secondary.length
     : "1 кнопка · " + length;
