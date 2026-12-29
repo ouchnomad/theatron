@@ -116,6 +116,7 @@ export type StickyFooterProps = {
   subtitleText: string;
   labelMode: ReplaceFooterButtonLabelMode;
   primarySlot?: ReactNode;
+  actionsInert?: boolean;
   separateMore?: boolean;
   onExpand?: () => void;
 };
@@ -127,7 +128,7 @@ export function StickyFooter({
   topGap,
   bottomPadding,
   primaryLabel = "Label",
-  subtitleText, labelMode, primarySlot, separateMore, onExpand,
+  subtitleText, labelMode, primarySlot, separateMore, onExpand, actionsInert,
   secondaryLabel = "Label",
 }: StickyFooterProps) {
   const primary = content.includes("primary");
@@ -146,7 +147,7 @@ export function StickyFooter({
 
 
         {actions && (
-          <div className="sticky-footer__actions-wrap" inert={!!onExpand}>
+          <div className="sticky-footer__actions-wrap" inert={actionsInert || !!onExpand}>
             <div className="sticky-footer__actions-clip">
               <div className="sticky-footer__actions" data-name="Actions">
                 {ACTIONS.map((action) => (
