@@ -1,3 +1,4 @@
+import { useProgressiveDock } from "./useProgressiveDock";
 import { useAdaptiveDock } from "./useAdaptiveDock";
 import { CaptionSelect, defaultNote, cases, caseParts, FooterCases } from "./FooterCases";
 import { musicFrame } from "./musicMotion";
@@ -94,19 +95,24 @@ export function DockDemo() {
   const [settings,setSettings] = useState(initialMotion);
   const decision = useAdaptiveDock({bar,enabled:adaptive,shown,content,width,tabs:count>0,
     trail,foldTrail:unifiedFold,vertical,allowSecondary,allowActions,motion:settings.unified,dots:settings.dots,texts});
-  const unified = mechanic==="unified" || (adaptive && shown && decision.kind!=="collapse");
+  const progressive = mechanic==="progressive";
+  const pair = content.includes("primary") && content.includes("secondary");
+  const row = !shown ? "none" : pair && !vertical ? "horizontal" : content.includes("secondary") ? "secondary" : content.includes("primary") ? "primary" : "none";
+  const progressiveMotion = {...settings.unified,buttonHeight:Math.max(48,settings.unified.buttonHeight)};
+  const plan = useProgressiveDock(bar,progressive,row,row==="secondary"?texts.secondary:texts.primary,width,count>0,trail,progressiveMotion);
+  const dismiss = progressive && !!count && !plan.nav;
+  const unified = (progressive && shown) || mechanic==="unified" || (adaptive && shown && decision.kind!=="collapse");
   const more = mechanic==="collapse" || (adaptive && decision.kind==="collapse");
   const swap = shown && mechanic==="swap";
-  const pair = content.includes("primary") && content.includes("secondary");
-  const foldTrail = adaptive && (!shown || more) ? true : unified ? unifiedFold : swap ? swapFold : normalFold;
+  const foldTrail = progressive ? !plan.fab : adaptive && (!shown || more) ? true : unified ? unifiedFold : swap ? swapFold : normalFold;
   const setFoldTrail = unified || adaptive ? setUnifiedFold : swap ? setSwapFold : setNormalFold;
-  const fixed = adaptive ? decision.kind==="fixed" : shown && pair && !compressPair;
+  const fixed = progressive ? !count && !trail && !(shown && content.includes("actions")) : adaptive ? decision.kind==="fixed" : shown && pair && !compressPair;
   const mode = unified && shown ? "unified" : swap ? "swap" : shown ? (more ? "dots" : "dock") : (more ? "single" : "shrink");
   const motionKey = adaptive && shown && !pair ? "unified" : mode;
-  const motion = settings[motionKey];
+  const motion = progressive && shown ? progressiveMotion : settings[motionKey];
   const [music,setMusic] = useState(true);
   const recorded = music;
-  const {progress:live,expand,openingWeight} = useTabBarScrollCollapse(!fixed && (shown || !!count || trail),viewport,motion.collapseMs,motion.expandMs,shown,recorded,!more);
+  const {progress:live,expand,openingWeight} = useTabBarScrollCollapse(!fixed && (shown || !!count || trail),viewport,motion.collapseMs,motion.expandMs,shown,recorded,!more && !dismiss);
   const time = fixed ? 0 : motion.locked ? motion.progress/100 : live;
   const frame = recorded ? musicFrame(time, openingWeight) : null;
   const progress = frame ? (shown ? frame.squeeze : frame.tabs) : time;
@@ -138,10 +144,10 @@ export function DockDemo() {
   const dot = 56+(motion.moreSize-56)*progress;
   const hasDots = shown && hideNav && (pair || separateMore);
   const rowHeight = hasDots ? Math.max(button,dot) : button;
-  const stackHeight = stacked ? 64*(1-progress)*(separateMore ? 1 : 1+.72*progress) : 0;
+  const stackHeight = progressive && stacked ? button+8 : stacked ? 64*(1-progress)*(separateMore ? 1 : 1+.72*progress) : 0;
   // Align both compact controls above the actual top of the footer, including
   // optional actions and wrapped captions. The bar center is 32px from its base.
-  const radius = Math.max(count ? motion.compactTab : 0,trail && !foldTrail ? motion.compactFab : 0)/2;
+  const radius = Math.max(count && !dismiss ? motion.compactTab : 0,trail && !foldTrail ? motion.compactFab : 0)/2;
   const targetHeight = footerHeight - stackHeight + (pair || content.includes("primary") || content.includes("secondary") ? (motion.buttonHeight-button)/2 : 0);
   const rise = swap && radius ? (targetHeight + motion.gap + radius - 32)*drop : 0;
   // Cross-fade the surfaces independently of the controls they contain.
@@ -173,7 +179,7 @@ export function DockDemo() {
     "--stack-height":stackHeight+"px",
     "--actions-track":(1-progress)+"fr",
     "--reserve":(shown ? 44+Math.max(lift+footerHeight,rise ? rise+32+radius : 0) : count || trail ? 108 : 44)+"px",
-    "--left":(count && !hideNav && !swap ? left+padLeft : 0)+"px",
+    "--left":(count && !dismiss && !hideNav && !swap ? left+padLeft : 0)+"px",
     "--right":(trail && !foldTrail && !swap ? right+padRight : 0)+"px",
     "--trail":trailWidth+"px",
   } as CSSProperties;
@@ -183,11 +189,11 @@ export function DockDemo() {
         <div className="mobile-frame__screen">
           <div className="mobile-screen mobile-screen--figma">
             <div className="mobile-screen__viewport" ref={viewport}><DummyScreen/></div>
-            <div ref={bar} className="dock-demo__bar" data-minimize={(mode==="dock" || mode==="unified")} data-unified={unified} data-solid={solid && shown} data-pair={pair} data-more={hideNav} data-stacked={stacked}>
-              {count > 0 && <nav inert={hideNav && compact} aria-label="Разделы">
+            <div ref={bar} className="dock-demo__bar" data-progressive={progressive} data-dismiss={dismiss} data-minimize={(mode==="dock" || mode==="unified")} data-unified={unified} data-solid={solid && shown} data-pair={pair} data-more={hideNav} data-stacked={stacked}>
+              {count > 0 && <nav inert={(hideNav || dismiss) && compact} aria-label="Разделы">
                 {TAB_ITEMS.slice(0,count).map((item,i) => {
                   const current = i === Math.min(active,count-1);
-                  const expands = compact && !more && current;
+                  const expands = compact && !more && !dismiss && current;
                   return <button key={item.key} aria-label={expands ? "Развернуть таббар" : item.label} aria-pressed={current}
                     hidden={!more && shrink===1 && !current} disabled={!more && compact && !current}
                     onClick={() => expands ? expand() : setActive(i)}>
@@ -214,9 +220,10 @@ export function DockDemo() {
       </section>
       <section><h2>Вариант реализации</h2>
         <Select block size={40} aria-label="Вариант реализации" selected={mechanic}
-          options={[{key:"minimize",content:"Минимизация"},{key:"unified",content:"Минимизация единая"},{key:"adaptive",content:"Адаптивная минимизация"},{key:"collapse",content:"Сворачивание"},{key:"swap",content:"Таббар над футером"}]}
+          options={[{key:"minimize",content:"Минимизация"},{key:"unified",content:"Минимизация единая"},{key:"progressive",content:"Прогрессивная минимизация"},{key:"adaptive",content:"Адаптивная минимизация"},{key:"collapse",content:"Сворачивание"},{key:"swap",content:"Таббар над футером"}]}
           onChange={({selected})=>selected && setMechanic(String(selected.key))}/>
         <FooterCases current={currentCase} apply={applyCase}/>
+        {progressive && <div role="status" className="case-label">{plan.reason}</div>}
         {adaptive && <div role="status" className="case-label">{decision.kind==="fixed" && "Без сжатия. "}{decision.reason}</div>}
         <Segments label="Видимость футера" items={["С футером","Без футера"]} index={+!visible} select={i=>{setVisible(!i); if(!i && !content.length) setContent(["primary"]);}}/>
       </section>
@@ -228,7 +235,7 @@ export function DockDemo() {
         <Segments label="Расположение кнопок" items={["Горизонтально","Вертикально"]} index={+vertical} select={i=>setVertical(!!i)}/>
         {adaptive && pair && !content.includes("actions") && <Segments label="Secondary" items={["Всегда видна","В троеточие"]} index={+allowSecondary} select={i=>setAllowSecondary(!!i)}/>}
         {adaptive && !pair && content.includes("actions") && <Segments label="Actions" items={["Всегда видны","Скрывать"]} index={+allowActions} select={i=>setAllowActions(!!i)}/>}
-        {!adaptive && pair && <Segments label="Сжатие при скролле" items={["Без сжатия","Со сжатием"]} index={+compressPair} select={i=>setCompressPair(!!i)}/>}
+        {!adaptive && !progressive && pair && <Segments label="Сжатие при скролле" items={["Без сжатия","Со сжатием"]} index={+compressPair} select={i=>setCompressPair(!!i)}/>}
         {parts.map((part,i)=>part!=="actions" && content.includes(part) && (
           part==="subtitle" ? <CaptionSelect key={part} value={texts.subtitle}
             onChange={subtitle=>setTexts({...texts,subtitle})}/> :
@@ -241,11 +248,11 @@ export function DockDemo() {
       <section><h2>Таббар</h2>
         <Segments label="Количество кнопок" items={counts.map(String)} index={counts.indexOf(count)} select={i=>setCount(counts[i])}/>
         <Segments label="Трейл" items={["С трейлом","Без трейла"]} index={+!trail} select={i=>setTrail(!i)}/>
-        {trail && !(adaptive && (!shown || pair)) && <Segments label="Поведение трейла" items={["Трейл всегда","Сворачивается"]} index={+(adaptive ? unifiedFold : foldTrail)} select={i=>setFoldTrail(!!i)}/>}
+        {!progressive && trail && !(adaptive && (!shown || pair)) && <Segments label="Поведение трейла" items={["Трейл всегда","Сворачивается"]} index={+(adaptive ? unifiedFold : foldTrail)} select={i=>setFoldTrail(!!i)}/>}
       </section>
-      {!fixed && <MotionControls mode={motionKey} motion={motion} progress={time}
+      {!fixed && <MotionControls minButtonHeight={progressive ? 48 : undefined} mode={motionKey} motion={motion} progress={time}
         profile={<Segments label="Движение" items={["Исходная","Apple Music"]} index={+music} select={i=>setMusic(!!i)}/>}
-        tabs={count>0} trail={trail && !(adaptive && shown && !pair ? unifiedFold : foldTrail)} dots={hasDots}
+        tabs={count>0} trail={trail && (progressive || !(adaptive && shown && !pair ? unifiedFold : foldTrail))} dots={hasDots}
         buttons={shown && (content.includes("primary") || content.includes("secondary"))}
         update={patch=>setSettings(prev=>({...prev,[motionKey]:{...prev[motionKey],...patch}}))}/>}
     </aside>

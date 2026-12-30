@@ -36,6 +36,12 @@ const groups: {label:string; items:Case[]}[] = [
   {label:"Без кнопок · 3,9% экранов", items:[
     {key:"empty", primary:""},
   ]},
+  {label:"Проверка прогрессивной минимизации", items:[
+    {key:"progress-both",scenario:"Короткая",primary:"Открыть счёт",secondary:"Назад"},
+    {key:"progress-tab",scenario:"Средняя",primary:"Открыть счёт",secondary:"Обсудить условия с менеджером"},
+    {key:"progress-wide",scenario:"Длинная",primary:"Открыть счёт",secondary:"Записаться на консультацию в отделении"},
+    {key:"progress-wrap",scenario:"Перенос",primary:"Открыть счёт",secondary:"Выбрать другое время для встречи с менеджером банка"},
+  ]},
   {label:"Краевые кейсы", items:[
     {key:"edge-ip", scenario:"Счёт для ИП", primary:"Открыть счёт для ИП онлайн", secondary:"Открыть счёт через менеджера"},
     {key:"edge-salary", scenario:"Госуслуги", primary:"Дать согласие на Госуслугах", secondary:"Стать зарплатным клиентом"},

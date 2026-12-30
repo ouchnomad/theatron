@@ -191,3 +191,23 @@
 .workspace .dock-demo__bar[data-minimize=true][data-unified=false] .sticky-footer__island:has(> .sticky-footer__actions-wrap:only-child) {
   padding-block:calc(4px * (1 - var(--collapse)));
 }
+
+.workspace .dock-demo__bar[data-progressive=true][data-stacked=true] .sticky-footer__buttons {
+  margin-inline:0;
+  width:100%;
+  pointer-events:none;
+}
+.workspace .dock-demo__bar[data-progressive=true][data-stacked=true] .sticky-footer__buttons > button {
+  pointer-events:auto;
+}
+.workspace .dock-demo__bar[data-progressive=true][data-stacked=true] .sticky-footer__buttons .sticky-footer__primary {
+  width:100%;
+}
+.workspace .dock-demo__bar[data-progressive=true][data-stacked=true] .sticky-footer__buttons .sticky-footer__secondary {
+  left:var(--left);
+  width:calc(100% - var(--left) - var(--right));
+}
+.workspace .dock-demo__bar[data-dismiss=true] nav {
+  opacity:calc(1 - var(--collapse));
+  translate:0 calc((100% + var(--exit)) * var(--collapse));
+}

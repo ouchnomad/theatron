@@ -26,13 +26,14 @@ export const initialMotion = {
 };
 
 type Props = {
+  minButtonHeight?:number;
   profile: React.ReactNode;
   mode:keyof typeof initialMotion; motion:Motion; progress:number;
   tabs:boolean; trail:boolean; buttons:boolean; dots:boolean;
   update:(patch:Partial<Motion>)=>void;
 };
 
-export function MotionControls({profile,mode,motion,progress,tabs,trail,buttons,dots,update}:Props) {
+export function MotionControls({minButtonHeight,profile,mode,motion,progress,tabs,trail,buttons,dots,update}:Props) {
   const keys:Key[] = ["collapseMs","expandMs"];
   if(mode==="shrink") {
     if(tabs) keys.push("compactTab");
@@ -51,7 +52,7 @@ export function MotionControls({profile,mode,motion,progress,tabs,trail,buttons,
     return <label className="workspace__range-control" key={key}>
       {label}<span className="workspace__range-control-value">{motion[key]} {unit}</span>
       <input type="range" aria-label={label} aria-valuetext={motion[key]+" "+unit}
-        min={min} max={max} step={step} value={motion[key]}
+        min={key==="buttonHeight" ? minButtonHeight ?? min : min} max={max} step={step} value={motion[key]}
         onChange={event=>update({[key]:event.currentTarget.valueAsNumber})}/>
     </label>;
   }
